@@ -27,6 +27,6 @@ class HarvestForm(FlaskForm):
     exchange_rate = FloatField('Exchange Rate (1 USD = ? KHR)', default=4046.0)
 
     quantity_tons = FloatField('Quantity / Tons (បរិមាណ)', validators=[DataRequired(), NumberRange(min=0.01)])
-    price_per_ton = FloatField('Price / Ton (តម្លៃ/តោន)', validators=[DataRequired(), NumberRange(min=0.0)])
+    price_per_ton = FloatField('Price / Ton (តម្លៃ/១​​ តោន)', validators=[DataRequired(), NumberRange(min=0.0)])
     total_cost = FloatField('Total Cost (ចំណាយសរុប)', validators=[DataRequired(), NumberRange(min=0.0)])
     submit = SubmitField('💾 រក្សាទុក និងមើលរបាយការណ៍')

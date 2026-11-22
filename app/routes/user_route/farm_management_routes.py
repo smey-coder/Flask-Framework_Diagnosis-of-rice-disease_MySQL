@@ -100,6 +100,10 @@ def index():
             farm_form=farm_form,
             field_form=field_form,
             crop_form=crop_form,
+            field_area_map={
+                str(field.id): str(field.area) if field.area is not None else ""
+                for field in fields
+            },
             rice_varieties=rice_varieties,
             management_errors=errors or [],
             selected_farm_id=str(selected_farm_id),
@@ -205,7 +209,7 @@ def index():
             planting_date=crop_form.planting_date.data,
             expected_harvest_date=crop_form.expected_harvest_date.data,
             actual_harvest_date=crop_form.actual_harvest_date.data,
-            area=crop_form.area.data,
+            area=field.area,
             season=crop_form.season.data or None,
             year=crop_form.year.data,
             status=crop_form.status.data,

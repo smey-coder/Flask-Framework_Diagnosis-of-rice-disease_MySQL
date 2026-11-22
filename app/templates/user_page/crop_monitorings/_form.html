@@ -301,6 +301,10 @@
 
   {% endfor %}
 </div> -->
+
+<div class="col-12 my-3">
+    <hr class="border-secondary opacity-25">
+</div>
 {# value -> (photo, colour, fallback icon) #}
 {% set rs_meta = {
     'Very good': ('rice_very_good.png', '#198754', 'bi-emoji-laughing'),
@@ -382,13 +386,15 @@
   <!-- =================================================
          DISEASE STATUS
     ================================================== -->
-
+  <div class="col-12 my-3">
+    <hr class="border-secondary opacity-25">
+  </div>
   <div class="col-12 mb-3">
     {% set disease_meta = {
-      'None': ('diseases/disease_status/none.png', '#198754', 'bi-shield-check'),
-      'Suspected': ('diseases/disease_status/Suspected.jpg', '#d97706', 'bi-search'),
-      'Detected': ('diseases/disease_status/Detected.jpg', '#ea580c', 'bi-bug'),
-      'Severe': ('diseases/disease_status/Severe.jpg', '#dc2626', 'bi-exclamation-triangle')
+      'None / គ្មាន': ('diseases/disease_status/none.png', '#198754', 'bi-shield-check'),
+      'Suspected / សង្ស័យ': ('diseases/disease_status/Suspected.jpg', '#d97706', 'bi-search'),
+      'Detected / រកឃើញ': ('diseases/disease_status/Detected.jpg', '#ea580c', 'bi-bug'),
+      'Severe / ធ្ងន់ធ្ងរ': ('diseases/disease_status/Severe.jpg', '#dc2626', 'bi-exclamation-triangle')
     } %}
     {% set disease_fallback = url_for('static', filename='images/default_disease.png') %}
 

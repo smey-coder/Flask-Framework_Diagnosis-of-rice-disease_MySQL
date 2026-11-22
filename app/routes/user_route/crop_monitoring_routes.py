@@ -47,9 +47,7 @@ crop_monitoring_bp = Blueprint("crop_monitoring",__name__,url_prefix="/user/crop
 @role_required("User")
 @permission_required("VIEW_CROP_MONITORING")
 def index():
-
     try:
-
         monitorings = CropMonitoringService.get_all(
             user_id=current_user.id
         )
@@ -63,19 +61,11 @@ def index():
         )
 
     except Exception as e:
+        print(f"Crop Monitoring index error: {e}")
 
-        print(
-            f"Crop Monitoring index error: {e}"
-        )
+        flash( "An error occurred while loading crop monitoring.","danger")
 
-        flash(
-            "An error occurred while loading crop monitoring.",
-            "danger"
-        )
-
-        return redirect(
-            url_for("user.dashboard")
-        )
+        return redirect(url_for("user.dashboard"))
 
 
 # =========================================================
@@ -92,16 +82,18 @@ def index():
 def create():
 
     form = CropMonitoringForm()
-
     try:
-
         # -------------------------------------------------
         # Load Field Crops
         # -------------------------------------------------
-
         field_crops = FieldCropService.get_all(
             user_id=current_user.id
         )
+        field_crops = [
+            crop
+            for crop in field_crops
+            if not CropMonitoringService.is_harvest_stage(crop.growth_stage)
+        ]
 
         # -------------------------------------------------
         # Load Growth Stages

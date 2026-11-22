@@ -139,6 +139,7 @@ def create():
     fields = []
     rice_varieties = []
     growth_stages = []
+    field_area_map = {}
 
     try:
 
@@ -149,6 +150,10 @@ def create():
         fields = FieldService.get_all(
             user_id=current_user.id
         )
+        field_area_map = {
+            str(field.id): str(field.area) if field.area is not None else ""
+            for field in fields
+        }
 
         rice_varieties = RiceVarietyService.get_active()
 
@@ -244,21 +249,13 @@ def create():
                 ),
 
                 planting_date=form.planting_date.data,
-
-                expected_harvest_date=(
-                    form.expected_harvest_date.data
-                ),
-
-                actual_harvest_date=(
-                    form.actual_harvest_date.data
-                ),
-
+                expected_harvest_date=(form.expected_harvest_date.data),
+                actual_harvest_date=(form.actual_harvest_date.data),
                 area=form.area.data,
-
+                season=form.season.data or None,
+                year=form.year.data,
                 status=form.status.data,
-
-                description=(
-                    form.description.data.strip()
+                description=(form.description.data.strip()
                     if form.description.data
                     else None
                 )
@@ -284,6 +281,8 @@ def create():
             form=form,
 
             fields=fields,
+
+            field_area_map=field_area_map,
 
             rice_varieties=rice_varieties,
 
@@ -318,6 +317,8 @@ def create():
             form=form,
 
             fields=fields,
+
+            field_area_map=field_area_map,
 
             rice_varieties=rice_varieties,
 
@@ -360,6 +361,10 @@ def edit(crop_id):
         fields = FieldService.get_all(
             user_id=current_user.id
         )
+        field_area_map = {
+            str(field.id): str(field.area) if field.area is not None else ""
+            for field in fields
+        }
 
         varieties = RiceVarietyService.get_all()
 
@@ -435,6 +440,8 @@ def edit(crop_id):
 
                 crop=crop,
 
+                field_id=form.field_id.data,
+
                 rice_variety_id=(
                     form.rice_variety_id.data
                 ),
@@ -455,6 +462,10 @@ def edit(crop_id):
 
                 area=form.area.data,
 
+                season=form.season.data or None,
+
+                year=form.year.data,
+
                 status=form.status.data,
 
                 description=(
@@ -471,7 +482,7 @@ def edit(crop_id):
 
             return redirect(
                 url_for(
-                    "field_crops.detail",
+                    "field_crops.index",
                     crop_id=crop.id
                 )
             )
@@ -481,6 +492,7 @@ def edit(crop_id):
             form=form,
             crop=crop,
             fields=fields,
+            field_area_map=field_area_map,
             varieties=varieties,
             growth_stages=growth_stages,
             form_action=url_for(

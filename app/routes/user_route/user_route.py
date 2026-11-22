@@ -206,39 +206,31 @@ def dashboard():
         # =====================================================
         # CROP STATISTICS
         # =====================================================
-
         total_field_crops = len(field_crops)
-
-
         active_crops = sum(
-
             1
-
             for crop in field_crops
-
-            if crop.status in [
-                "Active",
-                "Growing"
-            ]
+            if not _is_harvest_stage(crop.growth_stage)
+            and crop.status in ["Active", "Growing"]
 
         )
-
         growing_crops = sum(
             1
             for crop in field_crops
-            if crop.status == "Growing"
+            if not _is_harvest_stage(crop.growth_stage)
+            and crop.status == "Growing"
         )
         harvested_crops = sum(
             1
             for crop in field_crops
-            if crop.status == "Harvested"
+            if _is_harvest_stage(crop.growth_stage)
+            or crop.status in ["Harvest", "Harvested"]
         )
-
         completed_crops = sum(
             1
             for crop in field_crops
-
             if crop.status == "Completed"
+            and not _is_harvest_stage(crop.growth_stage)
         )
 
 

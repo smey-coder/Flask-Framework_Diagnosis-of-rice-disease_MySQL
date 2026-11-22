@@ -85,8 +85,8 @@ class FieldCropForm(FlaskForm):
     season = SelectField(
         "រដូវដាំដុះ / Season",
         choices=[
-            ("Wet Season", "រដូវវស្សា / Wet Season"),
-            ("Dry Season", "រដូវប្រាំង / Dry Season")
+            ("រដូវវស្សា / Wet Season", "រដូវវស្សា / Wet Season"),
+            ("រដូវប្រាំង / Dry Season", "រដូវប្រាំង / Dry Season")
         ],
         validators=[
             Optional()
@@ -104,7 +104,6 @@ class FieldCropForm(FlaskForm):
             )
         ]
     )
-
     status = SelectField(
         "ស្ថានភាព / Status",
         choices=[

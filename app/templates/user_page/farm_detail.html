@@ -928,6 +928,7 @@ farm.farm_name }} - Farm Detail {% endblock %} {% block content %}
                     <i class="bi bi-eye me-1"></i>
                     View
                 </a>
+                <!-- if disease have  -->
                 {% if monitoring.disease_status != "None" and monitoring.disease_status %}
                 <a
                     href="{{ url_for(

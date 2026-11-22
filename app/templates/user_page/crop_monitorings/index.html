@@ -315,9 +315,9 @@
                     {{ lang.crop_monitoring.rice_situation if lang and lang.crop_monitoring and lang.crop_monitoring.rice_situation else 'Plant Condition' }}
                   </th>
 
-                  <th>
+                  <!-- <th>
                     {{ lang.crop_monitoring.pest if lang and lang.crop_monitoring and lang.crop_monitoring.pest else 'Pest' }}
-                  </th>
+                  </th> -->
 
                   <th>
                     {{ lang.crop_monitoring.disease if lang and lang.crop_monitoring and lang.crop_monitoring.disease else 'Disease' }}
@@ -607,11 +607,9 @@
                     <!-- =========================================
                         PEST
                     ========================================== -->
-
-                    <td>
+                    <!-- <td>
 
                       {% if monitoring.pest_status %}
-
                         {% if monitoring.pest_status == "Detected" %}
 
                           <span class="status-badge status-critical">
@@ -652,7 +650,7 @@
 
                       {% endif %}
 
-                    </td>
+                    </td> -->
 
 
                     <!-- =========================================
@@ -707,6 +705,21 @@
                     <td class="text-end pe-4">
 
                       <div class="monitoring-actions">
+
+                        {% set disease_level = (monitoring.disease_status or '').split(' / ')[0] %}
+                        {% if disease_level in ['Suspected', 'Detected', 'Severe'] %}
+                          <a
+                            href="{{ url_for(
+                              'user.diagnosis_input',
+                              monitoring_id=monitoring.id
+                            ) }}"
+                            class="btn btn-sm btn-outline-warning"
+                            title="{{ lang.crop_monitoring.diagnose_monitoring if lang and lang.crop_monitoring and lang.crop_monitoring.diagnose_monitoring else 'Diagnose this monitoring' }}"
+                            aria-label="{{ lang.crop_monitoring.diagnose_monitoring if lang and lang.crop_monitoring and lang.crop_monitoring.diagnose_monitoring else 'Diagnose this monitoring' }}"
+                          >
+                            <i class="bi bi-clipboard2-pulse"></i>
+                          </a>
+                        {% endif %}
 
                         <!-- EDIT -->
 

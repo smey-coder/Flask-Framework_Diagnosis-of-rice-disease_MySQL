@@ -59,7 +59,12 @@
     "recent_harvest_logs": "កំណត់ហេតុប្រមូលផលថ្មីៗ",
     "No_harvest_records_found": "រកមិនឃើញកំណត់ត្រាប្រមូលផលទេ។ ចាប់ផ្តើមកត់ត្រាការប្រមូលផលរបស់អ្នក ដើម្បីមើលរង្វាស់ប្រាក់ចំណេញ។",
     "crop_overview": "ទិដ្ឋភាពទូទៅនៃដំណាំ",
-    "current_crop_production_status": "ស្ថានភាពបច្ចុប្បន្ននៃការផលិតដំណាំ"
+    "current_crop_production_status": "ស្ថានភាពបច្ចុប្បន្ននៃការផលិតដំណាំ",
+    "total_crops": "ដំណាំសរុប",
+    "active_crops": "សកម្ម",
+    "growing_crops": "កំពុងលូតលាស់",
+    "harvested_crops": "បានប្រមូលផល",
+    "completed_crops": "បានបញ្ចប់"
   },
   "button": {
     "new_log": "កំណត់ត្រាថ្មី"
@@ -162,6 +167,7 @@
       "clear_result": "ជម្រះការស្វែងរក",
       "no_records_title": "គ្មានកំណត់ត្រាការត្រួតពិនិត្យ",
       "no_records_description": "ចាប់ផ្តើមតាមដានដំណាំស្រូវរបស់អ្នក។",
+      "diagnose_monitoring": "ធ្វើរោគវិនិច្ឆ័យលើកំណត់ត្រានេះ",
       "edit_monitoring_title": "កែប្រែការត្រួតពិនិត្យ",
       "delete_monitoring_title": "លុបការត្រួតពិនិត្យ",
       "delete_confirm_monitoring": "តើអ្នកប្រាកដថាចង់លុបកំណត់ត្រាការត្រួតពិនិត្យនេះទេ?",

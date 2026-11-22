@@ -13,38 +13,55 @@ from app.services.audit_service import log_audit
 class CropMonitoringService:
 
     @staticmethod
+    def is_harvest_stage(growth_stage):
+        return bool(
+            growth_stage
+            and (growth_stage.stage_name or "").strip().casefold() == "harvest"
+        )
+
+    @staticmethod
     def _sync_field_crop_harvest_stage(field_crop_id, growth_stage_id):
         if not growth_stage_id:
             return None
 
         growth_stage = db.session.get(GrowthStageTable, growth_stage_id)
-        if (
-            not growth_stage
-            or (growth_stage.stage_name or "").strip().casefold() != "harvest"
-        ):
+        if not CropMonitoringService.is_harvest_stage(growth_stage):
             return None
 
         field_crop = db.session.get(FieldCropTable, field_crop_id)
-        if not field_crop or field_crop.growth_stage_id == growth_stage.id:
+        if not field_crop:
             return None
 
         previous_stage_id = field_crop.growth_stage_id
+        previous_status = field_crop.status
+        if (
+            field_crop.growth_stage_id == growth_stage.id
+            and field_crop.status == "Harvested"
+        ):
+            return None
+
         field_crop.growth_stage_id = growth_stage.id
-        return field_crop, previous_stage_id
+        field_crop.status = "Harvested"
+        return field_crop, previous_stage_id, previous_status
 
     @staticmethod
     def _log_field_crop_stage_sync(stage_sync):
         if not stage_sync:
             return
-
-        field_crop, previous_stage_id = stage_sync
+        field_crop, previous_stage_id, previous_status = stage_sync
         log_audit(
             action="UPDATE",
             table_name="field_crops",
             record_id=field_crop.id,
-            before_data={"growth_stage_id": previous_stage_id},
-            after_data={"growth_stage_id": field_crop.growth_stage_id},
-            description="Synchronized growth stage from harvest monitoring"
+            before_data={
+                "growth_stage_id": previous_stage_id,
+                "status": previous_status
+            },
+            after_data={
+                "growth_stage_id": field_crop.growth_stage_id,
+                "status": field_crop.status
+            },
+            description="Marked field crop as harvested after harvest monitoring"
         )
 
     # =========================================================
@@ -155,6 +172,14 @@ class CropMonitoringService:
             # =====================================================
             # CREATE CROP MONITORING
             # =====================================================
+
+            field_crop = db.session.get(FieldCropTable, field_crop_id)
+            if field_crop and CropMonitoringService.is_harvest_stage(
+                field_crop.growth_stage
+            ):
+                raise ValueError(
+                    "Cannot create monitoring for a field crop at the Harvest stage."
+                )
 
             monitoring = CropMonitoringTable(
                 field_crop_id=field_crop_id,

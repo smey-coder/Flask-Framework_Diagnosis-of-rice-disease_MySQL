@@ -31,6 +31,7 @@
       </div>
       {% endif %}
 
+      <!-- Rice variety -->
       <div class="{% if combined_form %}col-md-12{% else %}col-md-6{% endif %}">
         <label class="form-label fw-semibold text-dark">
           {{ form.rice_variety_id.label.text }} <span class="text-danger">*</span>
@@ -141,13 +142,13 @@
           <span class="input-group-text bg-light border-end-0">
             <i class="bi bi-aspect-ratio text-success"></i>
           </span>
-          {{ form.area(class="form-control border-start-0" ~ (" is-invalid" if form.area.errors else ""), placeholder="ឧទាហរណ៍/Ex: 3.50", step="0.01", min="0") }}
+          {{ form.area(class="form-control border-start-0" ~ (" is-invalid" if form.area.errors else ""), placeholder="ឧទាហរណ៍/Ex: 3.50", step="0.01", min="0", readonly=true) }}
           <span class="input-group-text bg-light">ហិកតា (ha)</span>
           {% for error in form.area.errors %}
             <div class="invalid-feedback">{{ error }}</div>
           {% endfor %}
         </div>
-        <div class="form-text small text-muted">ទំហំផ្ទៃដីដាំដុះគិតជាហិកតា (Area in hectares)</div>
+        <div class="form-text small text-muted">បំពេញដោយស្វ័យប្រវត្តិតាមផ្ទៃដីវាលដែលបានជ្រើសរើស (Auto-filled from the selected field’s area)</div>
       </div>
 
       <div class="col-md-6">
@@ -165,6 +166,65 @@
         </div>
       </div>
     </div>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        const cropArea = document.getElementById("crop-area")
+          || document.getElementById("area");
+        if (!cropArea) return;
+
+        const fieldAreaMap = {{ field_area_map | default({}, true) | tojson }};
+        const fieldSelect = document.getElementById("field_id");
+        const existingFieldSelect = document.getElementById("existing_field_id");
+        const fieldMode = document.getElementById("field_mode");
+        const newFieldArea = document.getElementById("field-area");
+
+        function setCropArea(value) {
+          cropArea.value = value || "";
+        }
+
+        function updateFromFieldSelect() {
+          setCropArea(fieldAreaMap[fieldSelect.value]);
+        }
+
+        function updateFromCombinedSelection() {
+          if (fieldMode && fieldMode.value === "new" && newFieldArea) {
+            setCropArea(newFieldArea.value);
+          } else if (existingFieldSelect) {
+            setCropArea(fieldAreaMap[existingFieldSelect.value]);
+          } else {
+            setCropArea("");
+          }
+        }
+
+        if (fieldSelect) {
+          fieldSelect.addEventListener("change", updateFromFieldSelect);
+          updateFromFieldSelect();
+        }
+
+        if (existingFieldSelect) {
+          existingFieldSelect.addEventListener(
+            "change",
+            updateFromCombinedSelection
+          );
+        }
+
+        if (fieldMode) {
+          fieldMode.addEventListener("change", updateFromCombinedSelection);
+        }
+
+        if (newFieldArea) {
+          newFieldArea.addEventListener(
+            "input",
+            updateFromCombinedSelection
+          );
+        }
+
+        if (!fieldSelect) {
+          updateFromCombinedSelection();
+        }
+      });
+    </script>
 
     <!-- Description -->
     <div class="mb-3">

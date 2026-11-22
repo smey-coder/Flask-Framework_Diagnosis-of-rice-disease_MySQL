@@ -1,0 +1,1 @@
+1. if groth stage of field crop and crop monitoring don't Harvest, it will don't can add harvest

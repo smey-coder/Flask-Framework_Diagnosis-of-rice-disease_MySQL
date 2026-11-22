@@ -134,10 +134,10 @@ class CropMonitoringForm(FlaskForm):
         "Disease Status",
         choices=[
             ("", "-- Select Disease Status --"),
-            ("None", "None / គ្មាន"),
-            ("Suspected", "Suspected / សង្ស័យ"),
-            ("Detected", "Detected / រកឃើញ"),
-            ("Severe", "Severe / ធ្ងន់ធ្ងរ")
+            ("None / គ្មាន", "None / គ្មាន"),
+            ("Suspected / សង្ស័យ", "Suspected / សង្ស័យ"),
+            ("Detected / រកឃើញ", "Detected / រកឃើញ"),
+            ("Severe / ធ្ងន់ធ្ងរ", "Severe / ធ្ងន់ធ្ងរ")
         ],
         validators=[
             Optional()

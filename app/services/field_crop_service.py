@@ -3,10 +3,22 @@ from extensions import db
 from app.models.field_crop import FieldCropTable
 from app.models.field import FieldTable
 from app.models.farm import FarmTable
+from app.models.growth_stage import GrowthStageTable
 from app.services.audit_service import log_audit
 
 
 class FieldCropService:
+
+    @staticmethod
+    def _is_harvest_stage(growth_stage_id):
+        if not growth_stage_id:
+            return False
+
+        growth_stage = db.session.get(GrowthStageTable, growth_stage_id)
+        return bool(
+            growth_stage
+            and (growth_stage.stage_name or "").strip().casefold() == "harvest"
+        )
 
     # =========================================================
     # GET ALL FIELD CROPS
@@ -114,6 +126,11 @@ class FieldCropService:
     ):
 
         try:
+            field = db.session.get(FieldTable, field_id)
+            area = field.area if field else None
+
+            if FieldCropService._is_harvest_stage(growth_stage_id):
+                status = "Harvested"
 
             crop = FieldCropTable(
 
@@ -192,19 +209,27 @@ class FieldCropService:
         season=None,
         year=None,
         status="Active",
-        description=None
+        description=None,
+        field_id=None
     ):
 
         try:
+            field_id = field_id if field_id is not None else crop.field_id
+            field = db.session.get(FieldTable, field_id)
+            area = field.area if field else None
 
+            if FieldCropService._is_harvest_stage(growth_stage_id):
+                status = "Harvested"
+
+            crop.field_id = field_id
             crop.rice_variety_id = rice_variety_id
             crop.growth_stage_id = growth_stage_id
             crop.planting_date = planting_date
             crop.expected_harvest_date = expected_harvest_date
             crop.actual_harvest_date = actual_harvest_date
             crop.area = area
-            crop.season= season,
-            crop.year = year,
+            crop.season = season
+            crop.year = year
             crop.status = status
             crop.description = description
             db.session.commit()
@@ -216,6 +241,7 @@ class FieldCropService:
                 table_name="field_crops",
                 record_id=crop.id,
                 after_data={
+                    "field_id": field_id,
                     "rice_variety_id": rice_variety_id,
                     "growth_stage_id": growth_stage_id,
                     "planting_date": planting_date,

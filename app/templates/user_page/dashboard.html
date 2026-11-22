@@ -482,6 +482,8 @@ RiceCare AI{% endblock %} {% block content %}
               <span class="badge bg-light text-dark border">
                 {{ item.field_crop.rice_variety.variety_name if item.field_crop
                 and item.field_crop.rice_variety else (item.field_crop.crop_name
+                if item.field_crop else 'N/A') }} - {{ item.field_crop.rice_variety.name_kh if item.field_crop
+                and item.field_crop.rice_variety else (item.field_crop.crop_name
                 if item.field_crop else 'N/A') }}
               </span>
             </td>
@@ -570,31 +572,40 @@ RiceCare AI{% endblock %} {% block content %}
     <div class="crop-stat-card">
       <div class="crop-stat-icon"><i class="bi bi-flower2"></i></div>
       <div>
-        <span> Total Crops </span> <strong> {{ total_field_crops }} </strong>
+        <span> {{ lang.dashboard.total_crops }} </span>
+        <strong> {{ total_field_crops }} </strong>
       </div>
     </div>
     <!-- Active -->
     <div class="crop-stat-card">
       <div class="crop-stat-icon"><i class="bi bi-play-circle-fill"></i></div>
-      <div><span> Active </span> <strong> {{ active_crops }} </strong></div>
+      <div>
+        <span> {{ lang.dashboard.active_crops }} </span>
+        <strong> {{ active_crops }} </strong>
+      </div>
     </div>
     <!-- Growing -->
     <div class="crop-stat-card">
       <div class="crop-stat-icon"><i class="bi bi-graph-up-arrow"></i></div>
-      <div><span> Growing </span> <strong> {{ growing_crops }} </strong></div>
+      <div>
+        <span> {{ lang.dashboard.growing_crops }} </span>
+        <strong> {{ growing_crops }} </strong>
+      </div>
     </div>
     <!-- Harvested -->
     <div class="crop-stat-card">
       <div class="crop-stat-icon"><i class="bi bi-basket-fill"></i></div>
       <div>
-        <span> Harvested </span> <strong> {{ harvested_crops }} </strong>
+        <span> {{ lang.dashboard.harvested_crops }} </span>
+        <strong> {{ harvested_crops }} </strong>
       </div>
     </div>
     <!-- Completed -->
     <div class="crop-stat-card">
       <div class="crop-stat-icon"><i class="bi bi-check2-all"></i></div>
       <div>
-        <span> Completed </span> <strong> {{ completed_crops }} </strong>
+        <span> {{ lang.dashboard.completed_crops }} </span>
+        <strong> {{ completed_crops }} </strong>
       </div>
     </div>
   </div>

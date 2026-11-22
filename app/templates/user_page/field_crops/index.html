@@ -1,15 +1,11 @@
 {% extends "layouts/user_layout/user.html" %}
-
 {% block title %}
 Field Crops
 {% endblock %}
-
 {% block page_title %}
 Field Crops
 {% endblock %}
-
 {% block styles %}
-
 <link
     rel="stylesheet"
     href="{{ url_for(
@@ -17,12 +13,8 @@ Field Crops
         filename='css/field_crop.css'
     ) }}"
 >
-
 {% endblock %}
-
-
 {% block content %}
-
 <div class="card shadow-sm border-0">
 
     <div class="card-header d-flex justify-content-between align-items-center">
@@ -72,6 +64,10 @@ Field Crops
                         <th>Planting Date</th>
 
                         <th>Area</th>
+
+                        <th>Season</th>
+
+                        <th>Year</th>
 
                         <th>Status</th>
 
@@ -161,20 +157,37 @@ Field Crops
 
 
                         <td>
-
-                            {% if crop.area %}
-
+                            {% if crop.area is not none %}
                                 {{ crop.area }} ha
-
+                                <small class="text-muted d-block">
+                                    <!-- Calculater of rai  example: 0.14 * (25 / 4) = 0.875 -->
+                                    {{ (crop.area * 25 / 4)|round(2) }} រៃ (rai)
+                                </small>
                             {% else %}
-
                                 -
-
                             {% endif %}
 
                         </td>
 
+                        <td>
+                            {% if crop.season %}
+                                {{ crop.season }}
 
+                            {% else %}
+                                -
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+                            {% if crop.year %}
+
+                                {{ crop.year }}
+
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
                         <td>
 
                             {% if crop.status == "Active" %}

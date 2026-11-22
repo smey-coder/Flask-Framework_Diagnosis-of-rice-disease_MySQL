@@ -53,7 +53,12 @@
     "recent_harvest_logs": "Recent Harvest Logs",
     "No_harvest_records_found": "No harvest records found. Start logging your harvest to see profit metrics.",
     "crop_overview": "Crop Overview",
-    "current_crop_production_status": "Current Crop Production Status"
+    "current_crop_production_status": "Current Crop Production Status",
+    "total_crops": "Total Crops",
+    "active_crops": "Active",
+    "growing_crops": "Growing",
+    "harvested_crops": "Harvested",
+    "completed_crops": "Completed"
   },
   "button": {
     "new_log": "New Log"
@@ -157,6 +162,7 @@
     "clear_result": "Clear Search",
     "no_records_title": "No monitoring records",
     "no_records_description": "Start monitoring your rice crop.",
+    "diagnose_monitoring": "Diagnose this monitoring",
     "edit_monitoring_title": "Edit monitoring",
     "delete_monitoring_title": "Delete monitoring",
     "delete_confirm_monitoring": "Are you sure you want to delete this monitoring record?",

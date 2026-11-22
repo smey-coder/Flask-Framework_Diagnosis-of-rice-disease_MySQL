@@ -24,6 +24,8 @@ class HarvestService:
             price_usd = raw_price
             cost_usd = raw_cost
 
+
+        #Calculate
         total_revenue = round(quantity * price_usd, 2)
         net_profit = round(total_revenue - cost_usd, 2)
 
