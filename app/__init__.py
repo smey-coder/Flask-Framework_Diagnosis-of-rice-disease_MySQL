@@ -74,6 +74,7 @@ def create_app(config_class: type[Config] = Config):
     # ================= HOME REDIRECT =================
     @app.route("/")
     def home():
+        #version old
         # if current_user.is_authenticated:
         #     if current_user.has_role("Admin"):
         #         return redirect(url_for("admin.dashboard"))

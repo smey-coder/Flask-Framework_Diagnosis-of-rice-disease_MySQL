@@ -53,7 +53,6 @@ def detail(user_id: int):
 @permission_required("CREATE_USER")
 def create():
     form = UserCreateForm()
-    
     roles = RoleTable.query.all()
     form.role_id.choices = [(role.id, role.name) for role in roles]
     if form.validate_on_submit():
@@ -64,7 +63,7 @@ def create():
             "is_active": form.is_active.data,
         }
         password = form.password.data
-        role_id = form.role_id.data or None
+        role_id = form.role_id.data
         
         user = UserService.create_user(data, password, role_id)
         flash(f"User '{user.username}' was created successfully.", "success")
@@ -93,7 +92,7 @@ def edit(user_id: int):
             "is_active": form.is_active.data,
         }
         password = form.password.data or None
-        role_id = form.role_id.data or None
+        role_id = form.role_id.data
         
         UserService.update_user(user, data, password, role_id)
         flash(f"User '{user.username}' was updated successfully.", "success")

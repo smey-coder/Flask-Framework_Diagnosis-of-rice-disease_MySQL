@@ -4,10 +4,7 @@ from app.models.permission import PermissionTable
 from extensions import db
 from sqlalchemy.orm import joinedload
 from app.services.audit_service import log_audit
-
-
 class RoleService:
-
     @staticmethod
     def seed_default_roles():
         default_roles = [
@@ -57,9 +54,7 @@ class RoleService:
         )
 
         if permission_ids:
-            perms = db.session.query(PermissionTable)\
-                .filter(PermissionTable.id.in_(permission_ids))\
-                .all()
+            perms = db.session.query(PermissionTable).filter(PermissionTable.id.in_(permission_ids)).all()
             role.permissions = perms
 
         try:
@@ -69,7 +64,7 @@ class RoleService:
             db.session.rollback()
             raise ValueError(f"Database error: {str(e)}")
 
-        # ✅ Audit log for CREATE
+        # Audit log for CREATE
         log_audit(
             "CREATE",
             "roles",

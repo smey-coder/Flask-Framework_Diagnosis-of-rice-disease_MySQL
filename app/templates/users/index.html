@@ -318,13 +318,11 @@
 
             <!-- ROLE -->
             <td>
-              {% if user.roles %}
+              {% if user.role %}
               <div class="role-wrapper">
-                {% for r in user.roles %}
                 <span class="role-badge">
-                  <i class="bi bi-shield-fill-check"></i>{{ r.name }}
+                  <i class="bi bi-shield-fill-check"></i>{{ user.role.name }}
                 </span>
-                {% endfor %}
               </div>
               {% else %}
               <span class="no-role">No Role</span>

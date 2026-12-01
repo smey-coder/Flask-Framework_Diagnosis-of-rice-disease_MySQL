@@ -2,13 +2,17 @@ from datetime import datetime,timedelta
 from werkzeug.security import generate_password_hash, check_password_hash
 from flask_login import UserMixin
 from extensions import db
-from app.models.associations import tbl_user_roles
+
+
 class UserTable(UserMixin, db.Model):
     __tablename__ = "tbl_users"
     
     id = db.Column(db.Integer, primary_key=True)
     username = db.Column(db.String(80), unique=True, nullable=False)
     email = db.Column(db.String(120), unique=True, nullable=False)
+    #ត្រូវមាន role_id ទីនេះ
+    role_id = db.Column(db.Integer, db.ForeignKey("tbl_roles.id"), nullable=False)
+
     full_name = db.Column(db.String(80), nullable=False)
     image = db.Column(db.String(255),nullable=True)
     is_active = db.Column(db.Boolean, default=True, nullable=False)
@@ -16,27 +20,17 @@ class UserTable(UserMixin, db.Model):
     #NEW: store only the hash, never plain text
     password_hash = db.Column(db.String(255), nullable=True)
     # Unique Google account identifier (Google sub claim)
-    google_id = db.Column(
-        db.String(255),
-        unique=True,
-        nullable=True
-    )
-
+    google_id = db.Column(db.String(255),unique=True,nullable=True)
     # Authentication provider: local or google
-    auth_provider = db.Column(
-        db.String(20),
-        default="local",
-        nullable=False
-    )
+    auth_provider = db.Column(db.String(20),default="local",nullable=False)
     created_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
     updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
     
     # Note: match RoleTable.users
-
     reset_code = db.Column(db.String(6), nullable=True)
     reset_code_expire = db.Column(db.DateTime)
 
-    roles = db.relationship("RoleTable", secondary=tbl_user_roles, back_populates="users")
+    role = db.relationship("RoleTable", back_populates="users")
     farms = db.relationship("FarmTable",back_populates="user",cascade="all, delete-orphan")
     
     def set_password(self, password: str) -> None:
@@ -73,11 +67,12 @@ class UserTable(UserMixin, db.Model):
     #     self.reset_code_expire = None
     
     def has_role(self, role_name: str) -> bool:
-        return any(role.name == role_name for role in self.roles)
-    
+        return self.role is not None and self.role.name == role_name
+
     def get_permission_code(self) -> set[str]:
-        
-        return {perm.code for role in self.roles for perm in role.permissions}
+        if self.role is None:
+            return set()
+        return {permission.code for permission in self.role.permissions}
     
     def has_permission(self, permission_code: str) -> bool:
         return permission_code in self.get_permission_code()

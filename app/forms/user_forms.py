@@ -38,7 +38,7 @@ class UserCreateForm(FlaskForm):
     email = StringField("Email", validators=[DataRequired(), Email(), Length(max=120)])
     full_name = StringField("Full Name", validators=[DataRequired(), Length(min=3, max=120)])
     is_active = BooleanField("Active", default=True)
-    role_id = SelectField("Role", coerce=int, choices=[])
+    role_id = SelectField("Role", coerce=int, choices=[], validators=[DataRequired()])
     password = PasswordField("Password", validators=[DataRequired(), strong_password])
     confirm_password = PasswordField("Confirm Password", validators=[DataRequired(), EqualTo("password")])
     submit = SubmitField("Save")
@@ -71,8 +71,8 @@ class UserEditForm(FlaskForm):
         super().__init__(*args, **kwargs)
         self.original_user = original_user
         self.role_id.choices = _role_choices()
-        if not self.is_submitted() and original_user.roles:
-            self.role_id.data = original_user.roles[0].id
+        if not self.is_submitted() and original_user.role_id is not None:
+            self.role_id.data = original_user.role_id
 
     def validate_username(self, field):
         if db.session.scalar(db.select(UserTable).filter(UserTable.username == field.data, UserTable.id != self.original_user.id)):

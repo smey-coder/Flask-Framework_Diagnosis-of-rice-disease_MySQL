@@ -995,17 +995,12 @@ document.addEventListener("DOMContentLoaded", function () {
     );
 
 });
-
-
 document.addEventListener("DOMContentLoaded", function () {
-
     const toggle = document.getElementById("darkModeToggle");
-
     //Apply saved mode on ALL pages
     if (localStorage.getItem("darkMode") === "enabled") {
         document.body.classList.add("dark-mode");
     }
-
     // Only attach event if toggle exists (settings page)
     if (toggle) {
 

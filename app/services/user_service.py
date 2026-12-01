@@ -1,42 +1,14 @@
-from typing import List, Optional
+from typing import Optional
 
-# from attr.validators import or_
 from app.models.user import UserTable
-from app.models.role import Role, RoleTable
-from app.models.associations import tbl_user_roles
+from app.models.role import RoleTable
 from extensions import db
 from sqlalchemy import or_
 from app.services.audit_service import log_audit 
 
+
 class UserService:
-
     # ---------- READ ---------- #
-    @staticmethod
-    def seed_default_user_role():
-        default_user_roles = [
-            {
-                "user_id": 2,
-                "role_id": 1
-            }
-        ]
-        for data in default_user_roles:
-            # check existence using raw table
-            exists = db.session.execute(
-                db.select(tbl_user_roles).where(
-                    (tbl_user_roles.c.user_id == data["user_id"]) &
-                    (tbl_user_roles.c.role_id == data["role_id"])
-                )
-            ).first()
-            if not exists:
-                db.session.execute(
-                    tbl_user_roles.insert().values(
-                        user_id=data["user_id"],
-                        role_id=data["role_id"]
-                    )
-                )
-
-        db.session.commit()
-
     @staticmethod
     def get_stats():
         total = UserTable.query.count()
@@ -45,7 +17,7 @@ class UserService:
             "total": total,
             "active": active,
             "inactive": total - active,
-            "roles": db.session.query(tbl_user_roles).count(),  # your user-role association table
+            "roles": UserTable.query.filter(UserTable.role_id.isnot(None)).count(),
         }
 
     @staticmethod
@@ -65,7 +37,7 @@ class UserService:
             ))
 
         if role:
-            query = query.filter(UserTable.roles.any(RoleTable.name == role))
+            query = query.filter(UserTable.role.has(RoleTable.name == role))
 
         if status == "active":
             query = query.filter(UserTable.is_active.is_(True))
@@ -83,20 +55,19 @@ class UserService:
     # ---------- CREATE ---------- #
 
     @staticmethod
-    def create_user(data: dict, password: str, role_id: Optional[int] = None) -> UserTable:
+    def create_user(data: dict, password: str, role_id: int) -> UserTable:
+        role = db.session.get(RoleTable, role_id)
+        if role is None:
+            raise ValueError("A valid role is required to create a user.")
+
         user = UserTable(
             username=data["username"],
             email=data["email"],
             full_name=data["full_name"],
             is_active=data.get("is_active", True),
+            role=role,
         )
         user.set_password(password)
-
-        # Assign role if provided
-        if role_id:
-            role = db.session.get(RoleTable, role_id)
-            if role:
-                user.roles = [role]
 
         try:
             db.session.add(user)
@@ -116,7 +87,7 @@ class UserService:
                 "email": user.email,
                 "full_name": user.full_name,
                 "is_active": user.is_active,
-                "roles": [role.name for role in user.roles] if user.roles else []
+                "roles": [user.role.name]
             }
         )
         return user
@@ -136,7 +107,7 @@ class UserService:
             email_verified=True,
             google_id=google_id,
             auth_provider="google",
-            roles=[role],
+            role=role,
         )
 
         try:
@@ -157,7 +128,7 @@ class UserService:
                 "full_name": user.full_name,
                 "is_active": user.is_active,
                 "auth_provider": user.auth_provider,
-                "roles": [assigned_role.name for assigned_role in user.roles],
+                "roles": [user.role.name],
             },
         )
         return user
@@ -176,7 +147,7 @@ class UserService:
             "email": user.email,
             "full_name": user.full_name,
             "is_active": user.is_active,
-            "roles": [role.name for role in user.roles] if user.roles else []
+            "roles": [user.role.name] if user.role else []
         }
 
         user.username = data.get("username", user.username)
@@ -190,10 +161,9 @@ class UserService:
         # Update role
         if role_id is not None:
             role = db.session.get(RoleTable, role_id)
-            if role:
-                user.roles = [role]
-            else:
-                user.roles = []
+            if role is None:
+                raise ValueError("A valid role is required to update a user.")
+            user.role = role
 
         try:
             db.session.commit()
@@ -207,7 +177,7 @@ class UserService:
             "email": user.email,
             "full_name": user.full_name,
             "is_active": user.is_active,
-            "roles": [role.name for role in user.roles] if user.roles else []
+            "roles": [user.role.name] if user.role else []
         }
 
         # Audit log
@@ -225,7 +195,7 @@ class UserService:
             "email": user.email,
             "full_name": user.full_name,
             "is_active": user.is_active,
-            "roles": [role.name for role in user.roles] if user.roles else []
+            "roles": [user.role.name] if user.role else []
         }
 
         try:

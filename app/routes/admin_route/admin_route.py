@@ -142,7 +142,8 @@ def dashboard():
 @permission_required("VIEW_REPORT_ADMIN")
 def admin_report():
     # 1. Flexible Role Checking (Admin only)
-    user_roles = [r.name.lower() for r in current_user.roles if r.name]
+    assigned_role = current_user.role
+    user_roles = [assigned_role.name.lower()] if assigned_role and assigned_role.name else []
     if 'admin' not in user_roles:
         flash("អ្នកមិនមានសិទ្ធិចូលមើលទំព័រនេះទេ! (Admin Access Required)", "danger")
         return redirect(url_for('admin.dashboard'))
@@ -186,7 +187,8 @@ def admin_report():
 @permission_required("VIEW_REPORT_EXPERT")
 def expert_report():
     # 1. Role Authorization (Requires 'expert' or 'admin')
-    user_roles = [r.name.lower() for r in current_user.roles if r.name]
+    assigned_role = current_user.role
+    user_roles = [assigned_role.name.lower()] if assigned_role and assigned_role.name else []
     if not any(role in user_roles for role in ['expert', 'admin']):
         flash("អ្នកមិនមានសិទ្ធិចូលមើលទំព័រនេះទេ! (Expert Access Required)", "danger")
         return redirect(url_for('admin.dashboard'))

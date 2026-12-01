@@ -8,12 +8,9 @@ from app.services.auth_service import AuthService
 from extensions import csrf, db, oauth
 from app.decorators.access import permission_required, role_required
 from sqlalchemy import func
-
 import re
 
 auth_bp = Blueprint("auth", __name__, url_prefix="/auth")
-
-
 def _login_and_redirect(user, remember=False):
     if not user.is_active:
         flash("Your account is inactive. Please contact administrator.", "warning")
@@ -172,10 +169,13 @@ def register():
                     flash(e, "danger")
                 return render_template("auth/register.html", **request.form)
 
-            # default_role = RoleTable.query.filter_by(name="User").first()
-            # default_role_id = default_role.id if default_role else None
+            user_role = RoleTable.query.filter_by(name="User").first()
+            if user_role is None:
+                current_app.logger.error("Cannot register account: User role is missing.")
+                flash("Registration is temporarily unavailable. Please contact the administrator.", "danger")
+                return render_template("auth/register.html", **request.form)
 
-            new_user = UserService.create_user(
+            UserService.create_user(
                 data={
                     "username": username,
                     "email": email,
@@ -183,14 +183,10 @@ def register():
                     "is_active": True,
                 },
                 password=password,
-                # role_id=default_role_id,
+                role_id=user_role.id,
             )
-            user_role = RoleTable.query.filter_by(name="User").first()
-            if user_role:
-                new_user.roles.append(user_role)
-                db.session.commit()
         
-            flash("Your account has been created successfully. Please log in to continue.", "success")
+            flash("Your account has been created successfully. Please login to continue.", "success")
             return redirect(url_for("auth.login"))
 
         return render_template("auth/register.html")

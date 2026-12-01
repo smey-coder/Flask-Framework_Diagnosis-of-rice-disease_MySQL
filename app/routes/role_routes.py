@@ -5,6 +5,7 @@ from flask import(
     flash,
     url_for,
     abort,
+    request
 )
 from flask_login import login_required
 from app.forms.role_forms import RoleCreateForm, RoleEditForm, RoleConfirmDeleteForm
@@ -53,7 +54,6 @@ def create():
         flash(f"Role '{role.name}' created successfully.", "success")
         return redirect(url_for("tbl_roles.index"))
     else:
-        from flask import request
         if request.method == "POST":
             app_logger = __import__("logging").getLogger("app")
             app_logger.warning("Role creation form validation failed: %s", form.errors)

@@ -1473,7 +1473,7 @@ def diagnosis_history():
     # Query history from table or view
     sql = text("""
         SELECT *
-        FROM view_diagnosis_history
+        FROM view_diagnosis_history_details
         WHERE user_id = :user_id
         ORDER BY created_at DESC
         LIMIT :limit OFFSET :offset
@@ -1487,7 +1487,7 @@ def diagnosis_history():
     # Count total rows
     count_sql = text("""
         SELECT COUNT(*) 
-        FROM view_diagnosis_history
+        FROM view_diagnosis_history_details
         WHERE user_id = :user_id
     """)
     total = db.session.execute(count_sql, {"user_id": current_user.id}).scalar()
