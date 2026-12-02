@@ -18,7 +18,7 @@ from extensions import db
 def disease_choices():
     """Return disease choices for select field"""
     return [
-        (d.id, f"Disease #{d.id} - {d.disease_name}")
+        (d.id, f"Disease #{d.id} - {d.name_kh} ({d.name_eng})" if d.name_eng else f"Disease #{d.id} - {d.name_kh}")
         for d in db.session.scalars(
             db.select(DiseaseTable).order_by(DiseaseTable.id)
         )

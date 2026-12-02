@@ -282,8 +282,14 @@ endblock %} {% block content %}
 
                 <div>
                   <div class="fw-semibold disease-name">
-                    {{ p.disease.disease_name if p.disease else 'Unknown
-                    Disease' }}
+                    {% if p.disease %}
+                      {{ p.disease.name_kh }}
+                      {% if p.disease.name_eng %}
+                        <span class="text-muted fw-normal">({{ p.disease.name_eng }})</span>
+                      {% endif %}
+                    {% else %}
+                      Unknown Disease
+                    {% endif %}
                   </div>
                 </div>
               </div>

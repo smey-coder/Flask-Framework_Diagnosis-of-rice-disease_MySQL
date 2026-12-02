@@ -1,0 +1,247 @@
+{% extends "layouts/user_layout/user.html" %} 
+{% block page_title %} Diagnosis Results {% endblock %} 
+
+{% block content %}
+<link
+  rel="stylesheet"
+  href="{{ url_for('static', filename='css/diagnosis_result.css') }}"
+/>
+
+<!-- =====================================================
+     IMAGE PREVIEW MODAL
+====================================================== -->
+<div class="modal fade" id="imageModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div
+      class="modal-content bg-dark border-0 rounded-4 shadow-lg position-relative"
+    >
+      <div class="modal-body text-center p-3">
+        <img
+          id="modalImage"
+          src=""
+          class="img-fluid rounded-3 shadow"
+          style="max-height: 80vh; object-fit: contain"
+        />
+      </div>
+
+      <button
+        type="button"
+        class="btn-close btn-close-white position-absolute top-0 end-0 m-3"
+        data-bs-dismiss="modal"
+      ></button>
+    </div>
+  </div>
+</div>
+
+<!-- =====================================================
+     PAGE
+====================================================== -->
+<div class="container-fluid diagnosis-result-page py-4">
+  <!-- =================================================
+         HEADER
+    ================================================== -->
+  <div class="diagnosis-result-header mb-4">
+    <h3 class="fw-bold text-primary">
+      <i class="bi bi-clipboard-data me-2"></i>
+      Diagnosis Results
+    </h3>
+    <p class="text-muted mb-0">
+      The expert system evaluated the selected symptoms and produced the following diagnosis results with confidence scores.
+    </p>
+  </div>
+
+  {% if results %}
+  <!-- =================================================
+         DIAGNOSIS SUMMARY CARD
+    ================================================== -->
+  <div class="card shadow-sm border-0 rounded-4">
+    <div class="card-header bg-light fw-semibold py-3">
+      <i class="bi bi-bar-chart-fill me-2"></i>
+      Diagnosis Summary Table
+    </div>
+
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover table-bordered mb-0 align-middle">
+          <thead class="table-light text-center">
+            <tr>
+              <th style="width: 15%">Image</th>
+              <th style="width: 22%">Disease Name</th>
+              <th style="width: 13%">Severity</th>
+              <th style="width: 15%">Certainty Score</th>
+              <th style="width: 35%">Recommendation & Actions</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            {% for result in results %} 
+            {% set certainty = result.confidence %}
+
+            <tr>
+              <!-- =================================
+                             DISEASE IMAGE
+              ================================== -->
+              <td class="text-center">
+                {% if result.image %}
+                  {% set disease_img_src = result.image if ('http://' in result.image or 'https://' in result.image) else url_for('static', filename='images/diseases/' + result.image) %}
+
+                  <img
+                    src="{{ disease_img_src }}"
+                    alt="{{ result.name_kh }} - {{ result.name_eng }}"
+                    class="img-thumbnail shadow-sm"
+                    style="
+                      width: 100px;
+                      height: 80px;
+                      object-fit: cover;
+                      cursor: pointer;
+                    "
+                    data-bs-toggle="modal"
+                    data-bs-target="#imageModal"
+                    onclick="showImage(this.src)"
+                  />
+                {% else %}
+                  <div class="text-muted small py-3">
+                    <i class="bi bi-image fs-4 d-block mb-1"></i>
+                    No image
+                  </div>
+                {% endif %}
+              </td>
+
+              <!-- =================================
+                             DISEASE NAME & DESC
+              ================================== -->
+              <td>
+                <div class="fw-bold text-dark fs-6">{{ result.name_kh }}</div>
+                <div class="text-muted small mb-2"><i>{{ result.name_eng }}</i></div>
+
+                {% if result.explanation %}
+                  <small class="text-secondary d-block text-truncate" style="max-width: 250px;" title="{{ result.explanation }}">
+                    {{ result.explanation }}
+                  </small>
+                {% endif %}
+              </td>
+
+              <!-- =================================
+                             SEVERITY LEVEL
+              ================================== -->
+              <td class="text-center">
+                {% if 'Very high' in result.severity_level or 'ខ្ពស់ណាស់' in result.severity_level %}
+                  <span class="badge bg-danger rounded-pill px-3 py-2"><i class="bi bi-exclamation-octagon me-1"></i>{{ result.severity_level }}</span>
+                {% elif 'High' in result.severity_level or 'ខ្ពស់' in result.severity_level %}
+                  <span class="badge bg-danger rounded-pill px-3 py-2"><i class="bi bi-exclamation-circle me-1"></i>{{ result.severity_level }}</span>
+                {% elif 'Medium' in result.severity_level or 'មធ្យម' in result.severity_level %}
+                  <span class="badge bg-warning text-dark rounded-pill px-3 py-2"><i class="bi bi-exclamation-triangle me-1"></i>{{ result.severity_level }}</span>
+                {% else %}
+                  <span class="badge bg-success rounded-pill px-3 py-2"><i class="bi bi-check-circle me-1"></i>{{ result.severity_level or 'N/A' }}</span>
+                {% endif %}
+              </td>
+
+              <!-- =================================
+                             CERTAINTY SCORE
+              ================================== -->
+              <td class="text-center">
+                {% if certainty >= 0.70 %}
+                  <span class="badge bg-success fs-6 rounded-pill px-3 py-2">{{ (certainty * 100) | round(2) }}%</span>
+                  <div class="small text-success mt-1 fw-semibold">High Confidence</div>
+                {% elif certainty >= 0.40 %}
+                  <span class="badge bg-warning text-dark fs-6 rounded-pill px-3 py-2">{{ (certainty * 100) | round(2) }}%</span>
+                  <div class="small text-warning mt-1 fw-semibold">Medium Confidence</div>
+                {% else %}
+                  <span class="badge bg-secondary fs-6 rounded-pill px-3 py-2">{{ (certainty * 100) | round(2) }}%</span>
+                  <div class="small text-muted mt-1 fw-semibold">Low Confidence</div>
+                {% endif %}
+              </td>
+
+              <!-- =================================
+                             RECOMMENDATIONS & ACTIONS
+              ================================== -->
+              <td>
+                <!-- Status Alert Box -->
+                {% if certainty >= 0.70 %}
+                  <div class="alert alert-success py-2 px-3 mb-2 rounded-3 small">
+                    <div class="fw-bold"><i class="bi bi-check-circle-fill me-1"></i>{{ result.recommendation.message }}</div>
+                  </div>
+                {% elif certainty >= 0.40 %}
+                  <div class="alert alert-warning py-2 px-3 mb-2 rounded-3 small">
+                    <div class="fw-bold"><i class="bi bi-exclamation-triangle-fill me-1"></i>{{ result.recommendation.message }}</div>
+                    {% if result.recommendation.warning %}
+                      <div class="text-muted mt-1">⚠️ {{ result.recommendation.warning }}</div>
+                    {% endif %}
+                  </div>
+                {% else %}
+                  <div class="alert alert-secondary py-2 px-3 mb-2 rounded-3 small">
+                    <div class="fw-bold"><i class="bi bi-question-circle-fill me-1"></i>{{ result.recommendation.message }}</div>
+                  </div>
+                {% endif %}
+
+                <!-- Quick Recommended Treatment Preview -->
+                {% if result.recommended_treatment %}
+                  <div class="p-2 mb-3 bg-light border rounded-3 small">
+                    <span class="fw-bold text-primary">💊 ថ្នាំណែនាំ (Top Priority)：</span> {{ result.recommended_treatment.method }}
+                    {% if result.recommended_treatment.active_ingredient and result.recommended_treatment.active_ingredient != 'N/A' %}
+                      <br><span class="text-muted">សារធាតុសកម្ម៖ <code>{{ result.recommended_treatment.active_ingredient }}</code> | ໄລពេល PHI៖ <strong>{{ result.recommended_treatment.phi_days }} ថ្ងៃ</strong></span>
+                    {% endif %}
+                  </div>
+                {% endif %}
+
+                <!-- Action Buttons -->
+                <div class="diagnosis-actions d-flex flex-wrap gap-2">
+                  {% if result.diagnosis_id %}
+                    <a href="{{ url_for('user.diagnosis_explain', diagnosis_id=result.diagnosis_id) }}" class="btn btn-sm btn-outline-primary rounded-pill px-3">
+                      <i class="bi bi-info-circle me-1"></i> Explanation
+                    </a>
+                  {% endif %} 
+                  
+                  <a href="{{ url_for('user.disease_treatment', disease_id=result.disease_id) }}" class="btn btn-sm btn-outline-success rounded-pill px-3">
+                    <i class="bi bi-capsule me-1"></i> Treatments
+                  </a>
+
+                  <a href="{{ url_for('user.disease_prevention', disease_id=result.disease_id) }}" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
+                    <i class="bi bi-shield-check me-1"></i> Prevention
+                  </a>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Footer Controls -->
+    <div class="card-footer text-end bg-light py-3">
+      <a href="{{ url_for('user.diagnosis_input') }}" class="btn btn-secondary rounded-pill px-4">
+        <i class="bi bi-arrow-left me-1"></i> Back to Diagnosis
+      </a>
+    </div>
+  </div>
+
+  {% else %}
+  <!-- No Result State -->
+  <div class="card border-0 shadow-sm rounded-4">
+    <div class="card-body text-center py-5">
+      <i class="bi bi-search text-muted" style="font-size: 50px"></i>
+      <h5 class="fw-bold mt-3">No Matching Disease Found</h5>
+      <p class="text-muted mb-4">
+        មិនមានជំងឺដែលត្រូវនឹងរោគសញ្ញាដែលបានជ្រើសរើសទេ។ សូមជ្រើសរើសរោគសញ្ញាបន្ថែមដើម្បីធ្វើការវិនិច្ឆ័យម្តងទៀត។
+      </p>
+      <a href="{{ url_for('user.diagnosis_input') }}" class="btn btn-primary rounded-pill px-4 py-2">
+        <i class="bi bi-arrow-repeat me-1"></i> Try Again
+      </a>
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+<!-- =====================================================
+     JAVASCRIPT MODAL PREVIEW
+====================================================== -->
+<script>
+  function showImage(src) {
+    const modalImage = document.getElementById("modalImage");
+    if (modalImage) {
+      modalImage.src = src;
+    }
+  }
+</script>
+{% endblock %}

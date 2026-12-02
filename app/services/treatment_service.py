@@ -162,6 +162,28 @@ class TreatmentService:
             )
             return None
 
+    #Treatment Recommended based on CF (Confidence Factor) for Hybrid Expert System
+    #Hybrid Rule Engine: ទាញយក Treatment តាម Disease និង Diagnosis CF
+    @staticmethod
+    def get_treatments_by_diagnosis_cf(disease_id, diagnosis_cf):
+        try:
+            return (
+                TreatmentTable.query
+                .filter(
+                    TreatmentTable.disease_id == disease_id,
+                    TreatmentTable.min_cf <= diagnosis_cf,  # ត្រងយកតែ Treatment ណាដែល CF ស្របតាមកម្រិតកំណត់
+                    TreatmentTable.is_active == True
+                )
+                .order_by(
+                    TreatmentTable.priority.asc(),
+                    TreatmentTable.min_cf.asc()
+                )
+                .all()
+            )
+        except Exception as e:
+            print(f"Error filtering treatments by CF: {e}")
+            return []
+
     @staticmethod
     def get_treatments_by_disease(disease_id):
 
@@ -194,13 +216,10 @@ class TreatmentService:
         # =====================================================
         # VALIDATION
         # =====================================================
-
         # -----------------------------------------------------
         # Disease
         # -----------------------------------------------------
-
         disease_id = data.get("disease_id")
-
         if not disease_id:
             raise ValueError("Disease is required.")
 
@@ -225,6 +244,16 @@ class TreatmentService:
         if not method:
             raise ValueError("Treatment method is required.")
 
+
+        # Min CF Validation (0 - 100)
+        min_cf = data.get("min_cf", 0.0)
+        try:
+            min_cf = float(min_cf)
+        except (TypeError, ValueError):
+            raise ValueError("Minimum CF must be a number.")
+
+        if min_cf < 0.0 or min_cf > 100.0:
+            raise ValueError("Minimum CF must be between 0 and 100.")
         # -----------------------------------------------------
         # Priority
         # -----------------------------------------------------
@@ -253,16 +282,12 @@ class TreatmentService:
         # =====================================================
         # DUPLICATE CHECK
         # =====================================================
-
         # duplicate = (TreatmentTable.query.filter_by(disease_id=disease_id,treatment_type=treatment_type).first())
 
         # if duplicate:
         #     raise ValueError("This treatment type already exists ""for this disease.")
 
-        # =====================================================
         # SAVE IMAGE
-        # =====================================================
-
         filename = save_image(image_file)
         # =====================================================
         # CREATE OBJECT
@@ -279,6 +304,14 @@ class TreatmentService:
             priority=priority,
 
             method=method,
+
+            min_cf=min_cf,
+
+            active_ingredient=(data.get("active_ingredient") or "").strip(),
+
+            phi_days=data.get("phi_days"),
+
+            safety_precautions=(data.get("safety_precautions") or "").strip(),
 
             image=filename,
 
@@ -302,55 +335,37 @@ class TreatmentService:
 
             delete_image(filename)
             raise ValueError(f"Database error: {str(e)}")
-
-
         # =====================================================
         # AUDIT LOG
         # =====================================================
 
         log_audit(
-
             action="CREATE",
-
             table_name="treatments",
-
             record_id=treatment.id,
-
             before_data=None,
-
             after_data={
-
                 "disease_id":
                     treatment.disease_id,
-
                 "treatment_type":
                     treatment.treatment_type,
-
                 "description":
                     treatment.description,
-
                 "priority":
                     treatment.priority,
-
                 "method":
                     treatment.method,
-
+                "min_cf": treatment.min_cf,
+                "active_ingredient": treatment.active_ingredient,
+                "phi_days": treatment.phi_days,
+                "safety_precautions": treatment.safety_precautions,
                 "image":
                     treatment.image,
-
                 "is_active":
                     treatment.is_active
             }
         )
-
-
-        # =====================================================
-        # RETURN
-        # =====================================================
-
         return treatment
-
-
     # ---------- UPDATE ----------
     @staticmethod
     def update(
@@ -377,6 +392,18 @@ class TreatmentService:
             raise ValueError(
                 "Selected disease does not exist."
             )
+
+        # Min CF Validation
+        min_cf = data.get("min_cf")
+        if min_cf in (None, ""):
+            min_cf = treatment.min_cf or 0.0
+        try:
+            min_cf = float(min_cf)
+        except (TypeError, ValueError):
+            raise ValueError("Minimum CF must be a number.")
+
+        if min_cf < 0.0 or min_cf > 100.0:
+            raise ValueError("Minimum CF must be between 0 and 100.")
 
         # =====================================================
         # PRIORITY VALIDATION
@@ -425,6 +452,10 @@ class TreatmentService:
             "treatment_type": treatment.treatment_type,
             "description": treatment.description,
             "method": treatment.method,
+            "min_cf": treatment.min_cf,
+            "active_ingredient": treatment.active_ingredient,
+            "phi_days": treatment.phi_days,
+            "safety_precautions": treatment.safety_precautions,
             "priority": treatment.priority,
             "image": treatment.image,
             "is_active": treatment.is_active
@@ -469,7 +500,10 @@ class TreatmentService:
             "method",
             treatment.method
         )
-
+        treatment.min_cf = min_cf
+        treatment.active_ingredient = data.get("active_ingredient", treatment.active_ingredient)
+        treatment.phi_days = data.get("phi_days", treatment.phi_days)
+        treatment.safety_precautions = data.get("safety_precautions", treatment.safety_precautions)
         treatment.priority = priority
 
         treatment.is_active = data.get(
@@ -515,7 +549,11 @@ class TreatmentService:
             "method": treatment.method,
             "priority": treatment.priority,
             "image": treatment.image,
-            "is_active": treatment.is_active
+            "is_active": treatment.is_active,
+            "min_cf": treatment.min_cf,
+            "active_ingredient": treatment.active_ingredient,
+            "phi_days": treatment.phi_days,
+            "safety_precautions": treatment.safety_precautions
         }
 
         # =====================================================
@@ -542,7 +580,11 @@ class TreatmentService:
             "priority": treatment.priority,
             "method": treatment.method,
             "image": treatment.image,
-            "is_active": treatment.is_active
+            "is_active": treatment.is_active,
+            "min_cf": treatment.min_cf,
+            "active_ingredient": treatment.active_ingredient,
+            "phi_days": treatment.phi_days,
+            "safety_precautions": treatment.safety_precautions
         }
 
         image = treatment.image

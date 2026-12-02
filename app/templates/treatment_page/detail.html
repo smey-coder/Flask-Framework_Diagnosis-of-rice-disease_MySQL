@@ -12,7 +12,16 @@
                 <dd class="col-sm-9">{{ treatment.id }}</dd>
 
                 <dt class="col-sm-3">Disease</dt>
-                <dd class="col-sm-9">{{ treatment.disease.disease_name }}</dd>
+                <dd class="col-sm-9">
+                    {% if treatment.disease %}
+                        {{ treatment.disease.name_kh }}
+                        {% if treatment.disease.name_eng %}
+                            <small class="d-block text-muted">{{ treatment.disease.name_eng }}</small>
+                        {% endif %}
+                    {% else %}
+                        -
+                    {% endif %}
+                </dd>
 
                 <dt class="col-sm-3">Treatment Type</dt>
                 <dd class="col-sm-9">{{ treatment.treatment_type }}</dd>
@@ -23,10 +32,25 @@
                 <dt class="col-sm-3">Method</dt>
                 <dd class="col-sm-9">{{ treatment.method }}</dd>
 
+                <dt class="col-sm-3">Minimum CF</dt>
+                <dd class="col-sm-9">{{ "%.1f"|format(treatment.min_cf or 0) }}%</dd>
+
+                <dt class="col-sm-3">Priority</dt>
+                <dd class="col-sm-9">{{ treatment.priority }}</dd>
+
+                <dt class="col-sm-3">Active Ingredient</dt>
+                <dd class="col-sm-9">{{ treatment.active_ingredient or '-' }}</dd>
+
+                <dt class="col-sm-3">PHI Days</dt>
+                <dd class="col-sm-9">{{ treatment.phi_days if treatment.phi_days is not none else '-' }}</dd>
+
+                <dt class="col-sm-3">Safety Precautions</dt>
+                <dd class="col-sm-9">{{ treatment.safety_precautions or '-' }}</dd>
+
                 <dt class="col-sm-3">Image</dt>
                 <dd class="col-sm-9">
                     {% if treatment.image %}
-                        <img src="{{ treatment.image if (treatment.image.startswith('http://') or treatment.image.startswith('https://')) else url_for('static', filename='images/treatments/' ~ treatment.image) }}" 
+                        <img src="{{ treatment.image if (treatment.image.startswith('http://') or treatment.image.startswith('https://')) else url_for('static', filename='images/treatments/' ~ treatment.image) }}"
                              alt="Image" class="img-thumbnail" style="max-width:200px;">
                     {% else %}
                         -

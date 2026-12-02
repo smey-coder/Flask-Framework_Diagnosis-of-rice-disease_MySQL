@@ -83,7 +83,14 @@
               <div class="col-8 col-sm-9">
                 <div class="mb-2">
                   <span class="text-muted small d-block">Disease Name</span>
-                  <span class="fw-bold text-dark fs-6">{{ treatments.disease.disease_name }}</span>
+                  {% if treatments.disease %}
+                    <span class="fw-bold text-dark fs-6">{{ treatments.disease.name_kh }}</span>
+                    {% if treatments.disease.name_eng %}
+                      <small class="text-muted d-block">{{ treatments.disease.name_eng }}</small>
+                    {% endif %}
+                  {% else %}
+                    <span class="fw-bold text-dark fs-6">-</span>
+                  {% endif %}
                 </div>
                 <div>
                   <span class="text-muted small d-block">Treatment Type</span>
@@ -96,7 +103,7 @@
               <!-- Image Column -->
               <div class="col-4 col-sm-3 text-end">
                 {% if treatments.image %}
-                  <img src="{{ treatments.image if (treatments.image.startswith('http://') or treatments.image.startswith('https://')) else url_for('static', filename='images/treatments/' ~ treatments.image) }}" 
+                  <img src="{{ treatments.image if (treatments.image.startswith('http://') or treatments.image.startswith('https://')) else url_for('static', filename='images/treatments/' ~ treatments.image) }}"
                        alt="Treatment Thumbnail" 
                        class="img-thumbnail rounded-3 shadow-sm img-preview-zoom object-fit-cover" 
                        style="width: 75px; height: 75px;">

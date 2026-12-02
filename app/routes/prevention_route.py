@@ -28,7 +28,7 @@ def index():
 @permission_required("CREATE_PREVENTION")
 def create():
     form = PreventionCreateForm()
-    form.disease_id.choices = [(d.id, d.disease_name) for d in DiseaseTable.query.all()]
+    form.disease_id.choices = [(d.id, f"{d.name_kh} - {d.name_eng}") for d in DiseaseTable.query.all()]
 
     if form.validate_on_submit():
         try:
@@ -55,7 +55,7 @@ def create():
 def edit(id):
     prevention = PreventionService.get_by_id(id)
     form = PreventionEditForm(obj=prevention)
-    form.disease_id.choices = [(d.id, d.disease_name) for d in DiseaseTable.query.all()]
+    form.disease_id.choices = [(d.id, f"{d.name_kh} - {d.name_eng}") for d in DiseaseTable.query.all()]
 
     if request.method == "GET":
         form.disease_id.data = prevention.disease_id

@@ -1,484 +1,393 @@
-{% extends "layouts/user_layout/user.html" %} {% block page_title %} Diagnosis
-Results {% endblock %} {% block content %}
-<link
-  rel="stylesheet"
-  href="{{ url_for('static', filename='css/diagnosis_result.css') }}"
-/>
+{% extends "layouts/user_layout/user.html" %}
+{% block page_title %} Diagnosis Results {% endblock %}
 
-<!-- =====================================================
-     IMAGE PREVIEW MODAL
-====================================================== -->
+{% block content %}
+<style>
+  .dr {
+    --dr-green: #2f7d4f;
+    --dr-green-dark: #1f5c39;
+    --dr-green-soft: #e8f4ec;
+    --dr-red: #c0392b;
+    --dr-red-soft: #fde8e5;
+    --dr-amber: #b7791f;
+    --dr-amber-soft: #fff3d9;
+    --dr-gray: #6b7a70;
+    --dr-gray-soft: #eef0ee;
+    --dr-ink: #1d2b22;
+    --dr-line: #e3ebe5;
+    font-family: 'Battambang', 'Segoe UI', Arial, sans-serif;
+    color: var(--dr-ink);
+  }
 
-<div class="modal fade" id="imageModal" tabindex="-1">
+  /* ---------- Hero header ---------- */
+  .dr-hero {
+    background: linear-gradient(135deg, var(--dr-green-dark), var(--dr-green));
+    color: #fff;
+    border-radius: 1rem;
+    padding: 1.5rem;
+    display: flex; flex-wrap: wrap; gap: 1rem;
+    justify-content: space-between; align-items: center;
+    box-shadow: 0 10px 30px rgba(31, 92, 57, .18);
+    animation: dr-rise .5s ease-out both;
+  }
+  .dr-hero h3 { margin: 0; font-weight: 700; font-size: 1.35rem; display: flex; align-items: center; gap: .6rem; }
+  .dr-hero p { margin: .35rem 0 0; opacity: .85; font-size: .92rem; max-width: 620px; }
+  .dr-stat {
+    background: rgba(255, 255, 255, .16);
+    border-radius: .8rem; padding: .65rem 1.1rem; text-align: center; min-width: 110px;
+  }
+  .dr-stat .n { font-size: 1.7rem; font-weight: 700; line-height: 1; }
+  .dr-stat .t { font-size: .75rem; opacity: .85; }
+
+  @keyframes dr-rise {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: none; }
+  }
+
+  /* ---------- Result cards ---------- */
+  .dr-list { display: grid; gap: 1.1rem; margin-top: 1.25rem; }
+  .dr-card {
+    position: relative;
+    background: #fff;
+    border: 1px solid var(--dr-line);
+    border-left: 5px solid var(--dr-gray);
+    border-radius: 1rem;
+    padding: 1.1rem;
+    display: grid;
+    grid-template-columns: 170px 1fr 150px;
+    gap: 1.1rem;
+    box-shadow: 0 4px 14px rgba(31, 92, 57, .06);
+    animation: dr-rise .5s ease-out both;
+    transition: box-shadow .2s, transform .2s;
+  }
+  .dr-card:hover { box-shadow: 0 10px 26px rgba(31, 92, 57, .14); transform: translateY(-2px); }
+  .dr-card.conf-high { border-left-color: var(--dr-green); }
+  .dr-card.conf-mid  { border-left-color: #d69e2e; }
+  .dr-card.conf-low  { border-left-color: #9aa59d; }
+
+  .dr-best {
+    position: absolute; top: -11px; left: 18px;
+    background: var(--dr-green); color: #fff;
+    font-size: .75rem; font-weight: 600;
+    padding: .2rem .7rem; border-radius: 999px;
+    display: inline-flex; align-items: center; gap: .3rem;
+  }
+
+  /* Image */
+  .dr-img {
+    position: relative; width: 100%; aspect-ratio: 4 / 3;
+    border-radius: .8rem; overflow: hidden;
+    background: var(--dr-green-soft);
+    display: grid; place-items: center; color: #8fb59c;
+    border: 0; padding: 0; cursor: zoom-in;
+  }
+  .dr-img img { width: 100%; height: 100%; object-fit: cover; transition: transform .35s; }
+  .dr-img:hover img { transform: scale(1.06); }
+  .dr-img .zoom {
+    position: absolute; right: 8px; bottom: 8px;
+    width: 30px; height: 30px; border-radius: 50%;
+    background: rgba(0, 0, 0, .55); color: #fff;
+    display: grid; place-items: center; font-size: .85rem;
+    opacity: 0; transition: opacity .2s;
+  }
+  .dr-img:hover .zoom, .dr-img:focus-visible .zoom { opacity: 1; }
+  .dr-img.empty { cursor: default; font-size: .8rem; text-align: center; }
+  .dr-img.empty i { font-size: 2rem; display: block; }
+
+  /* Main */
+  .dr-name { font-size: 1.15rem; font-weight: 700; margin: 0; }
+  .dr-name-en { color: var(--dr-gray); font-style: italic; font-size: .9rem; margin-bottom: .5rem; }
+  .dr-explain {
+    color: #3b4a40; font-size: .88rem; margin: .5rem 0 .75rem;
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .dr-explain.open { -webkit-line-clamp: unset; display: block; }
+  .dr-more { background: none; border: 0; color: var(--dr-green); font-size: .8rem; padding: 0; margin: -.4rem 0 .7rem; }
+
+  .dr-pill { display: inline-flex; align-items: center; gap: .35rem; padding: .25rem .75rem; border-radius: 999px; font-size: .8rem; font-weight: 600; }
+  .sev-vhigh  { background: #f9d0cb; color: #8f2318; }
+  .sev-high   { background: var(--dr-red-soft); color: var(--dr-red); }
+  .sev-medium { background: var(--dr-amber-soft); color: var(--dr-amber); }
+  .sev-low    { background: var(--dr-green-soft); color: var(--dr-green-dark); }
+
+  .dr-advice {
+    display: flex; gap: .6rem; align-items: flex-start;
+    border-radius: .7rem; padding: .65rem .85rem; margin: .8rem 0; font-size: .88rem;
+  }
+  .dr-advice i { font-size: 1.1rem; margin-top: .1rem; }
+  .dr-advice .warn { color: var(--dr-gray); margin-top: .2rem; font-size: .83rem; }
+  .advice-high { background: var(--dr-green-soft); color: var(--dr-green-dark); }
+  .advice-mid  { background: var(--dr-amber-soft); color: #7a5410; }
+  .advice-low  { background: var(--dr-gray-soft);  color: #4a554e; }
+
+  .dr-treat {
+    border: 1px dashed #9fc7ad; border-radius: .7rem;
+    padding: .6rem .85rem; font-size: .86rem; background: #fafdfb; margin-bottom: .9rem;
+  }
+  .dr-treat .head { font-weight: 600; color: var(--dr-green-dark); display: flex; gap: .4rem; align-items: center; }
+  .dr-treat .meta { color: var(--dr-gray); margin-top: .25rem; }
+  .dr-treat code { color: var(--dr-green-dark); background: var(--dr-green-soft); padding: .05rem .35rem; border-radius: .3rem; }
+
+  .dr-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .dr-btn {
+    display: inline-flex; align-items: center; gap: .35rem;
+    padding: .4rem .95rem; border-radius: 999px; font-size: .85rem; font-weight: 500;
+    text-decoration: none; border: 1px solid var(--dr-green); color: var(--dr-green-dark);
+    background: #fff; transition: background .15s, color .15s, transform .15s;
+  }
+  .dr-btn:hover { background: var(--dr-green); color: #fff; transform: translateY(-1px); }
+  .dr-btn.primary { background: var(--dr-green); color: #fff; }
+  .dr-btn.primary:hover { background: var(--dr-green-dark); }
+
+  /* Confidence ring */
+  @property --pct { syntax: '<number>'; inherits: false; initial-value: 0; }
+  .dr-score { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: .5rem; }
+  .dr-ring {
+    --pct: 0; --ring: var(--dr-green);
+    width: 104px; height: 104px; border-radius: 50%;
+    background: conic-gradient(var(--ring) calc(var(--pct) * 1%), #e8eee9 0);
+    display: grid; place-items: center;
+    transition: --pct 1.1s cubic-bezier(.2, .8, .2, 1);
+  }
+  .dr-ring::before { content: ''; grid-area: 1 / 1; width: 80px; height: 80px; border-radius: 50%; background: #fff; }
+  .dr-ring span { grid-area: 1 / 1; position: relative; font-weight: 700; font-size: 1.15rem; }
+  .conf-mid  .dr-ring { --ring: #d69e2e; }
+  .conf-low  .dr-ring { --ring: #9aa59d; }
+  .dr-score .lbl { font-size: .8rem; font-weight: 600; }
+  .conf-high .lbl { color: var(--dr-green); }
+  .conf-mid  .lbl { color: var(--dr-amber); }
+  .conf-low  .lbl { color: var(--dr-gray); }
+
+  /* Footer / empty */
+  .dr-footer { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .75rem; margin-top: 1.25rem; }
+  .dr-note { color: var(--dr-gray); font-size: .83rem; display: flex; gap: .4rem; align-items: center; }
+  .dr-empty {
+    background: #fff; border: 1px solid var(--dr-line); border-radius: 1rem;
+    text-align: center; padding: 3rem 1.25rem; margin-top: 1.25rem;
+    animation: dr-rise .5s ease-out both;
+  }
+  .dr-empty .big { font-size: 3.2rem; color: #9fc7ad; }
+
+  /* Modal */
+  .dr-modal .modal-content { background: #111; border: 0; border-radius: 1rem; }
+
+  /* Responsive */
+  @media (max-width: 991px) {
+    .dr-card { grid-template-columns: 130px 1fr; }
+    .dr-score { grid-column: 1 / -1; flex-direction: row; justify-content: flex-start; gap: 1rem; }
+    .dr-ring { width: 76px; height: 76px; }
+    .dr-ring::before { width: 58px; height: 58px; }
+    .dr-ring span { font-size: .95rem; }
+  }
+  @media (max-width: 575px) {
+    .dr-card { grid-template-columns: 1fr; }
+    .dr-img { aspect-ratio: 16 / 10; }
+    .dr-btn { flex: 1 1 auto; justify-content: center; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .dr-hero, .dr-card, .dr-empty { animation: none; }
+    .dr-ring { transition: none; }
+    .dr-img img, .dr-card, .dr-btn { transition: none; }
+  }
+</style>
+
+<!-- ===== Image preview modal ===== -->
+<div class="modal fade dr-modal" id="imageModal" tabindex="-1" aria-label="Image preview">
   <div class="modal-dialog modal-dialog-centered modal-lg">
-    <div
-      class="modal-content bg-dark border-0 rounded-4 shadow-lg position-relative"
-    >
+    <div class="modal-content position-relative">
       <div class="modal-body text-center p-3">
-        <img
-          id="modalImage"
-          src=""
-          class="img-fluid rounded-3 shadow"
-          style="max-height: 80vh; object-fit: contain"
-        />
+        <img id="modalImage" src="" alt="" class="img-fluid rounded-3" style="max-height: 80vh; object-fit: contain">
+        <div id="modalCaption" class="text-white-50 small mt-2"></div>
       </div>
-
-      <button
-        type="button"
-        class="btn-close btn-close-white position-absolute top-0 end-0 m-3"
-        data-bs-dismiss="modal"
-      ></button>
+      <button type="button" class="btn-close btn-close-white position-absolute top-0 end-0 m-3" data-bs-dismiss="modal" aria-label="Close"></button>
     </div>
   </div>
 </div>
 
-<!-- =====================================================
-     PAGE
-====================================================== -->
+<div class="container-fluid dr py-4">
 
-<div class="container-fluid diagnosis-result-page">
-  <!-- =================================================
-         HEADER
-    ================================================== -->
-
-  <div class="diagnosis-result-header">
-    <h3 class="fw-bold text-primary">
-      <i class="bi bi-clipboard-data me-2"></i>
-      Diagnosis Results
-    </h3>
-
-    <p class="text-muted mb-0">
-      The expert system evaluated the selected symptoms and produced the
-      following diagnosis results.
-    </p>
+  <!-- ===== Hero ===== -->
+  <div class="dr-hero">
+    <div>
+      <h3><i class="bi bi-clipboard2-pulse-fill"></i> Diagnosis Results</h3>
+      <p>The expert system evaluated the selected symptoms and produced the following diagnosis results with confidence scores.</p>
+    </div>
+    {% if results %}
+    <div class="dr-stat">
+      <div class="n" data-count="{{ results|length }}">{{ results|length }}</div>
+      <div class="t">ជំងឺដែលត្រូវគ្នា (Matches)</div>
+    </div>
+    {% endif %}
   </div>
+
   {% if results %}
-
-  <!-- =================================================
-         DIAGNOSIS SUMMARY
-    ================================================== -->
-
-  <div class="card shadow-sm border-0 rounded-4">
-    <div class="card-header bg-light fw-semibold">
-      <i class="bi bi-bar-chart-fill me-2"></i>
-
-      Diagnosis Summary
-    </div>
-
-    <div class="card-body p-0">
-      <div class="table-responsive">
-        <table class="table table-hover table-bordered mb-0 align-middle">
-          <thead class="table-light text-center">
-            <tr>
-              <th style="width: 15%">Image</th>
-
-              <th style="width: 20%">Disease</th>
-
-              <th style="width: 12%">Severity</th>
-
-              <th style="width: 13%">Certainty</th>
-
-              <th style="width: 40%">Recommendation & Actions</th>
-            </tr>
-          </thead>
-
-          <tbody>
-            {% for result in results %} {% set certainty = result.confidence %}
-
-            <tr>
-              <!-- =================================
-                             DISEASE IMAGE
-                        ================================== -->
-
-              <!-- <td class="text-center">
-                {% if result.image %}
-
-                <img
-                  src="{{ url_for(
-                                    'static',
-                                    filename='images/diseases/' + result.image
-                                ) }}"
-                  alt="{{ result.disease_name }}"
-                  class="img-thumbnail"
-                  style="
-                    width: 100px;
-                    height: 80px;
-                    object-fit: cover;
-                    cursor: pointer;
-                  "
-                  data-bs-toggle="modal"
-                  data-bs-target="#imageModal"
-                  onclick="showImage(this.src)"
-                />
-
-                {% else %}
-
-                <div class="text-muted small">
-                  <i class="bi bi-image me-1"></i>
-
-                  No image
-                </div>
-
-                {% endif %}
-              </td> -->
-              <td class="text-center">
-                {% if result.image %}
-                  {# 1. Check if result.image is a full URL or a local file #}
-                  {% set disease_img_src = result.image if ('http://' in result.image or 'https://' in result.image) else url_for('static', filename='images/diseases/' + result.image) %}
-
-                  <img
-                    src="{{ disease_img_src }}"
-                    alt="{{ result.disease_name }}"
-                    class="img-thumbnail"
-                    style="
-                      width: 100px;
-                      height: 80px;
-                      object-fit: cover;
-                      cursor: pointer;
-                    "
-                    data-bs-toggle="modal"
-                    data-bs-target="#imageModal"
-                    onclick="showImage(this.src)"
-                  />
-
-                {% else %}
-
-                  <div class="text-muted small">
-                    <i class="bi bi-image me-1"></i>
-                    No image
-                  </div>
-
-                {% endif %}
-              </td>
-              <!-- =================================
-                             DISEASE
-              ================================== -->
-              <td>
-                <div class="fw-bold">{{ result.disease_name }}</div>
-
-                {% if result.explanation %}
-
-                <small class="text-muted"> {{ result.explanation }} </small>
-
-                {% endif %}
-              </td>
-
-              <!-- =================================
-                  SEVERITY
-              ================================== -->
-
-              <td class="text-center">
-                {% if result.severity_level == 'Very high(ខ្ពស់ណាស់)' %}
-
-                <span class="badge bg-danger rounded-pill">
-                  <i class="bi bi-exclamation-octagon me-1"></i>
-
-                  {{ result.severity_level }}
-                </span>
-
-                {% elif result.severity_level == 'High(ខ្ពស់)' %}
-
-                <span class="badge bg-danger rounded-pill">
-                  <i class="bi bi-exclamation-circle me-1"></i>
-
-                  {{ result.severity_level }}
-                </span>
-
-                {% elif result.severity_level == 'Medium(មធ្យម)' %}
-
-                <span class="badge bg-warning text-dark rounded-pill">
-                  <i class="bi bi-exclamation-triangle me-1"></i>
-
-                  {{ result.severity_level }}
-                </span>
-
-                {% else %}
-
-                <span class="badge bg-success rounded-pill">
-                  <i class="bi bi-check-circle me-1"></i>
-
-                  {{ result.severity_level or 'N/A'}}
-                </span>
-
-                {% endif %}
-              </td>
-
-              <!-- =================================
-                             CERTAINTY
-                        ================================== -->
-
-              <td class="text-center">
-                {% if certainty >= 0.70 %}
-
-                <span class="badge bg-success fs-6 rounded-pill">
-                  {{ (certainty * 100) | round(2) }}%
-                </span>
-
-                <div class="small text-success mt-1 fw-semibold">
-                  High Confidence
-                </div>
-
-                {% elif certainty >= 0.40 %}
-
-                <span class="badge bg-warning text-dark fs-6 rounded-pill">
-                  {{ (certainty * 100) | round(2) }}%
-                </span>
-
-                <div class="small text-warning mt-1 fw-semibold">
-                  Medium Confidence
-                </div>
-
-                {% else %}
-
-                <span class="badge bg-secondary fs-6 rounded-pill">
-                  {{ (certainty * 100) | round(2) }}%
-                </span>
-
-                <div class="small text-muted mt-1 fw-semibold">
-                  Low Confidence
-                </div>
-
-                {% endif %}
-              </td>
-
-              <!-- =================================
-              RECOMMENDATION
-              ================================== -->
-
-              <td>
-                <!-- =================================
-                  HIGH CONFIDENCE
-                  ================================== -->
-
-                {% if certainty >= 0.70 %}
-
-                <div class="alert alert-success py-2 px-3 mb-3 rounded-3">
-                  <div class="fw-bold">
-                    <i class="bi bi-check-circle-fill me-1"></i>
-
-                    Recommended Treatment
-                  </div>
-
-                  <small>
-                    ប្រព័ន្ធមានទំនុកចិត្តខ្ពស់ ({{ (certainty * 100) | round(2)
-                    }}%) ដូច្នេះ Priority 1 Treatment អាចត្រូវបានណែនាំ។
-                  </small>
-                </div>
-
-                <!-- =================================
-                                 MEDIUM CONFIDENCE
-                ================================== -->
-
-                {% elif certainty >= 0.40 %}
-
-                <div class="alert alert-warning py-2 px-3 mb-3 rounded-3">
-                  <div class="fw-bold">
-                    <i class="bi bi-exclamation-triangle-fill me-1"></i>
-
-                    Treatment Requires Verification
-                  </div>
-
-                  <small>
-                    លទ្ធផលមានទំនុកចិត្តមធ្យម ({{ (certainty * 100) | round(2)
-                    }}%)។ សូមពិនិត្យរោគសញ្ញាបន្ថែម មុនពេលអនុវត្តការព្យាបាល។
-                  </small>
-                </div>
-
-                <!-- =================================
-                LOW CONFIDENCE
-                ================================== -->
-
-                {% else %}
-
-                <div class="alert alert-secondary py-2 px-3 mb-3 rounded-3">
-                  <div class="fw-bold">
-                    <i class="bi bi-question-circle-fill me-1"></i>
-
-                    More Symptoms Recommended
-                  </div>
-
-                  <small>
-                    លទ្ធផលមានទំនុកចិត្តទាប ({{ (certainty * 100) | round(2)
-                    }}%)។ សូមបញ្ចូលរោគសញ្ញាបន្ថែម មុនពេលសម្រេចចិត្តព្យាបាល។
-                  </small>
-                </div>
-
-                {% endif %}
-
-                <!-- =================================
-                 ACTION BUTTONS
-                ================================== -->
-
-                <div class="diagnosis-actions">
-                  {% if result.diagnosis_id %}
-                  <a
-                    href="{{ url_for(
-                        'user.diagnosis_explain',
-                        diagnosis_id=result.diagnosis_id
-                    ) }}"
-                    class="btn btn-primary rounded-pill"
-                  >
-                    <i class="bi bi-info-circle me-1"></i>
-                    Explanation
-                  </a>
-                  {% endif %} 
-                  {% if certainty >= 0.70 %}
-                  <a
-                    href="{{ url_for(
-                        'user.disease_treatment',
-                        disease_id=result.disease_id
-                    ) }}"
-                    class="btn btn-recommended-treatment rounded-pill"
-                  >
-                    <i class="bi bi-capsule me-1"></i>
-                    Recommended Treatment
-                  </a>
-
-                  {% elif certainty >= 0.40 %}
-
-                  <a
-                    href="{{ url_for(
-                              'user.disease_treatment',
-                              disease_id=result.disease_id
-                          ) }}"
-                    class="btn btn-verification-treatment rounded-pill"
-                  >
-                    <i class="bi bi-capsule me-1"></i>
-                    View Treatment
-                  </a>
-
-                  {% else %}
-
-                  <a
-                    href="{{ url_for(
-            'user.disease_treatment',
-            disease_id=result.disease_id
-        ) }}"
-                    class="btn btn-treatment-options rounded-pill"
-                  >
-                    <i class="bi bi-capsule me-1"></i>
-                    Treatment Options
-                  </a>
-
-                  {% endif %}
-
-                  <a
-                    href="{{ url_for(
-            'user.disease_prevention',
-            disease_id=result.disease_id
-        ) }}"
-                    class="btn btn-prevention rounded-pill"
-                  >
-                    <i class="bi bi-shield-check me-1"></i>
-                    Prevention
-                  </a>
-                </div>
-
-                <!-- =================================
-                  RECOMMENDATION NOTE
-                ================================== -->
-
-                {% if certainty >= 0.70 %}
-
-                <div class="mt-2">
-                  <small class="text-success">
-                    <i class="bi bi-lightbulb-fill me-1"></i>
-
-                    Recommendation is based on high diagnosis confidence and
-                    treatment priority.
-                  </small>
-                </div>
-
-                {% elif certainty >= 0.40 %}
-
-                <div class="mt-2">
-                  <small class="text-warning">
-                    <i class="bi bi-info-circle me-1"></i>
-
-                    Please verify the diagnosis before applying treatment.
-                  </small>
-                </div>
-
-                {% else %}
-
-                <div class="mt-2">
-                  <small class="text-muted">
-                    <i class="bi bi-info-circle me-1"></i>
-
-                    Additional symptoms are recommended to improve diagnosis
-                    confidence.
-                  </small>
-                </div>
-
-                {% endif %}
-              </td>
-            </tr>
-
-            {% endfor %}
-          </tbody>
-        </table>
+  <div class="dr-list">
+    {% for result in results %}
+    {% set certainty = result.confidence %}
+    {% set level = 'high' if certainty >= 0.70 else ('mid' if certainty >= 0.40 else 'low') %}
+    {% set sev = result.severity_level or '' %}
+
+    <article class="dr-card conf-{{ level }}" style="animation-delay: {{ [loop.index0, 5]|min * 0.08 }}s">
+      {% if loop.first %}
+      <span class="dr-best"><i class="bi bi-trophy-fill"></i> ត្រូវគ្នាបំផុត (Best match)</span>
+      {% endif %}
+
+      <!-- Image -->
+      {% if result.image %}
+        {% set disease_img_src = result.image if ('http://' in result.image or 'https://' in result.image) else url_for('static', filename='images/diseases/' + result.image) %}
+        <button type="button" class="dr-img" data-bs-toggle="modal" data-bs-target="#imageModal"
+                data-src="{{ disease_img_src }}" data-caption="{{ result.name_kh }} - {{ result.name_eng }}"
+                aria-label="View image of {{ result.name_eng }}">
+          <img src="{{ disease_img_src }}" alt="{{ result.name_kh }} - {{ result.name_eng }}" loading="lazy">
+          <span class="zoom"><i class="bi bi-arrows-fullscreen"></i></span>
+        </button>
+      {% else %}
+        <div class="dr-img empty"><div><i class="bi bi-image"></i>No image</div></div>
+      {% endif %}
+
+      <!-- Main -->
+      <div>
+        <h4 class="dr-name">{{ result.name_kh }}</h4>
+        <div class="dr-name-en">{{ result.name_eng }}</div>
+
+        {% if 'Very high' in sev or 'ខ្ពស់ណាស់' in sev %}
+          <span class="dr-pill sev-vhigh"><i class="bi bi-exclamation-octagon-fill"></i>{{ sev }}</span>
+        {% elif 'High' in sev or 'ខ្ពស់' in sev %}
+          <span class="dr-pill sev-high"><i class="bi bi-exclamation-circle-fill"></i>{{ sev }}</span>
+        {% elif 'Medium' in sev or 'មធ្យម' in sev %}
+          <span class="dr-pill sev-medium"><i class="bi bi-exclamation-triangle-fill"></i>{{ sev }}</span>
+        {% else %}
+          <span class="dr-pill sev-low"><i class="bi bi-check-circle-fill"></i>{{ sev or 'N/A' }}</span>
+        {% endif %}
+
+        {% if result.explanation %}
+          <p class="dr-explain mt-3" id="ex-{{ loop.index }}">{{ result.explanation }}</p>
+          {% if result.explanation|length > 140 %}
+            <button type="button" class="dr-more" data-target="ex-{{ loop.index }}">អានបន្ថែម (Read more)</button>
+          {% endif %}
+        {% endif %}
+
+        <!-- Recommendation -->
+        {% if result.recommendation %}
+        <div class="dr-advice advice-{{ level }}">
+          {% if level == 'high' %}<i class="bi bi-check-circle-fill"></i>
+          {% elif level == 'mid' %}<i class="bi bi-exclamation-triangle-fill"></i>
+          {% else %}<i class="bi bi-question-circle-fill"></i>{% endif %}
+          <div>
+            <div class="fw-semibold">{{ result.recommendation.message }}</div>
+            {% if result.recommendation.warning %}
+              <div class="warn">{{ result.recommendation.warning }}</div>
+            {% endif %}
+          </div>
+        </div>
+        {% endif %}
+
+        <!-- Treatment preview -->
+        {% if result.recommended_treatment %}
+        <div class="dr-treat">
+          <div class="head">
+            <i class="bi bi-capsule-pill"></i>
+            ថ្នាំណែនាំ (Recommended treatment):
+            <span class="fw-normal text-dark">{{ result.recommended_treatment.method }}</span>
+          </div>
+          <div class="meta">
+            Confidence {{ (certainty * 100) | round(1) }}% meets the minimum CF
+            {{ result.recommended_treatment.min_cf | round(1) }}%.
+            Selected from active eligible treatments by priority (lower number first),
+            then the highest qualifying minimum CF.
+          </div>
+          <div class="meta">
+            {% if result.recommended_treatment.active_ingredient and result.recommended_treatment.active_ingredient != 'N/A' %}
+              សារធាតុសកម្ម៖ <code>{{ result.recommended_treatment.active_ingredient }}</code>
+            {% endif %}
+            {% if result.recommended_treatment.phi_days != 'N/A' %}
+              &nbsp;|&nbsp; PHI៖ <strong>{{ result.recommended_treatment.phi_days }} ថ្ងៃ</strong>
+            {% endif %}
+          </div>
+          {% if result.recommended_treatment.safety_precautions %}
+          <div class="meta">Safety: {{ result.recommended_treatment.safety_precautions }}</div>
+          {% endif %}
+        </div>
+        {% endif %}
+
+        <!-- Actions -->
+        <div class="dr-actions">
+          {% if result.diagnosis_id %}
+          <a href="{{ url_for('user.diagnosis_explain', diagnosis_id=result.diagnosis_id) }}" class="dr-btn primary">
+            <i class="bi bi-info-circle"></i> Explanation
+          </a>
+          {% endif %}
+          <a href="{{ url_for('user.disease_treatment', disease_id=result.disease_id) }}" class="dr-btn">
+            <i class="bi bi-capsule"></i> Treatments
+          </a>
+          <a href="{{ url_for('user.disease_prevention', disease_id=result.disease_id) }}" class="dr-btn">
+            <i class="bi bi-shield-check"></i> Prevention
+          </a>
+        </div>
       </div>
-    </div>
 
-    <!-- =================================================
-             FOOTER
-        ================================================== -->
+      <!-- Confidence ring -->
+      <div class="dr-score">
+        <div class="dr-ring" data-pct="{{ (certainty * 100) | round(1) }}">
+          <span>{{ (certainty * 100) | round(1) }}%</span>
+        </div>
+        <div class="lbl">
+          {% if level == 'high' %}High Confidence
+          {% elif level == 'mid' %}Medium Confidence
+          {% else %}Low Confidence{% endif %}
+        </div>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
 
-    <div class="card-footer text-end">
-      <a
-        href="{{ url_for('user.diagnosis_input') }}"
-        class="btn btn-secondary rounded-pill px-4"
-      >
-        <i class="bi bi-arrow-left me-1"></i>
-
-        Back to Diagnosis
-      </a>
-    </div>
+  <div class="dr-footer">
+    <span class="dr-note"><i class="bi bi-info-circle"></i> លទ្ធផលជាការណែនាំ។ សូមពិគ្រោះជាមួយអ្នកជំនាញប្រសិនបើមិនប្រាកដ។ (Results are guidance only.)</span>
+    <a href="{{ url_for('user.diagnosis_input') }}" class="dr-btn">
+      <i class="bi bi-arrow-left"></i> Back to Diagnosis
+    </a>
   </div>
 
   {% else %}
-
-  <!-- =================================================
-         NO RESULT
-    ================================================== -->
-
-  <div class="card border-0 shadow-sm rounded-4">
-    <div class="card-body text-center py-5">
-      <i class="bi bi-search text-muted" style="font-size: 50px"></i>
-
-      <h5 class="fw-bold mt-3">No Matching Disease Found</h5>
-
-      <p class="text-muted">
-        មិនមានជំងឺដែលត្រូវនឹងរោគសញ្ញាដែលបានជ្រើសរើសទេ។
-        សូមជ្រើសរើសរោគសញ្ញាបន្ថែម។
-      </p>
-
-      <a
-        href="{{ url_for('user.diagnosis_input') }}"
-        class="btn btn-primary rounded-pill px-4"
-      >
-        <i class="bi bi-arrow-repeat me-1"></i>
-
-        Try Again
-      </a>
-    </div>
+  <!-- ===== No result ===== -->
+  <div class="dr-empty">
+    <i class="bi bi-search big"></i>
+    <h5 class="fw-bold mt-3">No Matching Disease Found</h5>
+    <p class="text-muted mb-4">
+      មិនមានជំងឺដែលត្រូវនឹងរោគសញ្ញាដែលបានជ្រើសរើសទេ។ សូមជ្រើសរើសរោគសញ្ញាបន្ថែមដើម្បីធ្វើការវិនិច្ឆ័យម្តងទៀត។
+    </p>
+    <a href="{{ url_for('user.diagnosis_input') }}" class="dr-btn primary">
+      <i class="bi bi-arrow-repeat"></i> Try Again
+    </a>
   </div>
-
   {% endif %}
 </div>
 
-<!-- =====================================================
-     JAVASCRIPT
-====================================================== -->
-
 <script>
-  function showImage(src) {
-    const modalImage = document.getElementById("modalImage");
+document.addEventListener('DOMContentLoaded', function () {
+  // Fill confidence rings (CSS transition animates them)
+  requestAnimationFrame(() => {
+    document.querySelectorAll('.dr-ring').forEach(r => r.style.setProperty('--pct', r.dataset.pct));
+  });
 
-    if (modalImage) {
-      modalImage.src = src;
-    }
-  }
+  // Image modal
+  const modalEl = document.getElementById('imageModal');
+  modalEl.addEventListener('show.bs.modal', e => {
+    const t = e.relatedTarget;
+    if (!t) return;
+    document.getElementById('modalImage').src = t.dataset.src;
+    document.getElementById('modalImage').alt = t.dataset.caption || '';
+    document.getElementById('modalCaption').textContent = t.dataset.caption || '';
+  });
+
+  // Read more / less
+  document.querySelectorAll('.dr-more').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const p = document.getElementById(btn.dataset.target);
+      const open = p.classList.toggle('open');
+      btn.textContent = open ? 'បង្ហាញតិច (Show less)' : 'អានបន្ថែម (Read more)';
+    });
+  });
+});
 </script>
-
 {% endblock %}

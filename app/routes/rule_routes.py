@@ -38,7 +38,7 @@ def index():
 def create():
     """Create a new rule"""
     form = RuleCreateForm()
-    form.disease_id.choices = [(d.id, d.disease_name) for d in DiseaseTable.query.all()]
+    form.disease_id.choices = [(d.id, f"Disease #{d.id} - {d.name_kh} ({d.name_eng})" if d.name_eng else f"Disease #{d.id} - {d.name_kh}") for d in DiseaseTable.query.all()]
 
     if form.validate_on_submit():
         try:
@@ -77,7 +77,7 @@ def edit(rule_id):
         abort(404)
 
     form = RuleEditForm(obj=rule)
-    form.disease_id.choices = [(d.id, d.disease_name) for d in DiseaseTable.query.all()]
+    form.disease_id.choices = [(d.id, f"Disease #{d.id} - {d.name_kh} ({d.name_eng})" if d.name_eng else f"Disease #{d.id} - {d.name_kh}") for d in DiseaseTable.query.all()]
 
     if form.validate_on_submit():
         try:

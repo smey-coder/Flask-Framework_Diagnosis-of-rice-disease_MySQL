@@ -216,8 +216,7 @@ Management{% endblock %} {% block content %}
                     href="{{ url_for('rules.detail', rule_id=rule.id) }}"
                     class="disease-name"
                   >
-                    {{ rule.disease.disease_name if rule.disease else 'Unknown
-                    Disease' }}
+                  {% if rule.disease %}Disease {{ rule.disease.id }} - {{ rule.disease.name_kh }} {% if rule.disease.name_eng %}({{ rule.disease.name_eng }}){% endif %}{% else %}Unknown Disease{% endif %}
                   </a>
 
                   <small class="d-block text-muted">

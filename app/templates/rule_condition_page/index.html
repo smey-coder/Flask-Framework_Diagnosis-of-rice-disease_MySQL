@@ -202,7 +202,16 @@ Conditions {% endblock %} {% block content %}
                     <i class="bi bi-virus"></i>
                   </div>
 
-                  <strong> {{ rc.rule.disease.disease_name }} </strong>
+                  <strong>
+                    {% if rc.rule and rc.rule.disease %}
+                      {{ rc.rule.disease.name_kh }} 
+                      {% if rc.rule.disease.name_eng %}
+                        <span class="text-muted fw-normal">({{ rc.rule.disease.name_eng }})</span>
+                      {% endif %}
+                    {% else %}
+                      មិនមានទិន្នន័យជំងឺ (Unknown Disease)
+                    {% endif %}
+                  </strong>
                 </div>
 
                 {% else %}

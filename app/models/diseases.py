@@ -20,5 +20,7 @@ class DiseaseTable(UserMixin, db.Model):
     created_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
     updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
 
+    treatments = db.relationship("TreatmentTable", back_populates="disease", cascade="all, delete-orphan")
+    preventions = db.relationship("PreventionTable", back_populates="disease", cascade="all, delete-orphan")
     def __repr__(self) -> str:
         return f"<Disease {self.name_kh}>"

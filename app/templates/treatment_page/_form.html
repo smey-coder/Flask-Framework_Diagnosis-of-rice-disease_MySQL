@@ -18,39 +18,6 @@
     </div>
 
     <div class="mb-3">
-        {{ form.description.label(class="form-label") }}
-        {{ form.description(class="form-control", rows=4) }}
-    </div>
-
-    <!-- Priority -->
-    <div class="mb-3">
-
-        {{ form.priority.label(class="form-label fw-semibold") }}
-
-        {{ form.priority(
-            class="form-control",
-            min="1",
-            placeholder="Example: 1"
-        ) }}
-
-        <div class="form-text">
-            <i class="bi bi-info-circle me-1"></i>
-
-            Priority 1 = Recommended treatment,
-            Priority 2 = Alternative,
-            Priority 3 = Other option.
-        </div>
-
-        {% for error in form.priority.errors %}
-
-            <div class="text-danger small mt-1">
-                {{ error }}
-            </div>
-
-        {% endfor %}
-
-    </div>
-    <div class="mb-3">
         {{ form.method.label(class="form-label") }}
         {{ form.method(class="form-control") }}
         {% for error in form.method.errors %}
@@ -59,20 +26,79 @@
     </div>
 
     <div class="mb-3">
-        {{ form.image.label(class="form-label") }}
-        {{ form.image(class="form-control") }}
+        {{ form.description.label(class="form-label") }}
+        {{ form.description(class="form-control", rows=4) }}
+        {% for error in form.description.errors %}
+            <div class="text-danger small">{{ error }}</div>
+        {% endfor %}
+    </div>
 
-        {% if treatments and treatments.image %}
-            <img src="{{ treatment.image if (treatment.image.startswith('http://') or treatment.image.startswith('https://')) else url_for('static', filename='images/treatments/' ~ treatment.image) }}" 
-                 alt="Treatments Image" 
-                 class="img-thumbnail mt-2" 
-                 style="max-width:150px;">
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            {{ form.min_cf.label(class="form-label") }}
+            {{ form.min_cf(class="form-control", min="0", max="100", step="0.1") }}
+            {% for error in form.min_cf.errors %}
+                <div class="text-danger small">{{ error }}</div>
+            {% endfor %}
+        </div>
+
+        <div class="col-md-6 mb-3">
+            {{ form.priority.label(class="form-label") }}
+            {{ form.priority(class="form-control", min="1", max="10") }}
+            <div class="form-text">Priority 1 is the highest recommendation.</div>
+            {% for error in form.priority.errors %}
+                <div class="text-danger small">{{ error }}</div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="mb-3">
+        {{ form.active_ingredient.label(class="form-label") }}
+        {{ form.active_ingredient(class="form-control") }}
+        {% for error in form.active_ingredient.errors %}
+            <div class="text-danger small">{{ error }}</div>
+        {% endfor %}
+    </div>
+
+    <div class="mb-3">
+        {{ form.phi_days.label(class="form-label") }}
+        {{ form.phi_days(class="form-control", min="0", max="365") }}
+        {% for error in form.phi_days.errors %}
+            <div class="text-danger small">{{ error }}</div>
+        {% endfor %}
+    </div>
+
+    <div class="mb-3">
+        {{ form.safety_precautions.label(class="form-label") }}
+        {{ form.safety_precautions(class="form-control", rows=3) }}
+        {% for error in form.safety_precautions.errors %}
+            <div class="text-danger small">{{ error }}</div>
+        {% endfor %}
+    </div>
+
+    <div class="mb-3">
+        {{ form.image.label(class="form-label") }}
+        {{ form.image(class="form-control", accept="image/png,image/jpeg,image/gif") }}
+        {% for error in form.image.errors %}
+            <div class="text-danger small">{{ error }}</div>
+        {% endfor %}
+
+        {% if treatment is defined and treatment.image %}
+            <img
+                src="{{ treatment.image if (treatment.image.startswith('http://') or treatment.image.startswith('https://')) else url_for('static', filename='images/treatments/' ~ treatment.image) }}"
+                alt="Current treatment image"
+                class="img-thumbnail mt-2"
+                style="max-width: 150px;"
+            >
         {% endif %}
     </div>
 
     <div class="form-check mb-3">
         {{ form.is_active(class="form-check-input") }}
         {{ form.is_active.label(class="form-check-label") }}
+        {% for error in form.is_active.errors %}
+            <div class="text-danger small">{{ error }}</div>
+        {% endfor %}
     </div>
 
     <div class="text-end">

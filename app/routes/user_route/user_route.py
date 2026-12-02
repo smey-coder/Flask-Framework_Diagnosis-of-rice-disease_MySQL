@@ -2,7 +2,7 @@ from datetime import datetime, timedelta
 import json
 from venv import logger
 import zoneinfo
-from flask import Blueprint, abort, jsonify, render_template, redirect, request, session, url_for, flash
+from flask import Blueprint, abort, current_app, jsonify, render_template, redirect, request, session, url_for, flash
 from flask_login import login_required, current_user, logout_user
 from functools import wraps
 from pytz import timezone
@@ -41,10 +41,7 @@ from app.services.rule_condition_service import RuleConditionService
 from app.services.user_service import UserService
 from app.services.audit_service import log_audit
 
-from app.models.rules import RulesTable
-from app.models.rule_conditions import RuleConditionsTable
-from app.models.symptoms import SymptomsTable
-from app.services.diagnosis_service import DiagnosisService
+
 from app.services.farm_dashboard_service import FarmDashboardService
 from app.services.crop_monitoring_service import (CropMonitoringService)
 # from app.models.field_crop import FieldCropTable
@@ -1054,84 +1051,23 @@ def diagnosis_input():
         print(f"[DIAGNOSIS ERROR]: {e}")
         return redirect(url_for("user.dashboard")) # Avoid infinite redirect loop
 
-# @user_bp.route("/save_diagnosis", methods=["POST"])
-# @login_required
-# def save_diagnosis_history(conclusions, rule_trace=None, monitoring_id=None):
-#     """
-#     Save diagnosis results to the database using raw SQL.
-#     """
-#     if not conclusions:
-#         return
-#     insert_sql = text("""
-#         INSERT INTO tbl_diagnosis_history (
-#             user_id,
-#             user_name,
-#             disease_id,
-#             confidence,
-#             monitoring_id,
-#             selected_symptoms,
-#             status,
-#             created_at
-#         )
-#         VALUES (
-#             :user_id,
-#             :user_name,
-#             :disease_id,
-#             :confidence,
-#             :monitoring_id,
-#             :selected_symptoms,
-#             :status,
-#             NOW()
-#         )
-#     """)
-
-#     # Convert selected symptom IDs to comma-separated string
-#     selected_symptoms = ",".join(str(s) for s in session.get("selected_symptoms", []))
-
-#     for disease_id, data in conclusions.items():
-#         confidence = data.get("certainty", 0.0)
-        
-#         db.session.execute(
-#             insert_sql,
-#             {
-#                 "user_id": current_user.id,
-#                 "user_name": current_user.username,
-#                 "disease_id": disease_id,
-#                 "confidence": confidence,
-#                 "monitoring_id": monitoring_id,
-#                 "selected_symptoms": selected_symptoms,
-#                 "status": "Completed"
-#             }
-#         )
-
-#     db.session.commit()
-
-def save_diagnosis_history(
-    conclusions,
-    rule_trace=None,
-    monitoring_id=None
-):
+def save_diagnosis_history(conclusions,rule_trace=None,monitoring_id=None):
     """
     Save diagnosis results to tbl_diagnosis_history.
 
     Returns:
         list[int]: IDs of created diagnosis histories.
     """
-
     try:
-
         # =====================================================
         # VALIDATE
         # =====================================================
 
         if not conclusions:
             return []
-
-
         # =====================================================
         # INSERT SQL
         # =====================================================
-
         insert_sql = text("""
             INSERT INTO tbl_diagnosis_history (
                 user_id,
@@ -1314,11 +1250,9 @@ def diagnosis_result():
             flash("No symptoms selected.","warning")
             return redirect(url_for("user.diagnosis_input"))
 
-
         # =====================================================
         # GET MONITORING INFORMATION
         # =====================================================
-
         monitoring_id = session.get("monitoring_id")
         farm_id = session.get("farm_id")
         # =====================================================
@@ -1328,7 +1262,6 @@ def diagnosis_result():
         # =====================================================
         # SAVE RULE TRACE
         # =====================================================
-
         session["rule_trace"] = rule_trace
         if not conclusions:
             flash("No diseases matched your symptoms.","info")
@@ -1351,9 +1284,7 @@ def diagnosis_result():
 
         results = []
 
-        for index, (disease_id, data) in enumerate(
-            conclusions.items()
-        ):
+        for index, (disease_id, data) in enumerate(conclusions.items()):
             disease = data["disease"]
 
             # Get corresponding diagnosis ID
@@ -1362,86 +1293,51 @@ def diagnosis_result():
                 if index < len(diagnosis_ids)
                 else None
             )
-            certainty = data.get(
-                "certainty",
-                0.0
+            certainty = data.get("certainty",0.0)
+            # =====================================================
+            # UNCOMMENT & UPDATE: Treatments & Preventions with Certainty Filtering
+            # =====================================================
+
+            # ទាញយកវិធីព្យាបាលទាំងអស់ (ត្រងតាម certainty / min_cf ស្របតាមកម្រិតឆ្លងជំងឺ)
+            treatments = DiagnosisService.treatment_disease(
+                disease_id=disease_id,
+                certainty=certainty
             )
-
-            #Get all Treatments
-            # treatments = (
-            #     DiagnosisService.treatment_disease(
-            #         disease_id
-            #     )
-            # )
-            # #Get Best Treatment
-            # recommended_treatment = (
-            #     DiagnosisService.recommend_treatment(
-            #         disease_id
-            #     )
-            # )
-            # #Get Prevention
-            # preventions = (
-            #     DiagnosisService.prevention_disease(
-            #         disease_id
-            #     )
-            # )
-
+            # ទាញយកវិធីបង្ការ (รวม General & Disease-Specific Preventions)
+            preventions = DiagnosisService.prevention_disease(
+                disease_id=disease_id,
+                include_general=True
+            )
             # =====================================================
             # TREATMENT RECOMMENDATION
             # =====================================================
-
             recommendation = (
                 DiagnosisService.get_treatment_recommendation(
                     disease_id=disease_id,
                     certainty=certainty
                 )
             )
+            recommended_treatment = recommendation.get("treatment")
+            # ទាញយក Explanation Logs ដែលបានសម្អាតរួច (Sanitized Logs)
+            explanation_logs = DiagnosisService.explain_disease(
+                disease_id=disease_id,
+                rule_trace=rule_trace
+            )
             results.append({
                 "diagnosis_id": diagnosis_id,
                 "disease_id": disease_id,
-                "disease_name": (
-                    getattr(
-                        disease,
-                        "disease_name",
-                        ""
-                    )
-                ),
-
-                "image": (
-                    getattr(
-                        disease,
-                        "image",
-                        ""
-                    )
-                ),
-
-                "severity_level": (
-                    disease.severity_level
-                    if disease
-                    else None
-                ),
-
-                "confidence": data.get(
-                    "certainty",
-                    0.0
-                ),
-
-                "rules": rule_trace.get(
-                    str(disease_id),
-                    []
-                ),
-
-                "explanation": (
-                    getattr(
-                        disease,
-                        "explanation",
-                        ""
-                    )
-                ),
-                # "recommended_treatment": recommended_treatment,
-                # "treatments": treatments,
-                # "preventions": preventions
-                # NEW
+                "name_kh": getattr(disease, "name_kh", ""),
+                "name_eng": getattr(disease, "name_eng", ""),
+                "image": getattr(disease, "image", ""),
+                "severity_level": disease.severity_level if disease else None,
+                "confidence": certainty,
+                "confidence_percent": round(certainty * 100, 2), # បន្ថែមជា % សម្រាប់បង្ហាញលើ UI
+                "rules": rule_trace.get(str(disease_id), []),
+                "explanation_logs": explanation_logs,            # ប្រើ logs ដែលបាន sanitize រួច
+                "explanation": getattr(disease, "explanation", ""),
+                "recommended_treatment": recommended_treatment,  # Active
+                "treatments": treatments,                        # Active
+                "preventions": preventions,                      # Active
                 "recommendation": recommendation
             })
 
@@ -1504,6 +1400,7 @@ def diagnosis_history():
         total_pages=total_pages
     )
 # ---------------- DIAGNOSIS EXPLANATION ----------------
+#Version 1
 # @user_bp.route("/diagnosis/explain/<int:diagnosis_id>")
 # @login_required
 # @role_required("User")
@@ -1553,7 +1450,7 @@ def diagnosis_history():
 #             treatments=treatments,
 #             preventions=preventions,
 #             selected_symptoms=selected_symptoms,
-#             certainty=overall_cf,   # ✅ PASS TO TEMPLATE
+#             certainty=overall_cf,   # PASS TO TEMPLATE
 #             user=current_user
 #         )
 #     except Exception as e:
@@ -1561,6 +1458,7 @@ def diagnosis_history():
 #         flash( "Unable to load diagnosis explanation.", "danger" ) 
 #         return redirect( url_for("user.diagnosis_result") )
 # ---------------- DIAGNOSIS EXPLANATION ----------------
+#Version 2
 @user_bp.route("/diagnosis/explain/<int:diagnosis_id>")
 @login_required
 @role_required("User")
@@ -1580,55 +1478,29 @@ def diagnosis_explain(diagnosis_id):
             )
             .first()
         )
-
         if not diagnosis:
-
-            flash(
-                "Diagnosis history is required.",
-                "warning"
-            )
-
-            return redirect(
-                url_for("user.diagnosis_result")
-            )
-
-
+            flash("Diagnosis history is required.","warning")
+            return redirect(url_for("user.diagnosis_result"))
         # =====================================================
         # GET DISEASE
         # =====================================================
-
-        disease = DiseaseTable.query.get_or_404(
-            diagnosis.disease_id
-        )
-
-
+        disease = DiseaseTable.query.get_or_404(diagnosis.disease_id)
         # =====================================================
         # RULE TRACE
         # =====================================================
-
         rule_trace = session.get("rule_trace")
-
         if not rule_trace:
-
-            flash(
-                "Please perform diagnosis first.",
-                "warning"
-            )
-
-            return redirect(
-                url_for("user.diagnosis_input")
-            )
+            flash("Please perform diagnosis first.","warning")
+            return redirect(url_for("user.diagnosis_input"))
         # =====================================================
         # EXPLAIN DISEASE
         # =====================================================
-
         logs = diagnosis_service.explain_disease(
             diagnosis.disease_id,
             rule_trace
         )
         if not logs:
             flash("No explanation available for this disease.","info")
-
             return redirect(url_for("user.diagnosis_result"))
 
 
@@ -1636,14 +1508,10 @@ def diagnosis_explain(diagnosis_id):
         # SELECTED SYMPTOMS
         # =====================================================
 
-        symptom_ids = session.get(
-            "selected_symptoms"
-        ) or []
-
+        symptom_ids = session.get("selected_symptoms") or []
         selected_symptoms = []
 
         if symptom_ids:
-
             selected_symptoms = [
                 f"{s.name_kh} ({s.name_eng})" if s.name_eng else s.name_kh
                 for s in SymptomsTable.query.filter(
@@ -1651,84 +1519,57 @@ def diagnosis_explain(diagnosis_id):
                 ).all()
             ]
 
-
         # =====================================================
         # CONFIDENCE
         # =====================================================
-
         overall_cf = (
             logs[-1]["cf_after"]
             if logs
             else 0.0
         )
-
-
+        overall_cf_percent = round(overall_cf * 100, 2) #បន្ថែមទម្រង់ភាគរយ
         # =====================================================
         # TREATMENTS
         # =====================================================
 
-        treatments = (
-            diagnosis_service
-            .treatment_disease(
-                diagnosis.disease_id
-            )
+        treatments = DiagnosisService.treatment_disease(
+            disease_id=diagnosis.disease_id,
+            certainty=overall_cf
         )
 
 
         # =====================================================
         # PREVENTIONS
         # =====================================================
-
-        preventions = (
-            diagnosis_service
-            .prevention_disease(
-                diagnosis.disease_id
-            )
+        preventions = DiagnosisService.prevention_disease(
+            disease_id=diagnosis.disease_id,
+            include_general=True
         )
-
-
         # =====================================================
         # RENDER
         # =====================================================
-
         return render_template(
-
             "user_page/explain.html",
-
             disease=disease,
-
             diagnosis=diagnosis,
-
             logs=logs,
-
             treatments=treatments,
-
             preventions=preventions,
-
             selected_symptoms=selected_symptoms,
-
             certainty=overall_cf,
-
+            certainty_percent=overall_cf_percent, #បន្ថែមទម្រង់ភាគរយ
             user=current_user
 
         )
 
 
     except Exception as e:
-
         logger.exception(
             f"Diagnosis Explain Error "
             f"(diagnosis_id={diagnosis_id}): {e}"
         )
-
-        flash(
-            "Unable to load diagnosis explanation.",
-            "danger"
-        )
-
-        return redirect(
-            url_for("user.diagnosis_result")
-        )
+        flash("Unable to load diagnosis explanation.","danger")
+        return redirect(url_for("user.diagnosis_result"))
 
 
 
@@ -1743,101 +1584,81 @@ def diagnosis_explain(diagnosis_id):
 #     return render_template("user_page/treatment.html", disease=disease, treatments=treatments, user=current_user)
 # ---------------- TREATMENT & PREVENTION ----------------
 
-@user_bp.route(
-    "/diagnosis/treatment/<int:disease_id>",
-    methods=["GET"]
-)
+@user_bp.route("/diagnosis/treatment/<int:disease_id>",methods=["GET"])
 @login_required
 @role_required("User")
 @permission_required("RUN_DIAGNOSIS")
 def disease_treatment(disease_id):
-
     try:
         # =====================================================
         # 1. GET DISEASE
         # =====================================================
-
         disease = DiseaseTable.query.get_or_404(
             disease_id
         )
         # =====================================================
         # 2. GET RECOMMENDED TREATMENT
         # =====================================================
-
-        recommended_treatment = (
-            DiagnosisService.recommend_treatment(
-                disease_id
-            )
+        recommended_treatment = DiagnosisService.recommend_treatment(
+            disease_id=disease_id
         )
-
-
         # =====================================================
         # 3. GET ALL TREATMENTS
         # =====================================================
-
-        treatments = (
-            DiagnosisService.treatment_disease(
-                disease_id
-            )
+        treatments = DiagnosisService.treatment_disease(
+            disease_id=disease_id
         )
-
-
         # =====================================================
-        # 4. GET PREVENTIONS
+        # 4. GET PREVENTIONS (បើក include_general=True ដើម្បីទាញយកវិធីបង្ការទូទៅរួមជាមួយ)
         # =====================================================
-
-        preventions = (
-            DiagnosisService.prevention_disease(
-                disease_id
-            )
+        preventions = DiagnosisService.prevention_disease(
+            disease_id=disease_id,
+            include_general=True
         )
-
-
         # =====================================================
         # 5. RENDER PAGE
         # =====================================================
-
         return render_template(
-
             "user_page/treatment.html",
-
             disease=disease,
-
-            recommended_treatment=
-                recommended_treatment,
-
+            recommended_treatment=recommended_treatment,
             treatments=treatments,
-
             preventions=preventions,
-
             user=current_user
-
         )
-
-
     except Exception as e:
-
-        logger.exception(
-            f"Disease Treatment Error: {e}"
-        )
-
-        flash(
-            "Unable to load treatment information.",
-            "danger"
-        )
-
-        return redirect(
-            url_for("user.diagnosis_result")
-        )
+        logger.exception(f"Disease Treatment Error: {e}")
+        flash("Unable to load treatment information.","danger")
+        return redirect(url_for("user.diagnosis_result"))
 
 @user_bp.route("/diagnosis/prevention/<int:disease_id>")
 @login_required
 @role_required("User")
 @permission_required("RUN_DIAGNOSIS")
 def disease_prevention(disease_id):
-    disease = DiseaseTable.query.get_or_404(disease_id)
-    preventions = diagnosis_service.prevention_disease(disease_id)
-    return render_template("user_page/prevention.html", disease=disease, preventions=preventions, user=current_user)
+    try:
+        # 1. ទាញយកព័ត៌មានជំងឺ ឬបង្ហាញ Error 404 បើរកមិនឃើញ
+        disease = DiseaseTable.query.get_or_404(disease_id)
+        
+        # 2. ទាញយកវិធីសាស្ត្របង្ការ (រួមទាំងវិធីបង្ការទូទៅ General Preventions)
+        preventions = DiagnosisService.prevention_disease(
+            disease_id=disease_id,
+            include_general=True
+        )
+
+        # 3. បង្ហាញទំព័រ HTML
+        return render_template(
+            "user_page/prevention.html",
+            disease=disease,
+            preventions=preventions,
+            user=current_user
+        )
+
+    except Exception as e:
+        # 4. ការពារ Error និងផ្ញើសារជូនដំណឹង
+        current_app.logger.exception(f"Disease Prevention Error (disease_id={disease_id}): {e}")
+        flash("Unable to load prevention information.", "danger")
+        return redirect(url_for("user.diagnosis_result"))
 
 # @user_bp.route("/diagnosisPrint/<int:disease_id>")
 # @login_required
@@ -1920,7 +1741,7 @@ def diagnosis_print(disease_id):
         # 3. GET EXPLANATION LOGS
         # =====================================================
 
-        logs = diagnosis_service.explain_disease(
+        logs = DiagnosisService.explain_disease(
             disease_id,
             rule_trace
         )
@@ -2029,9 +1850,8 @@ def diagnosis_print(disease_id):
         # =====================================================
 
         treatments = (
-            diagnosis_service
-            .treatment_disease(
-                disease_id
+            DiagnosisService.treatment_disease(
+                disease_id=disease_id
             )
         )
 
@@ -2045,9 +1865,9 @@ def diagnosis_print(disease_id):
         if overall_cf >= 0.70:
 
             recommended_treatment = (
-                diagnosis_service
+                DiagnosisService
                 .recommend_treatment(
-                    disease_id
+                    disease_id=disease_id
                 )
             )
 
@@ -2057,9 +1877,9 @@ def diagnosis_print(disease_id):
         # =====================================================
 
         preventions = (
-            diagnosis_service
+            DiagnosisService
             .prevention_disease(
-                disease_id
+                disease_id=disease_id
             )
         )
 

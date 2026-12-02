@@ -176,6 +176,8 @@ endblock %} {% block content %}
 
               <th>Method</th>
 
+              <th class="text-center">Minimum CF</th>
+
               <th class="text-center">Priority</th>
 
               <th class="text-center">Image</th>
@@ -202,7 +204,10 @@ endblock %} {% block content %}
                 <div class="disease-name">
                   <i class="bi bi-virus text-danger me-1"></i>
 
-                  {{ t.disease.disease_name }}
+                  {{ t.disease.name_kh if t.disease else 'N/A' }}
+                  {% if t.disease and t.disease.name_eng %}
+                  <small class="d-block text-muted">{{ t.disease.name_eng }}</small>
+                  {% endif %}
                 </div>
               </td>
 
@@ -261,6 +266,8 @@ endblock %} {% block content %}
               <td>
                 <div class="method-text">{{ t.method or '-' }}</div>
               </td>
+
+              <td class="text-center">{{ "%.1f"|format(t.min_cf or 0) }}%</td>
 
               <!-- Priority -->
 
@@ -341,7 +348,7 @@ endblock %} {% block content %}
 
               <td class="text-end">
                 <div class="btn-group">
-                  {% if current_user.has_permission('DETAIL_PREVENTION') %}
+                  {% if current_user.has_permission('DETAIL_TREATMENT') %}
                   <a
                     href="{{ url_for('treatment.detail', id=t.id) }}"
                     class="btn btn-sm btn-outline-info action-btn"
@@ -351,7 +358,7 @@ endblock %} {% block content %}
                   </a>
                   {% endif %}
 
-                  {% if current_user.has_permission('EDIT_PREVENTION') %}
+                  {% if current_user.has_permission('EDIT_TREATMENT') %}
                   <a
                     href="{{ url_for('treatment.edit', id=t.id) }}"
                     class="btn btn-sm btn-outline-warning action-btn"
@@ -361,7 +368,7 @@ endblock %} {% block content %}
                   </a>
                   {% endif %}
 
-                  {% if current_user.has_permission('DELETE_PREVENTION') %}
+                  {% if current_user.has_permission('DELETE_TREATMENT') %}
                   <a
                     href="{{ url_for('treatment.delete', id=t.id) }}"
                     class="btn btn-sm btn-outline-danger action-btn"
@@ -374,35 +381,28 @@ endblock %} {% block content %}
               </td>
             </tr>
 
-            {% else %}
+            {% endfor %}
 
-            <tr id="noSearchResult" style="display: none">
-              <td colspan="8">
-                <div class="empty-state text-center">
-                  <div class="empty-icon">
-                    <i class="bi bi-capsule"></i>
-                  </div>
-
+            <tr id="noSearchResult" style="{% if treatments %}display: none;{% endif %}">
+              <td colspan="9">
+                <div class="empty-state text-center py-3">
+                  {% if treatments %}
+                  <h5 class="fw-bold mt-2">No Matching Treatments</h5>
+                  <p class="text-muted mb-0">Try a different search term.</p>
+                  {% else %}
+                  <div class="empty-icon"><i class="bi bi-capsule"></i></div>
                   <h5 class="fw-bold mt-3">No Treatments Found</h5>
-
-                  <p class="text-muted">
-                    No treatment information has been added yet.
-                  </p>
-                  {% if current_user.has_permission('CREATE_PREVENTION') %}
-                  <a
-                    href="{{ url_for('treatment.create') }}"
-                    class="btn btn-success rounded-pill px-4"
-                  >
+                  <p class="text-muted">No treatment information has been added yet.</p>
+                  {% if current_user.has_permission('CREATE_TREATMENT') %}
+                  <a href="{{ url_for('treatment.create') }}" class="btn btn-success rounded-pill px-4">
                     <i class="bi bi-plus-circle me-1"></i>
-
                     Add First Treatment
                   </a>
+                  {% endif %}
                   {% endif %}
                 </div>
               </td>
             </tr>
-
-            {% endfor %}
           </tbody>
         </table>
         <div

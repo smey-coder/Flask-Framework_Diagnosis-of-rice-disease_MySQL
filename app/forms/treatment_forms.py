@@ -1,6 +1,6 @@
 from flask_wtf import FlaskForm
-from wtforms import BooleanField, IntegerField, SubmitField, SelectField, StringField, TextAreaField
-from wtforms.validators import DataRequired, Length, NumberRange
+from wtforms import BooleanField, FloatField, IntegerField, SubmitField, SelectField, StringField, TextAreaField
+from wtforms.validators import DataRequired, Length, NumberRange, Optional
 from flask_wtf.file import FileField, FileAllowed, FileRequired
 from extensions import db
 from app.models.diseases import DiseaseTable
@@ -15,7 +15,8 @@ TREATMENT_TYPE = [
 ]
 
 def disease_choices():
-    return [(d.id, d.disease_name) for d in db.session.scalars(db.select(DiseaseTable).order_by(DiseaseTable.id))]
+    diseases = db.session.scalars(db.select(DiseaseTable).order_by(DiseaseTable.id)).all()
+    return [(d.id, f"{d.name_kh} - {d.name_eng}" if d.name_eng else d.name_kh) for d in diseases]
 
 class TreatmentCreateForm(FlaskForm):
     disease_id = SelectField("Disease", coerce=int, validators=[DataRequired()])
@@ -25,7 +26,34 @@ class TreatmentCreateForm(FlaskForm):
         choices=TREATMENT_TYPE,
         render_kw={"class": "form-control"}
     )
-    description = TextAreaField("Description")
+    # Fields ថ្មីសម្រាប់ Hybrid Expert System & Safety
+    min_cf = FloatField(
+        "Minimum CF (%)",
+        validators=[
+            DataRequired(),
+            NumberRange(min=0.0, max=100.0, message="Minimum CF must be between 0 and 100.")
+        ],
+        default=0.0,
+        render_kw={"class": "form-control", "step": "0.1", "placeholder": "e.g., 30.0"}
+    )
+    
+    active_ingredient = StringField(
+        "Active Ingredient (For Chemical)",
+        validators=[Optional(), Length(max=150)],
+        render_kw={"class": "form-control", "placeholder": "e.g., Tricyclazole"}
+    )
+    
+    phi_days = IntegerField(
+        "PHI Days (Pre-Harvest Interval)",
+        validators=[Optional(), NumberRange(min=0, max=365)],
+        render_kw={"class": "form-control", "placeholder": "Days before harvest"}
+    )
+    
+    safety_precautions = TextAreaField(
+        "Safety Precautions",
+        render_kw={"class": "form-control", "rows": 3, "placeholder": "Safety guidelines for farmers..."}
+    )
+    description = TextAreaField("Description", render_kw={"class": "form-control", "rows": 3})
     method = StringField(
         "Method",
         validators=[Length(max=255)],
@@ -64,7 +92,35 @@ class TreatmentEditForm(FlaskForm):
         choices=TREATMENT_TYPE,
         render_kw={"class": "form-control"}
     )
-    description = TextAreaField("Description")
+    # Fields ថ្មីសម្រាប់ Edit Form
+    min_cf = FloatField(
+        "Minimum CF (%)",
+        validators=[
+            DataRequired(),
+            NumberRange(min=0.0, max=100.0, message="Minimum CF must be between 0 and 100.")
+        ],
+        default=0.0,
+        render_kw={"class": "form-control", "step": "0.1"}
+    )
+    
+    active_ingredient = StringField(
+        "Active Ingredient",
+        validators=[Optional(), Length(max=150)],
+        render_kw={"class": "form-control"}
+    )
+    
+    phi_days = IntegerField(
+        "PHI Days",
+        validators=[Optional(), NumberRange(min=0, max=365)],
+        render_kw={"class": "form-control"}
+    )
+    
+    safety_precautions = TextAreaField(
+        "Safety Precautions",
+        render_kw={"class": "form-control", "rows": 3}
+    )
+
+    description = TextAreaField("Description", render_kw={"class": "form-control", "rows": 3})
     
     priority = IntegerField(
             "Prioirty/អទិភាព",
