@@ -2,6 +2,118 @@
 {% block title %}Personal Settings{% endblock %}
 {% block page_title %}Personal Settings{% endblock %}
 {% block content %}
+<!-- ================= LOGOUT CONFIRMATION MODAL ================= -->
+<div
+  class="modal fade"
+  id="logoutModal"
+  tabindex="-1"
+  aria-labelledby="logoutModalLabel"
+  aria-hidden="true"
+>
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content logout-modal">
+
+      <!-- Header -->
+      <div class="modal-header border-0 pb-0">
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="modal"
+          aria-label="Close"
+        ></button>
+      </div>
+
+      <!-- Body -->
+      <div class="modal-body text-center px-4 pb-4">
+
+        <!-- Logout Icon -->
+        <div class="logout-icon-wrapper">
+          <div class="logout-icon">
+            <i class="bi bi-box-arrow-right"></i>
+          </div>
+        </div>
+
+        <!-- Title -->
+        <h4
+          id="logoutModalLabel"
+          class="fw-bold mt-3 mb-2"
+        >
+          Confirm Logout
+        </h4>
+
+        <p class="logout-khmer-title mb-2">
+          តើអ្នកពិតជាចង់ចាកចេញមែនទេ?
+        </p>
+
+        <!-- Description -->
+        <p class="text-muted small mb-3">
+          Are you sure you want to logout from
+          <strong>Rice Expert</strong>?
+        </p>
+
+        <!-- Current User -->
+        <div class="logout-user-card">
+
+          <div class="logout-user-icon">
+            <i class="bi bi-person-circle"></i>
+          </div>
+
+          <div class="text-start">
+            <small class="text-muted d-block">
+              Signed in as
+            </small>
+
+            <strong>
+              {{ current_user.username }}
+            </strong>
+          </div>
+
+        </div>
+
+        <!-- Security Note -->
+        <div class="logout-security-note mt-3">
+
+          <i class="bi bi-shield-check"></i>
+
+          <span>
+            Your account will remain secure after logout.
+          </span>
+
+        </div>
+
+      </div>
+
+      <!-- Footer -->
+      <div class="modal-footer border-0 px-4 pb-4 pt-0">
+
+        <div class="d-flex gap-2 w-100">
+
+          <!-- Cancel -->
+          <button
+            type="button"
+            class="btn btn-light border flex-fill logout-cancel-btn"
+            data-bs-dismiss="modal"
+          >
+            <i class="bi bi-x-circle me-1"></i>
+            Cancel
+          </button>
+
+          <!-- Logout -->
+          <a
+            href="{{ url_for('auth.logout') }}"
+            class="btn btn-danger flex-fill logout-confirm-btn"
+          >
+            <i class="bi bi-box-arrow-right me-1"></i>
+            Logout
+          </a>
+
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+</div>
 <!-- Delete Modal -->
 <div class="modal fade" id="deleteModal" tabindex="-1">
   <div class="modal-dialog modal-dialog-centered">
@@ -55,8 +167,19 @@
                 <a class="list-group-item list-group-item-action" data-bs-toggle="tab" href="#appearance">
                     🌙 Appearance
                 </a>
+                {% if current_user.has_permission('USER_DELETE_ACCOUNT') %}
                 <a class="list-group-item list-group-item-action text-danger" data-bs-toggle="tab" href="#danger">
                     ⚠️ Danger Zone
+                </a>
+                {% endif %}
+                 <a
+                        href="#"
+                        class="dropdown-item user-dropdown-item text-danger"
+                        data-bs-toggle="modal"
+                        data-bs-target="#logoutModal"
+                    >
+                        <i class="bi bi-box-arrow-right"></i>
+                        <span>{{lang.sidebar.logout}}</span>
                 </a>
             </div>
         </div>

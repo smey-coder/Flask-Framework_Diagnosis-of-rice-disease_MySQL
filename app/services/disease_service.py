@@ -98,7 +98,11 @@ class DiseaseService:
         """Search diseases by filters with pagination"""
         query = DiseaseTable.query
         if disease_name:
-            query = query.filter(DiseaseTable.disease_name.ilike(f"%{disease_name}%"))
+            like = f"%{disease_name}%"
+            query = query.filter(or_(
+                DiseaseTable.name_kh.ilike(like),
+                DiseaseTable.name_eng.ilike(like),
+            ))
         if disease_type:
             query = query.filter(DiseaseTable.disease_type == disease_type)
         if severity_level:
@@ -147,7 +151,8 @@ class DiseaseService:
         if q:
             like = f"%{q}%"
             query = query.filter(or_(
-                DiseaseTable.disease_name.ilike(like),
+                DiseaseTable.name_kh.ilike(like),
+                DiseaseTable.name_eng.ilike(like),
                 DiseaseTable.description.ilike(like),
             ))
         if disease_type:
@@ -177,6 +182,17 @@ class DiseaseService:
     def create_disease(data: dict, image_file=None) -> DiseaseTable:
         """Create a new disease with optional image upload"""
 
+        name_kh = data.get("name_kh", data.get("disease_name"))
+        name_kh = name_kh.strip() if name_kh else ""
+        name_eng = (data.get("name_eng", data.get("disease_name_eng")) or "").strip() or None
+        if not name_kh:
+            raise ValueError("A Khmer disease name is required.")
+
+        if DiseaseTable.query.filter_by(name_kh=name_kh).first():
+            raise ValueError("This Khmer disease name already exists.")
+        if name_eng and DiseaseTable.query.filter_by(name_eng=name_eng).first():
+            raise ValueError("This English disease name already exists.")
+
         filename = ""
 
         try:
@@ -196,7 +212,8 @@ class DiseaseService:
             # 2. Create disease
             # ==========================================
             disease = DiseaseTable(
-                disease_name=data["disease_name"],
+                name_kh=name_kh,
+                name_eng=name_eng,
                 disease_type=data["disease_type"],
                 description=data.get("description", ""),
                 severity_level=data.get("severity_level", "Low"),
@@ -257,7 +274,8 @@ class DiseaseService:
                 disease.id,
                 before_data=None,
                 after_data={
-                    "disease_name": disease.disease_name,
+                    "name_kh": disease.name_kh,
+                    "name_eng": disease.name_eng,
                     "disease_type": disease.disease_type,
                     "description": disease.description,
                     "severity_level": disease.severity_level,
@@ -291,22 +309,42 @@ class DiseaseService:
 
 
     # ---------- UPDATE ---------- #
-
     @staticmethod
     def update_disease(disease_id: int, data: dict, image_file=None) -> Optional[DiseaseTable]:
         disease = DiseaseTable.query.get(disease_id)
         if not disease:
             return None
-
         # Snapshot before
         before_data = {
-            "disease_name": disease.disease_name,
+            "name_kh": disease.name_kh,
+            "name_eng": disease.name_eng,
             "disease_type": disease.disease_type,
             "description": disease.description,
             "severity_level": disease.severity_level,
             "image": disease.image,
             "is_active": disease.is_active
         }
+
+        name_kh = data.get("name_kh", data.get("disease_name", disease.name_kh))
+        name_kh = name_kh.strip() if name_kh else ""
+        name_eng = data.get("name_eng", data.get("disease_name_eng", disease.name_eng))
+        name_eng = (name_eng or "").strip() or None
+        if not name_kh:
+            raise ValueError("A Khmer disease name is required.")
+
+        duplicate_name_kh = DiseaseTable.query.filter(
+            DiseaseTable.id != disease.id,
+            DiseaseTable.name_kh == name_kh,
+        ).first()
+        if duplicate_name_kh:
+            raise ValueError("This Khmer disease name already exists.")
+        if name_eng:
+            duplicate_name_eng = DiseaseTable.query.filter(
+                DiseaseTable.id != disease.id,
+                DiseaseTable.name_eng == name_eng,
+            ).first()
+            if duplicate_name_eng:
+                raise ValueError("This English disease name already exists.")
 
         # Handle image upload
         old_image = disease.image  # store old image name for potential delete
@@ -320,19 +358,12 @@ class DiseaseService:
                     delete_image(old_image)
 
         # Update fields
-        disease.disease_name = data.get("disease_name", disease.disease_name)
+        disease.name_kh = name_kh
+        disease.name_eng = name_eng
         disease.disease_type = data.get("disease_type", disease.disease_type)
         disease.description = data.get("description", disease.description)
         disease.severity_level = data.get("severity_level", disease.severity_level)
         disease.is_active = data.get("is_active", disease.is_active)
-
-        # Check duplicate name
-        duplicate = DiseaseTable.query.filter(
-            DiseaseTable.id != disease.id,
-            DiseaseTable.disease_name == disease.disease_name
-        ).first()
-        if duplicate:
-            raise ValueError("Another disease with this name already exists.")
 
         try:
             db.session.commit()
@@ -345,7 +376,8 @@ class DiseaseService:
 
         # Snapshot after
         after_data = {
-            "disease_name": disease.disease_name,
+            "name_kh": disease.name_kh,
+            "name_eng": disease.name_eng,
             "disease_type": disease.disease_type,
             "description": disease.description,
             "severity_level": disease.severity_level,
@@ -353,7 +385,7 @@ class DiseaseService:
             "is_active": disease.is_active
         }
 
-        # ✅ Audit log
+        #Audit log
         log_audit("UPDATE", "diseases", disease.id, before_data, after_data)
 
         return disease
@@ -367,7 +399,8 @@ class DiseaseService:
             raise ValueError("Disease not found.")
         # Snapshot before delete (for audit)
         before_data = {
-            "disease_name": disease.disease_name,
+            "name_kh": disease.name_kh,
+            "name_eng": disease.name_eng,
             "disease_type": disease.disease_type,
             "description": disease.description,
             "severity_level": disease.severity_level,

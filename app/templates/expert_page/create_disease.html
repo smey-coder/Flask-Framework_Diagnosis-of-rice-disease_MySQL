@@ -22,13 +22,26 @@
                     <form method="POST" enctype="multipart/form-data">
                         {{ form.hidden_tag() }}
 
-                        <!-- Disease Name -->
+                        <!-- Khmer Disease Name -->
                         <div class="mb-3">
-                            {{ form.disease_name.label(class="form-label") }}
-                            {{ form.disease_name(class="form-control") }}
-                            {% if form.disease_name.errors %}
+                            {{ form.name_kh.label(class="form-label") }}
+                            {{ form.name_kh(class="form-control") }}
+                            {% if form.name_kh.errors %}
                             <div class="text-danger small mt-1">
-                                {% for error in form.disease_name.errors %}
+                                {% for error in form.name_kh.errors %}
+                                    <div>{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- English Disease Name -->
+                        <div class="mb-3">
+                            {{ form.name_eng.label(class="form-label") }}
+                            {{ form.name_eng(class="form-control") }}
+                            {% if form.name_eng.errors %}
+                            <div class="text-danger small mt-1">
+                                {% for error in form.name_eng.errors %}
                                     <div>{{ error }}</div>
                                 {% endfor %}
                             </div>

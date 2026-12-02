@@ -99,7 +99,13 @@
                         <div class="row g-2">
                             {% for symptom in symptoms %}
                                 {% set sym_id = symptom.id if symptom.id is defined else symptom[0] %}
-                                {% set sym_name = symptom.symptom_name if symptom.symptom_name is defined else symptom[1] %}
+                                {% if symptom.name_kh is defined %}
+                                    {% set sym_name = symptom.name_kh %}
+                                    {% set sym_name_eng = symptom.name_eng %}
+                                {% else %}
+                                    {% set sym_name = symptom[1] %}
+                                    {% set sym_name_eng = '' %}
+                                {% endif %}
                                 <div class="col-sm-6 col-md-4 symptom-item">
                                     <div class="form-check p-2.5 rounded-3 border bg-white h-100 d-flex align-items-start gap-2 shadow-sm-hover">
                                         <input class="form-check-input symptom-checkbox ms-1 mt-1 flex-shrink-0"
@@ -114,6 +120,7 @@
                                         <div class="flex-grow-1">
                                             <label class="form-check-label text-dark fw-medium small cursor-pointer d-block user-select-none" for="symptom-{{ sym_id }}">
                                                 {{ sym_name }}
+                                                {% if sym_name_eng %}<small class="d-block text-muted">{{ sym_name_eng }}</small>{% endif %}
                                             </label>
 
                                             <!-- 🦠 Associated Diseases Badges -->

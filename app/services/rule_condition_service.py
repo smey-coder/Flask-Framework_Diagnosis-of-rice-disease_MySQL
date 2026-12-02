@@ -58,8 +58,9 @@ class RuleConditionService:
                             search_pattern
                         ),
 
-                        SymptomsTable.symptom_name.ilike(
-                            search_pattern
+                        db.or_(
+                            SymptomsTable.name_kh.ilike(search_pattern),
+                            SymptomsTable.name_eng.ilike(search_pattern),
                         )
                     )
                 )
@@ -116,7 +117,7 @@ class RuleConditionService:
                 .joinedload(RuleConditionsTable.rule)
                 .joinedload(RulesTable.disease)
             )
-            .order_by(SymptomsTable.symptom_name.asc())
+            .order_by(SymptomsTable.name_kh.asc())
             .all()
         )
 

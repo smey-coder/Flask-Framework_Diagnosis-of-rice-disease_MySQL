@@ -1,9 +1,7 @@
 {% extends "layouts/base.html" %}
 
-{# ---- Split "ជំងឺប្លាស (Rice Blast)" into Khmer + English parts ---- #}
-{% set name_parts = disease.disease_name.split('(') %}
-{% set name_km = name_parts[0].strip() %}
-{% set name_en = name_parts[1].rstrip(')').strip() if name_parts|length > 1 else '' %}
+{% set name_km = disease.name_kh %}
+{% set name_en = disease.name_eng or '' %}
 
 {# ---- Severity colour ---- #}
 {% set sev = (disease.severity_level or '')|lower %}
@@ -265,7 +263,8 @@
                             {% if thumb %}<img src="{{ thumb }}" alt="" loading="lazy" onerror="this.remove()">{% endif %}
                         </div>
                         <div>
-                            <strong class="khmer-text">{{ d.disease_name }}</strong>
+                            <strong class="khmer-text">{{ d.name_kh }}</strong>
+                            {% if d.name_eng %}<small>{{ d.name_eng }}</small>{% endif %}
                             <small>{{ d.severity_level or '' }}</small>
                         </div>
                     </a>

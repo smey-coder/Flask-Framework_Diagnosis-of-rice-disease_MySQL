@@ -1,9 +1,10 @@
 {% extends "layouts/expert_layout/expert.html"%}
-{% block title %}Edit Symptom {{ symptom.symptom_name}}{% endblock %}
+{% block title %}Edit Symptom {{ symptom.name_kh }}{% endblock %}
 
 
 {% block content %}
-<h1 class="h3 mb-3">Edit Symptom: {{ symptom.symptom_name}}</h1>
+<h1 class="h3 mb-3">Edit Symptom: {{ symptom.name_kh }}</h1>
+{% if symptom.name_eng %}<p class="text-muted">{{ symptom.name_eng }}</p>{% endif %}
 <form method="post">
     {% include "expert_page/_form_symptom.html"%}
 </form>

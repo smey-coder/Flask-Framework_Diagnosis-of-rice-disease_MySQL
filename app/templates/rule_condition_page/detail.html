@@ -25,7 +25,12 @@
                 <dd class="col-sm-9" style="color: blue;">{{ rule_condition.rule.disease.disease_name}}</dd>
 
                 <dt class="col-sm-3 fw-semibold">Symptom</dt>
-                <dd class="col-sm-9">{{ rule_condition.symptom.symptom_name if rule_condition.symptom else '-' }}</dd>
+                <dd class="col-sm-9">
+                    {% if rule_condition.symptom %}
+                        {{ rule_condition.symptom.name_kh }}
+                        {% if rule_condition.symptom.name_eng %}<small class="d-block text-muted">{{ rule_condition.symptom.name_eng }}</small>{% endif %}
+                    {% else %}-{% endif %}
+                </dd>
 
                 <dt class="col-sm-3 fw-semibold">Status</dt>
                 <dd class="col-sm-9">

@@ -154,10 +154,10 @@ def admin_report():
     
     # 3. Top 5 Frequent Diseases (JOIN DiagnosisHistoryTable -> DiseaseTable)
     top_diseases = db.session.query(
-        DiseaseTable.disease_name, 
+        DiseaseTable.name_kh, 
         func.count(DiagnosisHistoryTable.id).label('count')
     ).join(DiseaseTable, DiagnosisHistoryTable.disease_id == DiseaseTable.id)\
-     .group_by(DiseaseTable.id, DiseaseTable.disease_name)\
+     .group_by(DiseaseTable.id, DiseaseTable.name_kh)\
      .order_by(func.count(DiagnosisHistoryTable.id).desc())\
      .limit(5).all()
 
@@ -212,7 +212,8 @@ def expert_report():
         query = query.filter(
             or_(
                 DiagnosisHistoryTable.user_name.ilike(f'%{search_query}%'),
-                DiseaseTable.disease_name.ilike(f'%{search_query}%')
+                DiseaseTable.name_eng.ilike(f'%{search_query}%'),
+                DiseaseTable.name_kh.ilike(f'%{search_query}%')
             )
         )
 
@@ -225,7 +226,10 @@ def expert_report():
 
     # 5. Pre-resolve Symptom Names in Python
     # Create lookup map {id: name} from SymptomTable
-    symptom_map = {s.id: s.symptom_name for s in SymptomsTable.query.all()}
+    symptom_map = {
+        s.id: f"{s.name_kh} ({s.name_eng})" if s.name_eng else s.name_kh
+        for s in SymptomsTable.query.all()
+    }
     
     processed_cases = []
     for case, disease in high_risk_cases:
@@ -266,7 +270,7 @@ def expert_report():
         # 1. Aggregate Disease Frequency for Chart
     disease_counts = Counter()
     for case, disease in high_risk_cases:
-        disease_name = disease.disease_name if disease else "Unknown"
+        disease_name = f"{disease.name_kh} - {disease.name_eng}" if disease else "Unknown"
         disease_counts[disease_name] += 1
 
     # Extract labels and values
@@ -611,7 +615,10 @@ def diagnosis_input():
         symptoms = SymptomsTable.query.filter_by(is_active=True).all() or []
 
         # WTForms dynamic choices
-        form.symptoms.choices = [(s.id, s.symptom_name) for s in symptoms]
+        form.symptoms.choices = [
+            (s.id, f"{s.name_kh} ({s.name_eng})" if s.name_eng else s.name_kh)
+            for s in symptoms
+        ]
 
         # Dynamic grouping (handles spacing and unexpected groups)
         grouped_symptoms = {
@@ -646,7 +653,8 @@ def diagnosis_input():
                 ).all()
 
                 session["selected_symptoms_names"] = [
-                    s.symptom_name for s in selected_symptoms
+                    f"{s.name_kh} ({s.name_eng})" if s.name_eng else s.name_kh
+                    for s in selected_symptoms
                 ]
 
                 return redirect(url_for("admin.diagnosis_result"))
@@ -1051,7 +1059,7 @@ def diagnosis_explain(diagnosis_id):
         if symptom_ids:
 
             selected_symptoms = [
-                s.symptom_name
+                f"{s.name_kh} ({s.name_eng})" if s.name_eng else s.name_kh
                 for s in SymptomsTable.query.filter(
                     SymptomsTable.id.in_(symptom_ids)
                 ).all()
@@ -1317,7 +1325,9 @@ def diagnosis_print(disease_id):
             selected_symptoms = [
                 {
                     "id": symptom.id,
-                    "name": symptom.symptom_name
+                    "name": f"{symptom.name_kh} ({symptom.name_eng})"
+                    if symptom.name_eng
+                    else symptom.name_kh
                 }
                 for symptom in symptoms
             ]

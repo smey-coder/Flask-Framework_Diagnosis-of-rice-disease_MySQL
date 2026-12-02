@@ -354,21 +354,16 @@ def index_disease():
     page = request.args.get("page", 1, type=int)
     search_form = DiseaseSearchForm(request.args, meta={"csrf": False})
 
-    query = DiseaseTable.query
-
-    # Filters
     name = request.args.get("disease_name", "").strip()
     dtype = request.args.get("disease_type", "").strip()
     severity = request.args.get("severity_level", "").strip()
-
-    if name:
-        query = query.filter(DiseaseTable.disease_name.ilike(f"%{name}%"))
-    if dtype:
-        query = query.filter(DiseaseTable.disease_type == dtype)
-    if severity:
-        query = query.filter(DiseaseTable.severity_level == severity)
-
-    diseases = query.order_by(DiseaseTable.id.desc()).paginate(page=page, per_page=10, error_out=False)
+    diseases = DiseaseService.search_diseases(
+        disease_name=name or None,
+        disease_type=dtype or None,
+        severity_level=severity or None,
+        page=page,
+        per_page=10,
+    )
 
     return render_template(
         "expert_page/index_disease.html",
@@ -385,7 +380,8 @@ def create_disease():
     form = DiseaseCreateForm()
     if form.validate_on_submit():
         data = {
-            "disease_name": form.disease_name.data.strip(),
+            "name_kh": form.name_kh.data.strip(),
+            "name_eng": form.name_eng.data.strip() if form.name_eng.data else None,
             "disease_type": form.disease_type.data.strip(),
             "description": form.description.data.strip(),
             "severity_level": form.severity_level.data.strip(),
@@ -396,7 +392,7 @@ def create_disease():
 
         try:
             disease = DiseaseService.create_disease(data, image_file)
-            flash(f"Disease '{disease.disease_name}' created successfully.", "success")
+            flash(f"Disease '{disease.name_kh}' created successfully.", "success")
             return redirect(url_for("expert.index_disease"))
         except ValueError as e:
             flash(str(e), "danger")
@@ -435,7 +431,8 @@ def edit_disease(disease_id):
 
     if form.validate_on_submit():
         data = {
-            "disease_name": form.disease_name.data.strip(),
+            "name_kh": form.name_kh.data.strip(),
+            "name_eng": form.name_eng.data.strip() if form.name_eng.data else None,
             "disease_type": form.disease_type.data.strip(),
             "description": form.description.data.strip() if form.description.data else "",
             "severity_level": form.severity_level.data.strip() if form.severity_level.data else "Low",
@@ -445,14 +442,15 @@ def edit_disease(disease_id):
         image_file = form.image.data if form.image.data else None
         updated = DiseaseService.update_disease(disease_id, data, image_file)
         if updated:
-            flash(f"Disease '{updated.disease_name}' updated successfully.", "success")
+            flash(f"Disease '{updated.name_kh}' updated successfully.", "success")
             return redirect(url_for("expert.detail_disease", disease_id=disease_id))
         else:
             flash("Failed to update disease. Try again.", "danger")
 
     # Pre-fill form fields
     if request.method == "GET":
-        form.disease_name.data = disease.disease_name
+        form.name_kh.data = disease.name_kh
+        form.name_eng.data = disease.name_eng
         form.disease_type.data = disease.disease_type
         form.severity_level.data = disease.severity_level
         form.description.data = disease.description
@@ -492,13 +490,14 @@ def edit_symptom(symptom_id: int):
     form = SymptomEditForm(original_symptom=symptom, obj=symptom)
     if form.validate_on_submit():
         data = {
-            "symptom_name": form.symptom_name.data,
+            "name_kh": form.name_kh.data.strip(),
+            "name_eng": form.name_eng.data.strip() if form.name_eng.data else None,
             "symptom_group": form.symptom_group.data,
             "description": form.description.data,
             "is_active": form.is_active.data,
         }
-        SymptomService.update_symptom(symptom, data)
-        flash(f"Symptom '{symptom.symptom_name}' was updated successfully.", "success")
+        SymptomService.update_symptom(symptom.id, data)
+        flash(f"Symptom '{symptom.name_kh}' was updated successfully.", "success")
         return redirect(url_for("expert.detail_symptom", symptom_id=symptom.id))
     
     return render_template("expert_page/edit_symptom.html", form=form, symptom=symptom)
@@ -511,13 +510,14 @@ def create_symptom():
     form = SymptomCreateForm()
     if form.validate_on_submit():
         data = {
-            "symptom_name": form.symptom_name.data,
+            "name_kh": form.name_kh.data.strip(),
+            "name_eng": form.name_eng.data.strip() if form.name_eng.data else None,
             "symptom_group": form.symptom_group.data,
             "description": form.description.data,
             "is_active": form.is_active.data,
         }
         symptom = SymptomService.create_symptom(data)
-        flash(f"Symptom '{symptom.symptom_name}' was created successfully.", "success")
+        flash(f"Symptom '{symptom.name_kh}' was created successfully.", "success")
         return redirect(url_for("expert.index_symptom"))
     
     return render_template("expert_page/create_symptom.html", form=form)

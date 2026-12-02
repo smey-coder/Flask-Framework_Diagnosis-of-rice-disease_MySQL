@@ -352,9 +352,8 @@
             <div class="row g-4">
 
                 {% for d in diseases.items %}
-                {% set parts = d.disease_name.split('(') %}
-                {% set name_km = parts[0].strip() %}
-                {% set name_en = parts[1].rstrip(')').strip() if parts|length > 1 else '' %}
+                {% set name_km = d.name_kh %}
+                {% set name_en = d.name_eng or '' %}
                 {% set img = disease_image_url(d.image) %}
 
                 <div class="col-md-6 col-lg-4 ds-col" style="--d: {{ loop.index0 }}">

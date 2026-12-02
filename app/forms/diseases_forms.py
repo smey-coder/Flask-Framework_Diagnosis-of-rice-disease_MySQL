@@ -1,7 +1,7 @@
 from flask_wtf.file import FileField, FileAllowed, FileRequired
 from wtforms import BooleanField, SelectField, StringField, SubmitField, TextAreaField, ValidationError
 from flask_wtf import FlaskForm
-from wtforms.validators import DataRequired, Length
+from wtforms.validators import DataRequired, Length, Optional
 from app.models.diseases import DiseaseTable
 from extensions import db
 
@@ -29,10 +29,18 @@ DISEASE_TYPE_CHOICES = [
 class DiseaseCreateForm(FlaskForm):
     """Form for creating a new disease"""
     
-    disease_name = StringField(
-        "Disease Name",
+    name_kh = StringField(
+        "Disease Name (Khmer)",
         validators=[DataRequired(), Length(min=3, max=200)],
-        render_kw={"placeholder": "Enter disease name (e.g., Blast, Brown Spot)"}
+        filters=[lambda value: value.strip() if value else value],
+        render_kw={"placeholder": "Enter the Khmer disease name"}
+    )
+
+    name_eng = StringField(
+        "Disease Name (English, optional)",
+        validators=[Optional(), Length(max=200)],
+        filters=[lambda value: value.strip() if value else value],
+        render_kw={"placeholder": "Enter the English disease name"}
     )
     
     disease_type = SelectField(
@@ -69,23 +77,41 @@ class DiseaseCreateForm(FlaskForm):
     
     submit = SubmitField("Create Disease")
     
-    def validate_disease_name(self, field):
-        """Ensure disease name is unique"""
+    def validate_name_kh(self, field):
+        """Ensure Khmer disease name is unique."""
         existing = db.session.scalar(
-            db.select(DiseaseTable).filter(DiseaseTable.disease_name == field.data)
+            db.select(DiseaseTable).filter(DiseaseTable.name_kh == field.data)
         )
         if existing:
-            raise ValidationError("This disease name already exists.")
+            raise ValidationError("This Khmer disease name already exists.")
+
+    def validate_name_eng(self, field):
+        """Ensure a provided English disease name is unique."""
+        if not field.data:
+            return
+        existing = db.session.scalar(
+            db.select(DiseaseTable).filter(DiseaseTable.name_eng == field.data)
+        )
+        if existing:
+            raise ValidationError("This English disease name already exists.")
 
 
 # ===================== DISEASE EDIT FORM =====================
 class DiseaseEditForm(FlaskForm):
     """Form for editing an existing disease"""
     
-    disease_name = StringField(
-        "Disease Name",
+    name_kh = StringField(
+        "Disease Name (Khmer)",
         validators=[DataRequired(), Length(min=3, max=200)],
-        render_kw={"placeholder": "Enter disease name"}
+        filters=[lambda value: value.strip() if value else value],
+        render_kw={"placeholder": "Enter the Khmer disease name"}
+    )
+
+    name_eng = StringField(
+        "Disease Name (English, optional)",
+        validators=[Optional(), Length(max=200)],
+        filters=[lambda value: value.strip() if value else value],
+        render_kw={"placeholder": "Enter the English disease name"}
     )
     
     disease_type = SelectField(
@@ -128,23 +154,41 @@ class DiseaseEditForm(FlaskForm):
         
         # Pre-fill form data on initial load
         if not self.is_submitted():
-            self.disease_name.data = original_disease.disease_name
+            self.name_kh.data = original_disease.name_kh
+            self.name_eng.data = original_disease.name_eng
             self.disease_type.data = original_disease.disease_type
             self.description.data = original_disease.description
             self.severity_level.data = original_disease.severity_level
             # Note: image field is left empty for editing - user can upload new image if needed
             self.is_active.data = original_disease.is_active
     
-    def validate_disease_name(self, field):
-        """Ensure disease name is unique (except for original)"""
-        if field.data == self.original_disease.disease_name:
+    def validate_name_kh(self, field):
+        """Ensure Khmer disease name is unique (except for the original)."""
+        if field.data == self.original_disease.name_kh:
             return  # Allow same name when editing
         
         existing = db.session.scalar(
-            db.select(DiseaseTable).filter(DiseaseTable.disease_name == field.data)
+            db.select(DiseaseTable).filter(
+                DiseaseTable.name_kh == field.data,
+                DiseaseTable.id != self.original_disease.id,
+            )
         )
         if existing:
-            raise ValidationError("This disease name already exists.")
+            raise ValidationError("This Khmer disease name already exists.")
+
+    def validate_name_eng(self, field):
+        """Ensure a provided English disease name is unique (except for the original)."""
+        if not field.data or field.data == self.original_disease.name_eng:
+            return
+
+        existing = db.session.scalar(
+            db.select(DiseaseTable).filter(
+                DiseaseTable.name_eng == field.data,
+                DiseaseTable.id != self.original_disease.id,
+            )
+        )
+        if existing:
+            raise ValidationError("This English disease name already exists.")
 
 
 # ===================== DISEASE CONFIRM DELETE FORM =====================
@@ -158,9 +202,9 @@ class DiseaseSearchForm(FlaskForm):
     """Form for searching and filtering diseases"""
     
     disease_name = StringField(
-        "Disease Name",
+        "Disease Name (Khmer or English)",
         validators=[Length(max=200)],
-        render_kw={"placeholder": "Search by disease name"}
+        render_kw={"placeholder": "Search by Khmer or English name"}
     )
     
     disease_type = SelectField(

@@ -2,11 +2,22 @@
     {{ form.hidden_tag() }}
 
     <div class="mb-3">
-        {{ form.symptom_name.label(class="form-label") }}
-        {{ form.symptom_name(class="form-control") }}
-        {% if form.symptom_name.errors %}
+        {{ form.name_kh.label(class="form-label") }}
+        {{ form.name_kh(class="form-control") }}
+        {% if form.name_kh.errors %}
         <div class="text-danger small">
-            {% for error in form.symptom_name.errors %}
+            {% for error in form.name_kh.errors %}
+                <div>{{ error }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+    <div class="mb-3">
+        {{ form.name_eng.label(class="form-label") }}
+        {{ form.name_eng(class="form-control") }}
+        {% if form.name_eng.errors %}
+        <div class="text-danger small">
+            {% for error in form.name_eng.errors %}
                 <div>{{ error }}</div>
             {% endfor %}
         </div>

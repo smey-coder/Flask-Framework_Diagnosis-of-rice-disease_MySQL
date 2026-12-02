@@ -178,8 +178,18 @@ class DiagnosisService:
             str_disease_id = str(disease.id)
 
             # Pre-resolve symptom names for both matched & unmatched
-            matched_names = [symptoms[sid].symptom_name for sid in matched_ids if sid in symptoms]
-            unmatched_names = [symptoms[sid].symptom_name for sid in unmatched_ids if sid in symptoms]
+            matched_names = [
+                f"{symptoms[sid].name_kh} ({symptoms[sid].name_eng})"
+                if symptoms[sid].name_eng
+                else symptoms[sid].name_kh
+                for sid in matched_ids if sid in symptoms
+            ]
+            unmatched_names = [
+                f"{symptoms[sid].name_kh} ({symptoms[sid].name_eng})"
+                if symptoms[sid].name_eng
+                else symptoms[sid].name_kh
+                for sid in unmatched_ids if sid in symptoms
+            ]
 
             if matched_count > 0:
                 # Get certainty directly from tbl_rule / RulesTable
@@ -217,7 +227,7 @@ class DiagnosisService:
                 
                 skipped_rules.append({
                     "rule_id": rule.id,
-                    "disease": disease.disease_name,
+                    "disease": disease.name_kh + (f" ({disease.name_eng})" if disease.name_eng else ""),
                     "missing": unmatched_names,  # All required conditions were missed
                     "unmatched": unmatched_names,
                     "cf_before": float(round(current_disease_cf, 4)),
@@ -236,7 +246,7 @@ class DiagnosisService:
             diagnosis_results = [
                 {
                     "disease_id": disease_id,
-                    "disease_name": result["disease"].disease_name,
+                    "disease_name": result["disease"].name_kh + (f" ({result['disease'].name_eng})" if result['disease'].name_eng else ""),
                     "certainty": round(result["certainty"] * 100, 2)
                 }
                 for disease_id, result in sorted_conclusions.items()

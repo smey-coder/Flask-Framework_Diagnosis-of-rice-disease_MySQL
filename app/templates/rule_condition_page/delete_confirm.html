@@ -22,7 +22,10 @@
                     <strong>Rule:</strong> {{ rule_condition.rule_id if rule_condition.rule_id else '-' }}
                 </li>
                 <li class="list-group-item">
-                    <strong>Symptom:</strong> {{ rule_condition.symptom.symptom_name if rule_condition.symptom else '-' }}
+                    <strong>Symptom:</strong>
+                    {% if rule_condition.symptom %}
+                        {{ rule_condition.symptom.name_kh }}{% if rule_condition.symptom.name_eng %} ({{ rule_condition.symptom.name_eng }}){% endif %}
+                    {% else %}-{% endif %}
                 </li>
             </ul>
 

@@ -1,10 +1,11 @@
 <!-- templates/disease_page/edit.html -->
 {% extends "layouts/admin_layout/admin.html" %}
-{% block title %}Edit Disease - {{ disease.disease_name }}{% endblock %}
+{% block title %}Edit Disease - {{ disease.name_kh }}{% endblock %}
 
 {% block content %}
 <div class="container mt-4">
-    <h2>Edit Disease: {{ disease.disease_name }}</h2>
+    <h2>Edit Disease: {{ disease.name_kh }}</h2>
+    {% if disease.name_eng %}<p class="text-muted">{{ disease.name_eng }}</p>{% endif %}
     <hr>
     {% include "disease_page/_form.html" %}
 </div>

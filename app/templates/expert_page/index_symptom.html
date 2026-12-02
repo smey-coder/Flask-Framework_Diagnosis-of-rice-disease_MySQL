@@ -27,8 +27,11 @@
                       href="{{ url_for('expert.detail_symptom', symptom_id = symptom.id)}}"
                       class="text-decoration-none fw-semibold"
                     >
-                      {{ symptom.symptom_name }}
+                      {{ symptom.name_kh }}
                      </a>
+                     {% if symptom.name_eng %}
+                     <small class="d-block text-muted">{{ symptom.name_eng }}</small>
+                     {% endif %}
                     </td>
                     <td>{{ symptom.symptom_group }}</td>
                     <td>{{ symptom.description }}</td>

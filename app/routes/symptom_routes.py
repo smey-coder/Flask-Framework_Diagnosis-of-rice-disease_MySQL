@@ -105,7 +105,8 @@ def create():
             image_file = request.files.get("image") or form.image.data
 
             SymptomService.create_symptom(
-                symptom_name=form.symptom_name.data,
+                name_kh=form.name_kh.data.strip(),
+                name_eng=form.name_eng.data.strip() if form.name_eng.data else None,
                 symptom_group=form.symptom_group.data,
                 description=form.description.data,
                 is_active=form.is_active.data,
@@ -144,7 +145,8 @@ def edit(symptom_id: int):
     if form.validate_on_submit():
         try:
             data = {
-                "symptom_name": form.symptom_name.data,
+                "name_kh": form.name_kh.data.strip(),
+                "name_eng": form.name_eng.data.strip() if form.name_eng.data else None,
                 "symptom_group": form.symptom_group.data,
                 "description": form.description.data,
                 "is_active": form.is_active.data,
@@ -160,7 +162,7 @@ def edit(symptom_id: int):
             )
 
             flash(
-                f"Symptom '{updated_symptom.symptom_name}' was updated successfully.",
+                f"Symptom '{updated_symptom.name_kh}' was updated successfully.",
                 "success",
             )
             return redirect(

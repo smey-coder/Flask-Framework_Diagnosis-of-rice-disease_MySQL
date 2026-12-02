@@ -12,7 +12,7 @@
                 </div>
                 <div class="card-body">
                     <p class="card-text">
-                        Are you sure you want to delete the disease <strong>{{ disease.disease_name }}</strong>?
+                        Are you sure you want to delete the disease <strong>{{ disease.name_kh }}</strong>{% if disease.name_eng %} (<span>{{ disease.name_eng }}</span>){% endif %}?
                     </p>
                     <p class="text-muted">
                         <small>This action cannot be undone.</small>

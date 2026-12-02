@@ -91,7 +91,7 @@
             name="symptom_name"
             id="symptomSearch"
             class="form-control"
-            placeholder="Search symptom name or description..."
+            placeholder="Search Khmer or English symptom name..."
             value="{{ request.args.get('symptom_name', '') }}"
             autocomplete="off"
           />
@@ -159,7 +159,7 @@
         <tbody>
           {% for symptom in symptom_list %}
           <tr
-            data-name="{{ symptom.symptom_name|lower }}"
+            data-name="{{ (symptom.name_kh ~ ' ' ~ (symptom.name_eng or ''))|lower }}"
             data-group="{{ symptom.symptom_group|lower if symptom.symptom_group else '' }}"
             data-description="{{ symptom.description|lower if symptom.description else '' }}"
           >
@@ -171,7 +171,7 @@
             <td class="text-center">
                 <!-- {% if symptom.image %}
                 <img src="{{ url_for('static', filename='images/symptoms/' + symptom.image) }}" 
-                      alt="{{ symptom.symptom_name }}" 
+                      alt="{{ symptom.name_kh }}"
                       class="rounded border img-thumbnail"
                           style="width: 48px; height: 48px; object-fit: cover;">
                 {% else %}
@@ -184,13 +184,13 @@
                   {% if 'http://' in symptom.image or 'https://' in symptom.image %}
                       <!-- Cloudinary URL -->
                       <img src="{{ symptom.image }}" 
-                          alt="{{ symptom.symptom_name }}" 
+                          alt="{{ symptom.name_kh }}"
                           class="rounded border img-thumbnail"
                           style="width: 48px; height: 48px; object-fit: cover;">
                   {% else %}
                       <!-- Legacy Local File Path -->
                       <img src="{{ url_for('static', filename='images/symptoms/' + symptom.image) }}" 
-                          alt="{{ symptom.symptom_name }}" 
+                          alt="{{ symptom.name_kh }}"
                           class="rounded border img-thumbnail"
                           style="width: 48px; height: 48px; object-fit: cover;">
                   {% endif %}
@@ -212,8 +212,11 @@
                     href="{{ url_for('tbl_symptoms.detail', symptom_id=symptom.id) }}"
                     class="symptom-name fw-semibold text-decoration-none"
                   >
-                    {{ symptom.symptom_name }}
+                    {{ symptom.name_kh }}
                   </a>
+                  {% if symptom.name_eng %}
+                  <small class="d-block text-muted">{{ symptom.name_eng }}</small>
+                  {% endif %}
                   <br/>
                   <small class="text-muted"> ID #{{ symptom.id }} </small>
                 </div>

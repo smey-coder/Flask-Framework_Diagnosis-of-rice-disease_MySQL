@@ -12,7 +12,7 @@ from app.models.rule_conditions import RuleConditionsTable
 # ------------------------
 def _rule_choices():
     return [
-        (rule.id, f"Rule #{rule.id} - {rule.disease.disease_name}")
+        (rule.id, f"Rule #{rule.id} - {rule.disease.name_kh} ({rule.disease.name_eng})")
         for rule in db.session.scalars(
             db.select(RulesTable).order_by(RulesTable.id)
         )
@@ -24,9 +24,14 @@ def _rule_choices():
 # ------------------------
 def _symptom_choices():
     return [
-        (symptom.id, symptom.symptom_name)
+        (
+            symptom.id,
+            f"{symptom.name_kh} ({symptom.name_eng})"
+            if symptom.name_eng
+            else symptom.name_kh,
+        )
         for symptom in db.session.scalars(
-            db.select(SymptomsTable).order_by(SymptomsTable.symptom_name)
+            db.select(SymptomsTable).order_by(SymptomsTable.name_kh)
         )
     ]
 

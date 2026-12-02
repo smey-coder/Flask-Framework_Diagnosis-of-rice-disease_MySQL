@@ -1,12 +1,13 @@
 {% extends "layouts/expert_layout/expert.html"%}
 
-{% block title %}{{ disease.disease_name }} - Rice Disease Diagnosis System{% endblock %}
+{% block title %}{{ disease.name_kh }} - Rice Disease Diagnosis System{% endblock %}
 
 {% block content %}
 <div class="container-fluid mt-4">
     <div class="row mb-4">
         <div class="col-md-8">
-            <h1>{{ disease.disease_name }}</h1>
+            <h1>{{ disease.name_kh }}</h1>
+            {% if disease.name_eng %}<p class="text-muted">{{ disease.name_eng }}</p>{% endif %}
         </div>
         <div class="col-md-4 text-end">
             {% if current_user.has_role("Admin") %}
@@ -27,7 +28,7 @@
         {% if disease.image %}
         <div class="col-md-4 mb-4">
             <div class="card">
-                <img src="{{ url_for('static', filename='images/diseases/' + disease.image) }}" class="card-img-top" alt="{{ disease.disease_name }}">
+                <img src="{{ url_for('static', filename='images/diseases/' + disease.image) }}" class="card-img-top" alt="{{ disease.name_kh }}">
             </div>
         </div>
         {% endif %}
@@ -37,6 +38,17 @@
                 <div class="card-body">
                     <h5 class="card-title">Disease Information</h5>
                     <hr>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="fw-bold">Khmer Name:</label>
+                            <p>{{ disease.name_kh }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="fw-bold">English Name:</label>
+                            <p>{{ disease.name_eng or 'Not provided' }}</p>
+                        </div>
+                    </div>
 
                     <div class="row mb-3">
                         <div class="col-md-6">

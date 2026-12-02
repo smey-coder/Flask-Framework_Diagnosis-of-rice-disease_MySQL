@@ -220,7 +220,8 @@ Conditions {% endblock %} {% block content %}
                 <span class="badge bg-success-subtle text-success">
                   <i class="bi bi-leaf me-1"></i>
 
-                  {{ rc.symptom.symptom_name }}
+                  {{ rc.symptom.name_kh }}
+                  {% if rc.symptom.name_eng %}<small class="d-block text-muted">{{ rc.symptom.name_eng }}</small>{% endif %}
                 </span>
 
                 {% else %}

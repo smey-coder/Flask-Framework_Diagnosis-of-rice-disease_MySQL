@@ -1,5 +1,5 @@
 {% extends "layouts/admin_layout/admin.html" %}
-{% block title %} Delete Symptom - {{ symptom.symptom_name }} {% endblock %}
+{% block title %} Delete Symptom - {{ symptom.name_kh }} {% endblock %}
 
 {% block content %}
 <div class="row justify-content-center pt-4">
@@ -25,7 +25,8 @@
                             </span>
                         {% endif %}
                     </div>
-                    <h5 class="fw-bold text-dark mb-1">{{ symptom.symptom_name }}</h5>
+                    <h5 class="fw-bold text-dark mb-1">{{ symptom.name_kh }}</h5>
+                    {% if symptom.name_eng %}<p class="text-muted small mb-1">{{ symptom.name_eng }}</p>{% endif %}
                     {% if symptom.description %}
                         <p class="text-muted small mb-0 text-truncate">{{ symptom.description }}</p>
                     {% endif %}

@@ -1,5 +1,4 @@
-{% extends "layouts/user_layout/user.html" %} {% block title %}{{
-disease.disease_name }} - Disease Detail{% endblock %} {% block content %}
+{% extends "layouts/user_layout/user.html" %} {% block title %}{{ disease.name_kh }} - Disease Detail{% endblock %} {% block content %}
 <div class="container py-4">
   <!-- Breadcrumb -->
   <nav aria-label="breadcrumb" class="mb-4">
@@ -24,7 +23,7 @@ disease.disease_name }} - Disease Detail{% endblock %} {% block content %}
         class="breadcrumb-item active text-dark fw-semibold"
         aria-current="page"
       >
-        {{ disease.disease_name }}
+        {{ disease.name_kh }}
       </li>
     </ol>
   </nav>
@@ -50,7 +49,8 @@ disease.disease_name }} - Disease Detail{% endblock %} {% block content %}
         </div>
         {% endif %}
         <div class="card-body text-center p-4">
-          <h5 class="fw-bold text-dark mb-2">{{ disease.disease_name }}</h5>
+          <h5 class="fw-bold text-dark mb-2">{{ disease.name_kh }}</h5>
+          {% if disease.name_eng %}<p class="text-muted mb-2">{{ disease.name_eng }}</p>{% endif %}
           <span
             class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2 rounded-pill fw-medium"
           >
@@ -66,7 +66,10 @@ disease.disease_name }} - Disease Detail{% endblock %} {% block content %}
         <div
           class="d-flex align-items-center justify-content-between mb-3 pb-3 border-bottom"
         >
-          <h3 class="fw-bold text-dark mb-0">{{ disease.disease_name }}</h3>
+          <div>
+            <h3 class="fw-bold text-dark mb-0">{{ disease.name_kh }}</h3>
+            {% if disease.name_eng %}<p class="text-muted mb-0">{{ disease.name_eng }}</p>{% endif %}
+          </div>
           <!-- Dynamic Severity Badge -->
           {% set sev = (disease.severity_level | string | lower) if
           disease.severity_level else '' %} {% if 'very high' in sev or

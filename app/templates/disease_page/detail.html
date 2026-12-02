@@ -1,5 +1,5 @@
 {% extends "layouts/admin_layout/admin.html" %}
-{% block title %}{{ disease.disease_name }} - Rice Disease Diagnosis{% endblock %}
+{% block title %}{{ disease.name_kh }} - Rice Disease Diagnosis{% endblock %}
 
 {% block content %}
 <div class="container-fluid mt-4">
@@ -7,7 +7,8 @@
     <!-- Header -->
     <div class="row mb-4">
         <div class="col-md-8">
-            <h1>{{ disease.disease_name }}</h1>
+            <h1>{{ disease.name_kh }}</h1>
+            {% if disease.name_eng %}<p class="text-muted">{{ disease.name_eng }}</p>{% endif %}
         </div>
         <div class="col-md-4 text-end">
             {% if current_user.has_role("Admin") %}
@@ -32,7 +33,7 @@
                 <!-- <img 
                     src="{% if disease.image %}{{ url_for('static', filename='images/diseases/' ~ disease.image) }}{% else %}{{ url_for('static', filename='images/diseases/default.png') }}{% endif %}" 
                     class="card-img-top"
-                    alt="{{ disease.disease_name }}"
+                    alt="{{ disease.name_kh }}"
                     style="object-fit: cover; height: 250px;"
                 > -->
                 {% if disease.image %}
@@ -41,7 +42,7 @@
                         <img 
                             src="{{ disease.image }}" 
                             class="card-img-top"
-                            alt="{{ disease.disease_name }}"
+                            alt="{{ disease.name_kh }}"
                             style="object-fit: cover; height: 250px;"
                         >
                     {% else %}
@@ -49,7 +50,7 @@
                         <img 
                             src="{{ url_for('static', filename='images/diseases/' ~ disease.image) }}" 
                             class="card-img-top"
-                            alt="{{ disease.disease_name }}"
+                            alt="{{ disease.name_kh }}"
                             style="object-fit: cover; height: 250px;"
                         >
                     {% endif %}
@@ -58,7 +59,7 @@
                     <img 
                         src="{{ url_for('static', filename='images/diseases/default.png') }}" 
                         class="card-img-top"
-                        alt="{{ disease.disease_name }}"
+                        alt="{{ disease.name_kh }}"
                         style="object-fit: cover; height: 250px;"
                     >
                 {% endif %}
@@ -71,6 +72,17 @@
                 <div class="card-body">
                     <h5 class="card-title">Disease Information</h5>
                     <hr>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="fw-bold">Khmer Name:</label>
+                            <p>{{ disease.name_kh }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="fw-bold">English Name:</label>
+                            <p>{{ disease.name_eng or 'Not provided' }}</p>
+                        </div>
+                    </div>
 
                     <div class="row mb-3">
                         <div class="col-md-6">

@@ -126,7 +126,8 @@ def create():
     
     if form.validate_on_submit():
         data = {
-            "disease_name": form.disease_name.data.strip(),
+            "name_kh": form.name_kh.data.strip(),
+            "name_eng": form.name_eng.data.strip() if form.name_eng.data else None,
             "disease_type": form.disease_type.data.strip(),
             "description": form.description.data.strip(),
             "severity_level": form.severity_level.data.strip(),
@@ -137,7 +138,7 @@ def create():
 
         try:
             disease = DiseaseService.create_disease(data, image_file)
-            flash(f"Disease '{disease.disease_name}' created successfully.", "success")
+            flash(f"Disease '{disease.name_kh}' created successfully.", "success")
             return redirect(url_for("tbl_diseases.index"))
         except ValueError as e:
             flash(str(e), "danger")
@@ -162,7 +163,8 @@ def edit(disease_id: int):
 
     if form.validate_on_submit():
         data = {
-            "disease_name": form.disease_name.data.strip(),
+            "name_kh": form.name_kh.data.strip(),
+            "name_eng": form.name_eng.data.strip() if form.name_eng.data else None,
             "disease_type": form.disease_type.data.strip(),
             "description": form.description.data.strip() if form.description.data else "",
             "severity_level": form.severity_level.data.strip() if form.severity_level.data else "Low",
@@ -195,11 +197,11 @@ def delete(disease_id: int):
 
         form = DiseaseConfirmDeleteForm()
 
-        # ✅ Handle POST request
+        #  Handle POST request
         if request.method == "POST":
-            disease_name = disease.disease_name
+            disease_name = disease.name_kh
 
-            # ✅ Check relationships (safe)
+            #  Check relationships (safe)
             if (disease.treatments and len(disease.treatments) > 0) or \
                (disease.preventions and len(disease.preventions) > 0):
 
@@ -219,7 +221,7 @@ def delete(disease_id: int):
 
             except Exception as e:
                 logger.error(f"Delete error: {e}")
-                flash(str(e), "danger")  # 🔥 show real error
+                flash(str(e), "danger")  # show real error
 
         return render_template("disease_page/delete_confirm.html", disease=disease, form=form)
 
@@ -242,7 +244,9 @@ def get_disease_json(disease_id: int):
         
         return jsonify({
             "id": disease.id,
-            "disease_name": disease.disease_name,
+            "name_kh": disease.name_kh,
+            "name_eng": disease.name_eng,
+            "disease_name": disease.name_kh,
             "disease_type": disease.disease_type,
             "description": disease.description,
             "severity_level": disease.severity_level,
@@ -279,7 +283,9 @@ def search_diseases_api():
             "diseases": [
                 {
                     "id": d.id,
-                    "disease_name": d.disease_name,
+                    "name_kh": d.name_kh,
+                    "name_eng": d.name_eng,
+                    "disease_name": d.name_kh,
                     "disease_type": d.disease_type,
                     "severity_level": d.severity_level,
                     "image_filename": getattr(d, "image_filename", None)

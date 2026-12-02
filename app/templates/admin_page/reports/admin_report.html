@@ -1,148 +1,359 @@
 {% extends "layouts/admin_layout/admin.html" %}
-
 {% block title %}របាយការណ៍គ្រប់គ្រងប្រព័ន្ធ - Admin Report{% endblock %}
 
 {% block content %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/reports/admin_reports.css') }}">
-<div class="container-fluid px-4 py-3">
-  <div class="report-wrapper">
-    <div class="report-card border-top-admin">
-      
-      <!-- Report Header -->
-      <div class="report-header">
-        <div class="report-title-section">
-          <div class="report-icon icon-admin">
-            <i class="bi bi-shield-lock-fill"></i>
-          </div>
-          <div>
-            <h3 class="report-heading">របាយការណ៍គ្រប់គ្រងប្រព័ន្ធ / System Administration Report</h3>
-            <p class="report-subheading">Global analytics, user statistics, system health, and diagnosis trends.</p>
-          </div>
+<style>
+  .er {
+    --er-green: #2f7d4f;
+    --er-green-dark: #1f5c39;
+    --er-green-soft: #e8f4ec;
+    --er-red: #c0392b;
+    --er-red-soft: #fde8e5;
+    --er-amber: #b7791f;
+    --er-amber-soft: #fff3d9;
+    --er-blue: #2b6cb0;
+    --er-blue-soft: #e6f0fa;
+    --er-ink: #1d2b22;
+    --er-muted: #6b7a70;
+    --er-line: #e3ebe5;
+    font-family: 'Battambang', 'Segoe UI', Arial, sans-serif;
+    color: var(--er-ink);
+  }
+
+  .er-card {
+    background: #fff;
+    border-radius: 1rem;
+    box-shadow: 0 10px 30px rgba(31, 92, 57, .10);
+    border-top: 4px solid var(--er-green);
+    padding: 1.5rem;
+    animation: er-rise .5s ease-out both;
+  }
+  @keyframes er-rise {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: none; }
+  }
+
+  /* Header */
+  .er-header { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+  .er-title { display: flex; align-items: center; gap: .9rem; }
+  .er-title .icon {
+    width: 50px; height: 50px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--er-green-dark), var(--er-green));
+    color: #fff; display: grid; place-items: center; font-size: 1.4rem;
+  }
+  .er-title h3 { font-size: 1.2rem; font-weight: 700; margin: 0; }
+  .er-title p  { margin: .15rem 0 0; color: var(--er-muted); font-size: .88rem; }
+  .er-actions { display: flex; gap: .5rem; flex-wrap: wrap; }
+
+  /* Metrics */
+  .er-metrics { display: grid; gap: 1rem; margin-bottom: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+  .er-metric { border: 1px solid var(--er-line); border-left-width: 4px; border-radius: .75rem; padding: 1rem 1.1rem; background: #fff; }
+  .er-metric.blue  { border-left-color: var(--er-blue); }
+  .er-metric.green { border-left-color: var(--er-green); }
+  .er-metric.gray  { border-left-color: #8a948d; }
+  .er-metric .label { display: block; font-size: .8rem; color: var(--er-muted); margin-bottom: .4rem; }
+  .er-metric .row-v { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; }
+  .er-metric .num { font-size: 1.9rem; font-weight: 700; line-height: 1; }
+  .er-metric .num.small { font-size: 1.1rem; }
+  .er-chip { font-size: .72rem; padding: .15rem .55rem; border-radius: 999px; white-space: nowrap; }
+  .chip-blue  { background: var(--er-blue-soft);  color: var(--er-blue); }
+  .chip-green { background: var(--er-green-soft); color: var(--er-green-dark); }
+  .chip-gray  { background: #eef0ee; color: #56615a; }
+
+  /* Health indicator */
+  .er-pulse {
+    display: inline-block; width: 10px; height: 10px; border-radius: 50%;
+    background: var(--er-green); margin-right: .5rem;
+    box-shadow: 0 0 0 0 rgba(47, 125, 79, .5);
+    animation: er-pulse 2s infinite;
+  }
+  @keyframes er-pulse {
+    70%  { box-shadow: 0 0 0 9px rgba(47, 125, 79, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(47, 125, 79, 0); }
+  }
+
+  /* Panels */
+  .er-panel { border: 1px solid var(--er-line); border-radius: .85rem; background: #fff; height: 100%; }
+  .er-panel-head { display: flex; justify-content: space-between; align-items: center; gap: .5rem; flex-wrap: wrap; padding: .9rem 1.1rem; border-bottom: 1px solid var(--er-line); }
+  .er-panel-head h6 { margin: 0; font-weight: 600; display: flex; align-items: center; gap: .5rem; }
+  .er-panel-body { padding: 1.1rem; }
+
+  /* Scrollable table */
+  .er-table-wrap {
+    max-height: 420px; overflow: auto;
+    scrollbar-width: thin; scrollbar-color: #9fc7ad transparent;
+  }
+  .er-table-wrap::-webkit-scrollbar { width: 8px; height: 8px; }
+  .er-table-wrap::-webkit-scrollbar-thumb { background: #9fc7ad; border-radius: 8px; }
+  .er-table { width: 100%; min-width: 460px; border-collapse: separate; border-spacing: 0; font-size: .9rem; }
+  .er-table thead th {
+    position: sticky; top: 0; z-index: 2;
+    background: var(--er-green-dark); color: #fff;
+    padding: .75rem .85rem; text-align: left; font-weight: 600; white-space: nowrap;
+  }
+  .er-table tbody td { padding: .7rem .85rem; border-bottom: 1px solid var(--er-line); vertical-align: middle; background: #fff; }
+  .er-table tbody tr:nth-child(even) td { background: #fafcfa; }
+  .er-table tbody tr:hover td { background: var(--er-green-soft); }
+  .er-table tbody tr:last-child td { border-bottom: 0; }
+  .er-table .right { text-align: right; }
+  .er-table .rank {
+    display: inline-grid; place-items: center; width: 24px; height: 24px;
+    border-radius: 50%; background: var(--er-green-soft); color: var(--er-green-dark);
+    font-size: .78rem; font-weight: 600; margin-right: .6rem;
+  }
+  .er-share { min-width: 130px; }
+  .er-share .bar { height: 6px; background: #e8eee9; border-radius: 6px; overflow: hidden; margin-top: .3rem; }
+  .er-share .fill { height: 100%; width: 0; border-radius: 6px; background: var(--er-green); transition: width .9s cubic-bezier(.2, .8, .2, 1); }
+
+  .er-empty { text-align: center; color: var(--er-muted); padding: 2.5rem 1rem; }
+  .er-empty i { font-size: 2rem; color: #9fc7ad; display: block; margin-bottom: .4rem; }
+
+  /* Severity list */
+  .er-sev { list-style: none; margin: 1rem 0 0; padding: 0; }
+  .er-sev li { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .6rem 0; border-top: 1px solid var(--er-line); font-size: .9rem; }
+  .er-sev li:first-child { border-top: 0; }
+  .er-pill { display: inline-block; padding: .2rem .7rem; border-radius: 999px; font-size: .8rem; font-weight: 500; white-space: nowrap; }
+  .pill-vhigh  { background: #f9d0cb; color: #8f2318; }
+  .pill-high   { background: var(--er-red-soft);   color: var(--er-red); }
+  .pill-medium { background: var(--er-amber-soft); color: var(--er-amber); }
+  .pill-low    { background: var(--er-green-soft); color: var(--er-green-dark); }
+
+  .er-admin-row {
+    display: flex; justify-content: space-between; gap: .75rem; flex-wrap: wrap;
+    margin-top: 1rem; padding-top: .8rem; border-top: 1px dashed var(--er-line);
+    font-size: .88rem; color: var(--er-muted);
+  }
+  .er-admin-row strong { color: var(--er-ink); word-break: break-all; }
+
+  .er-footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .5rem; margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--er-line); font-size: .85rem; color: var(--er-muted); }
+
+  .btn-er { background: var(--er-green); border-color: var(--er-green); color: #fff; transition: background .15s, transform .15s, box-shadow .15s; }
+  .btn-er:hover { background: var(--er-green-dark); border-color: var(--er-green-dark); color: #fff; transform: translateY(-1px); box-shadow: 0 6px 14px rgba(31, 92, 57, .22); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .er-card, .er-pulse { animation: none; }
+    .er-share .fill { transition: none; }
+  }
+  @media print {
+    .er-actions { display: none !important; }
+    .er-card { box-shadow: none; animation: none; }
+    .er-table-wrap { max-height: none; overflow: visible; }
+    .er-table { min-width: 0; font-size: 11px; }
+    .er-table thead th { position: static; background: #eee; color: #000; }
+  }
+</style>
+
+{% set sev_vhigh = severity_stats.get('Very high(ខ្ពស់ណាស់)', 0) if severity_stats else 0 %}
+{% set sev_high  = severity_stats.get('High(ខ្ពស់)', 0) if severity_stats else 0 %}
+{% set sev_med   = severity_stats.get('Medium(មធ្យម)', 0) if severity_stats else 0 %}
+{% set sev_low   = severity_stats.get('Low(ទាប)', 0) if severity_stats else 0 %}
+{% set sev_total = sev_vhigh + sev_high + sev_med + sev_low %}
+
+<div class="container-fluid px-4 py-3 er">
+  <div class="er-card">
+
+    <!-- Header -->
+    <div class="er-header">
+      <div class="er-title">
+        <div class="icon"><i class="bi bi-shield-lock-fill"></i></div>
+        <div>
+          <h3>របាយការណ៍គ្រប់គ្រងប្រព័ន្ធ / System Administration Report</h3>
+          <p>Global analytics, user statistics, system health, and diagnosis trends.</p>
         </div>
-        <div class="report-actions">
-          <button onclick="window.print()" class="btn btn-outline-success print-btn">
-            <i class="bi bi-printer me-1"></i> បោះពុម្ព / Print
-          </button>
+      </div>
+      <div class="er-actions">
+        <button type="button" id="exportCsv" class="btn btn-outline-success">
+          <i class="bi bi-filetype-csv me-1"></i> ទាញយក CSV / Export CSV
+        </button>
+        <button type="button" onclick="window.print()" class="btn btn-er">
+          <i class="bi bi-printer me-1"></i> បោះពុម្ព / Print
+        </button>
+      </div>
+    </div>
+
+    <!-- Metrics -->
+    <div class="er-metrics">
+      <div class="er-metric blue">
+        <span class="label">អ្នកប្រើប្រាស់សរុប (Total Users)</span>
+        <div class="row-v">
+          <span class="num" data-count="{{ total_users if total_users else 0 }}">{{ total_users if total_users else 0 }}</span>
+          <span class="er-chip chip-blue">Registered accounts</span>
         </div>
       </div>
 
-      <!-- Admin Top Metrics Grid -->
-      <div class="metrics-grid">
-        <div class="metric-box">
-          <span class="metric-label">អ្នកប្រើប្រាស់សរុប (Total Users)</span>
-          <div class="metric-value-group">
-            <span class="metric-number">{{ total_users if total_users else 0 }}</span>
-            <span class="metric-badge badge-blue">Registered Accounts</span>
-          </div>
-        </div>
-
-        <div class="metric-box">
-          <span class="metric-label">ការវិភាគសរុប (Total Diagnoses)</span>
-          <div class="metric-value-group">
-            <span class="metric-number">{{ total_diagnoses if total_diagnoses else 0 }}</span>
-            <span class="metric-badge badge-green">System Lifetime</span>
-          </div>
-        </div>
-
-        <div class="metric-box">
-          <span class="metric-label">ភាពត្រឹមត្រូវ AI (Model Accuracy)</span>
-          <div class="metric-value-group">
-            <span class="metric-number text-success">
-              {{ avg_accuracy if avg_accuracy else '94.2%' }}
-            </span>
-            <span class="metric-badge badge-green">Inference Rate</span>
-          </div>
-        </div>
-
-        <div class="metric-box">
-          <span class="metric-label">ស្ថានភាពប្រព័ន្ធ (System Health)</span>
-          <div class="metric-value-group">
-            <span class="metric-number text-primary" style="font-size: 18px;">
-              <i class="bi bi-cpu-fill me-1"></i> Optimal
-            </span>
-            <span class="metric-badge badge-gray">Active Status</span>
-          </div>
+      <div class="er-metric green">
+        <span class="label">ការវិភាគសរុប (Total Diagnoses)</span>
+        <div class="row-v">
+          <span class="num" data-count="{{ total_diagnoses if total_diagnoses else 0 }}">{{ total_diagnoses if total_diagnoses else 0 }}</span>
+          <span class="er-chip chip-green">System lifetime</span>
         </div>
       </div>
 
-      <!-- Report Content Body -->
-      <div class="report-body">
-        
-        <!-- Top Diagnosed Diseases -->
-        <div class="report-section">
-          <h5 class="section-title">
-            <i class="bi bi-bar-chart-line-fill me-2 text-success"></i> ជំងឺដែលជួបញឹកញាប់ (Top Diagnosed Diseases)
-          </h5>
-          <div class="table-responsive">
-            <table class="report-table">
+      <div class="er-metric green">
+        <span class="label">ភាពត្រឹមត្រូវ AI (Model Accuracy)</span>
+        <div class="row-v">
+          <span class="num" style="color: var(--er-green)">{{ avg_accuracy if avg_accuracy else '94.2%' }}</span>
+          <span class="er-chip chip-green">Inference rate</span>
+        </div>
+      </div>
+
+      <div class="er-metric gray">
+        <span class="label">ស្ថានភាពប្រព័ន្ធ (System Health)</span>
+        <div class="row-v">
+          <span class="num small"><span class="er-pulse"></span>Optimal</span>
+          <span class="er-chip chip-gray">Active status</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Top diseases + severity -->
+    <div class="row g-3">
+      <div class="col-lg-7">
+        <div class="er-panel">
+          <div class="er-panel-head">
+            <h6><i class="bi bi-bar-chart-line-fill text-success"></i> ជំងឺដែលជួបញឹកញាប់ (Top Diagnosed Diseases)</h6>
+            <span class="er-chip chip-gray">{{ top_diseases|length if top_diseases else 0 }} ជំងឺ (diseases)</span>
+          </div>
+          <div class="er-table-wrap">
+            <table class="er-table" id="topTable">
               <thead>
                 <tr>
                   <th>ឈ្មោះជំងឺ (Disease Name)</th>
-                  <th class="text-end">ចំនួនករណី (Cases)</th>
-                  <th class="text-end">ភាគរយ (Share)</th>
+                  <th class="right">ចំនួនករណី (Cases)</th>
+                  <th>ភាគរយ (Share)</th>
                 </tr>
               </thead>
               <tbody>
                 {% if top_diseases %}
                   {% for disease, count in top_diseases %}
+                  {% set share = ((count / total_diagnoses) * 100) if total_diagnoses else 0 %}
                   <tr>
-                    <td><span class="fw-semibold text-dark">{{ disease }}</span></td>
-                    <td class="text-end fw-bold">{{ count }}</td>
-                    <td class="text-end text-muted">
-                      {{ ((count / total_diagnoses) * 100) | round(1) if total_diagnoses else 0 }}%
+                    <td><span class="rank">{{ loop.index }}</span><span class="fw-semibold">{{ disease }}</span></td>
+                    <td class="right fw-bold">{{ count }}</td>
+                    <td class="er-share">
+                      {{ share | round(1) }}%
+                      <div class="bar"><div class="fill" data-width="{{ share | round(1) }}"></div></div>
                     </td>
                   </tr>
                   {% endfor %}
                 {% else %}
                   <tr>
-                    <td colspan="3" class="text-center text-muted py-3">មិនមានទិន្នន័យ (No Data Available)</td>
+                    <td colspan="3">
+                      <div class="er-empty"><i class="bi bi-inbox"></i> មិនមានទិន្នន័យ (No data available)</div>
+                    </td>
                   </tr>
                 {% endif %}
               </tbody>
             </table>
           </div>
         </div>
+      </div>
 
-        <!-- System Severity Distribution -->
-        <div class="report-section">
-          <h5 class="section-title">
-            <i class="bi bi-pie-chart-fill me-2 text-primary"></i> ស្ថិតិកម្រិតធ្ងន់ធ្ងរ (Severity Overview)
-          </h5>
-          <div class="account-summary-list">
-            <div class="summary-item">
-              <span class="item-label">កម្រិតធ្ងន់ធ្ងរ (High Severity)</span>
-              <span class="item-value">
-                <span class="status-pill pill-high">{{ severity_stats.get('High(ខ្ពស់)', 0) if severity_stats else 0 }} Cases</span>
-              </span>
+      <div class="col-lg-5">
+        <div class="er-panel">
+          <div class="er-panel-head">
+            <h6><i class="bi bi-pie-chart-fill text-success"></i> ស្ថិតិកម្រិតធ្ងន់ធ្ងរ (Severity Overview)</h6>
+            <span class="er-chip chip-gray">{{ sev_total }} ករណី (cases)</span>
+          </div>
+          <div class="er-panel-body">
+            {% if sev_total > 0 %}
+            <div style="position: relative; height: 210px;">
+              <canvas id="severityChart"></canvas>
             </div>
-            <div class="summary-item">
-              <span class="item-label">កម្រិតមធ្យម (Medium Severity)</span>
-              <span class="item-value">
-                <span class="status-pill pill-medium">{{ severity_stats.get('Medium(មធ្យម)', 0) if severity_stats else 0 }} Cases</span>
-              </span>
-            </div>
-            <div class="summary-item">
-              <span class="item-label">កម្រិតទាប (Low Severity)</span>
-              <span class="item-value">
-                <span class="status-pill pill-low">{{ severity_stats.get('Low(ទាប)', 0) if severity_stats else 0 }} Cases</span>
-              </span>
-            </div>
-            <div class="summary-item">
-              <span class="item-label">អ្នកគ្រប់គ្រងបច្ចុប្បន្ន (Active Admin)</span>
-              <span class="item-value fw-semibold">{{ current_user.email }}</span>
+            {% endif %}
+
+            <ul class="er-sev">
+              {% if sev_vhigh %}
+              <li><span>ខ្ពស់ណាស់ (Very High)</span><span class="er-pill pill-vhigh">{{ sev_vhigh }} Cases</span></li>
+              {% endif %}
+              <li><span>កម្រិតធ្ងន់ធ្ងរ (High Severity)</span><span class="er-pill pill-high">{{ sev_high }} Cases</span></li>
+              <li><span>កម្រិតមធ្យម (Medium Severity)</span><span class="er-pill pill-medium">{{ sev_med }} Cases</span></li>
+              <li><span>កម្រិតទាប (Low Severity)</span><span class="er-pill pill-low">{{ sev_low }} Cases</span></li>
+            </ul>
+
+            <div class="er-admin-row">
+              <span>អ្នកគ្រប់គ្រងបច្ចុប្បន្ន (Active Admin)</span>
+              <strong>{{ current_user.email }}</strong>
             </div>
           </div>
         </div>
-
       </div>
+    </div>
 
-      <!-- Footer Metadata -->
-      <div class="report-footer">
-        <span><i class="bi bi-shield-check me-1 text-success"></i> Rice Disease Diagnosis - Admin System Console</span>
-        <span>កាលបរិច្ឆេទបង្កើត: <strong class="text-dark">{{ current_time }}</strong></span>
-      </div>
-
+    <!-- Footer -->
+    <div class="er-footer">
+      <span><i class="bi bi-shield-check me-1 text-success"></i> Rice Disease Diagnosis - Admin System Console</span>
+      <span>កាលបរិច្ឆេទបង្កើត: <strong style="color: var(--er-ink)">{{ current_time }}</strong></span>
     </div>
   </div>
 </div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* Count-up for numeric metrics */
+  document.querySelectorAll('[data-count]').forEach(el => {
+    const target = parseFloat(el.dataset.count) || 0;
+    if (reduceMotion) return;
+    const start = performance.now(), dur = 900;
+    (function tick(now) {
+      const t = Math.min((now - start) / dur, 1);
+      el.textContent = Math.round(target * (1 - Math.pow(1 - t, 3)));
+      if (t < 1) requestAnimationFrame(tick);
+    })(start);
+  });
+
+  /* Share bars grow in */
+  requestAnimationFrame(() => {
+    document.querySelectorAll('.er-share .fill').forEach(f => { f.style.width = f.dataset.width + '%'; });
+  });
+
+  /* Severity doughnut */
+  const sevCanvas = document.getElementById('severityChart');
+  if (sevCanvas) {
+    const data = [{{ sev_vhigh }}, {{ sev_high }}, {{ sev_med }}, {{ sev_low }}];
+    new Chart(sevCanvas.getContext('2d'), {
+      type: 'doughnut',
+      data: {
+        labels: ['Very High (ខ្ពស់ណាស់)', 'High (ខ្ពស់)', 'Medium (មធ្យម)', 'Low (ទាប)'],
+        datasets: [{ data: data, backgroundColor: ['#8f2318', '#c0392b', '#d69e2e', '#2f7d4f'], borderWidth: 2, borderColor: '#fff', hoverOffset: 6 }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false, cutout: '65%',
+        animation: reduceMotion ? false : { duration: 900 },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: c => {
+                const total = c.dataset.data.reduce((a, b) => a + b, 0);
+                return ` ${c.label}: ${c.raw} (${total ? ((c.raw / total) * 100).toFixed(1) : 0}%)`;
+              }
+            }
+          }
+        }
+      }
+    });
+  }
+
+  /* Export top diseases to CSV */
+  document.getElementById('exportCsv').addEventListener('click', () => {
+    const lines = [];
+    document.querySelectorAll('#topTable tr').forEach(tr => {
+      const cells = [...tr.querySelectorAll('th, td')];
+      if (cells.length < 3) return;
+      lines.push(cells.map(c => '"' + c.innerText.replace(/\s+/g, ' ').trim().replace(/"/g, '""') + '"').join(','));
+    });
+    if (lines.length <= 1) return;
+    const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'admin_report_' + new Date().toISOString().slice(0, 10) + '.csv';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+});
+</script>
 {% endblock %}

@@ -1,10 +1,10 @@
 {% extends "layouts/admin_layout/admin.html" %} {% block title %}Symptom Detail
-- {{ symptom.symptom_name }}{% endblock %} {% block content %}
+- {{ symptom.name_kh }}{% endblock %} {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-4">
   <div>
     <h1 class="h3 mb-1">Symptom Detail</h1>
     <p class="text-muted small mb-0">
-      ID #{{ symptom.id }} &bull; {{ symptom.symptom_name }}
+      ID #{{ symptom.id }} &bull; {{ symptom.name_kh }}
     </p>
   </div>
   <div class="d-flex gap-2">
@@ -42,7 +42,7 @@
         <!-- {% if symptom.image %}
         <img
           src="{{ url_for('static', filename='images/symptoms/' + symptom.image) }}"
-          alt="{{ symptom.symptom_name }}"
+          alt="{{ symptom.name_kh }}"
           class="img-fluid rounded border shadow-sm style-preview mb-2"
           style="max-height: 220px; object-fit: cover; width: 100%"
         />
@@ -60,7 +60,7 @@
               <!-- Cloudinary URL -->
               <img
                 src="{{ symptom.image }}"
-                alt="{{ symptom.symptom_name }}"
+                alt="{{ symptom.name_kh }}"
                 class="img-fluid rounded border shadow-sm style-preview mb-2"
                 style="max-height: 220px; object-fit: cover; width: 100%"
               />
@@ -68,7 +68,7 @@
               <!-- Legacy Local File Path -->
               <img
                 src="{{ url_for('static', filename='images/symptoms/' + symptom.image) }}"
-                alt="{{ symptom.symptom_name }}"
+                alt="{{ symptom.name_kh }}"
                 class="img-fluid rounded border shadow-sm style-preview mb-2"
                 style="max-height: 220px; object-fit: cover; width: 100%"
               />
@@ -101,8 +101,12 @@
               <tr>
                 <th class="text-muted ps-0">Symptom Name:</th>
                 <td class="fw-bold text-dark fs-6">
-                  {{ symptom.symptom_name }}
+                  {{ symptom.name_kh }}
                 </td>
+              </tr>
+              <tr>
+                <th class="text-muted ps-0">English Name:</th>
+                <td class="fw-semibold">{{ symptom.name_eng or 'Not provided' }}</td>
               </tr>
               <tr>
                 <th class="text-muted ps-0">Group:</th>

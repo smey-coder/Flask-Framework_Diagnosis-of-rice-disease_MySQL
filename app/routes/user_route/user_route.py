@@ -991,7 +991,10 @@ def diagnosis_input():
         symptoms = SymptomsTable.query.filter_by(is_active=True).all() or []
 
         # WTForms dynamic choices
-        form.symptoms.choices = [(s.id, s.symptom_name) for s in symptoms]
+        form.symptoms.choices = [
+            (s.id, f"{s.name_kh} ({s.name_eng})" if s.name_eng else s.name_kh)
+            for s in symptoms
+        ]
 
         # Dynamic grouping (handles spacing and unexpected groups)
         grouped_symptoms = {
@@ -1026,7 +1029,8 @@ def diagnosis_input():
                 ).all()
 
                 session["selected_symptoms_names"] = [
-                    s.symptom_name for s in selected_symptoms
+                    f"{s.name_kh} ({s.name_eng})" if s.name_eng else s.name_kh
+                    for s in selected_symptoms
                 ]
 
                 return redirect(url_for("user.diagnosis_result"))
@@ -1641,7 +1645,7 @@ def diagnosis_explain(diagnosis_id):
         if symptom_ids:
 
             selected_symptoms = [
-                s.symptom_name
+                f"{s.name_kh} ({s.name_eng})" if s.name_eng else s.name_kh
                 for s in SymptomsTable.query.filter(
                     SymptomsTable.id.in_(symptom_ids)
                 ).all()
@@ -1957,7 +1961,9 @@ def diagnosis_print(disease_id):
             selected_symptoms = [
                 {
                     "id": symptom.id,
-                    "name": symptom.symptom_name
+                    "name": f"{symptom.name_kh} ({symptom.name_eng})"
+                    if symptom.name_eng
+                    else symptom.name_kh
                 }
                 for symptom in symptoms
             ]
@@ -3002,7 +3008,11 @@ def monitoring_detail(farm_id, monitoring_id):
             # -----------------------------------------------
 
             symptom_map = {
-                symptom.id: symptom.symptom_name
+                symptom.id: (
+                    f"{symptom.name_kh} ({symptom.name_eng})"
+                    if symptom.name_eng
+                    else symptom.name_kh
+                )
                 for symptom in symptoms
             }
 

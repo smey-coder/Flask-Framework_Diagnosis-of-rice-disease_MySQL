@@ -29,7 +29,7 @@
                             <tr>
                                 <td>{{ rc.id }}</td>
                                 <td>{{ rc.rule_id }}</td>
-                                <td>{{ rc.symptom.symptom_name }}</td> <!-- Display symptom name -->
+                                <td>{{ rc.symptom.name_kh }}{% if rc.symptom.name_eng %}<small class="d-block text-muted">{{ rc.symptom.name_eng }}</small>{% endif %}</td>
                                 <td>
                                     <form method="POST" action="{{ url_for('expert.edit_rule_condition', id=rc.id) }}">
                                         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">

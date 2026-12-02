@@ -4,6 +4,7 @@ from typing import Optional, List, Union
 from werkzeug.utils import secure_filename
 from flask import current_app
 from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy import or_
 
 from extensions import db
 from app.models.symptoms import SymptomsTable
@@ -104,7 +105,11 @@ class SymptomService:
         query = SymptomsTable.query
 
         if symptom_name:
-            query = query.filter(SymptomsTable.symptom_name.ilike(f"%{symptom_name}%"))
+            like = f"%{symptom_name}%"
+            query = query.filter(or_(
+                SymptomsTable.name_kh.ilike(like),
+                SymptomsTable.name_eng.ilike(like),
+            ))
         if symptom_group:
             query = query.filter(SymptomsTable.symptom_group == symptom_group)
 
@@ -128,25 +133,30 @@ class SymptomService:
         description: Optional[str] = "",
         is_active: bool = True,
         image_file=None,
+        name_kh: Optional[str] = None,
+        name_eng: Optional[str] = None,
     ) -> SymptomsTable:
         """Create a new symptom with flexible parameter input (dict or kwargs)."""
         if data and isinstance(data, dict):
-            symptom_name = data.get("symptom_name", symptom_name)
+            name_kh = data.get("name_kh", data.get("symptom_name", name_kh or symptom_name))
+            name_eng = data.get("name_eng", name_eng)
             symptom_group = data.get("symptom_group", symptom_group)
             description = data.get("description", description)
             is_active = data.get("is_active", is_active)
 
-        if not symptom_name or not symptom_name.strip():
-            raise ValueError("Symptom name is required.")
+        name_kh = name_kh or symptom_name
+        if not name_kh or not name_kh.strip():
+            raise ValueError("Khmer symptom name is required.")
 
-        symptom_name = symptom_name.strip()
+        name_kh = name_kh.strip()
+        name_eng = (name_eng or "").strip() or None
         filename = ""
 
         try:
-            # 1. Check duplicate name
-            duplicate = SymptomsTable.query.filter_by(symptom_name=symptom_name).first()
-            if duplicate:
-                raise ValueError("This symptom already exists.")
+            if SymptomsTable.query.filter_by(name_kh=name_kh).first():
+                raise ValueError("This Khmer symptom name already exists.")
+            if name_eng and SymptomsTable.query.filter_by(name_eng=name_eng).first():
+                raise ValueError("This English symptom name already exists.")
 
             # 2. Upload image if provided
             if image_file and hasattr(image_file, "filename") and image_file.filename:
@@ -156,7 +166,8 @@ class SymptomService:
 
             # 3. Instantiate model
             symptom = SymptomsTable(
-                symptom_name=symptom_name,
+                name_kh=name_kh,
+                name_eng=name_eng,
                 symptom_group=symptom_group,
                 description=description or "",
                 image=filename,
@@ -173,7 +184,8 @@ class SymptomService:
                 symptom.id,
                 before_data=None,
                 after_data={
-                    "symptom_name": symptom.symptom_name,
+                    "name_kh": symptom.name_kh,
+                    "name_eng": symptom.name_eng,
                     "symptom_group": symptom.symptom_group,
                     "description": symptom.description,
                     "image": symptom.image,
@@ -208,7 +220,8 @@ class SymptomService:
 
         # Snapshot before update
         before_data = {
-            "symptom_name": symptom.symptom_name,
+            "name_kh": symptom.name_kh,
+            "name_eng": symptom.name_eng,
             "symptom_group": symptom.symptom_group,
             "description": symptom.description,
             "image": symptom.image,
@@ -226,22 +239,37 @@ class SymptomService:
             symptom.image = new_filename
 
         # Update text fields
-        new_name = data.get("symptom_name", symptom.symptom_name)
+        new_name = data.get("name_kh", data.get("symptom_name", symptom.name_kh))
         if new_name:
             new_name = new_name.strip()
+        else:
+            raise ValueError("Khmer symptom name is required.")
+        new_eng = data.get("name_eng", symptom.name_eng)
+        new_eng = (new_eng or "").strip() or None
 
         # Duplicate check if name changed
         duplicate = SymptomsTable.query.filter(
             SymptomsTable.id != symptom.id,
-            SymptomsTable.symptom_name == new_name,
+            SymptomsTable.name_kh == new_name,
         ).first()
 
         if duplicate:
             if new_filename:
                 delete_image(new_filename)
-            raise ValueError("Another symptom with this name already exists.")
+            raise ValueError("Another symptom with this Khmer name already exists.")
 
-        symptom.symptom_name = new_name
+        if new_eng:
+            duplicate_english_name = SymptomsTable.query.filter(
+                SymptomsTable.id != symptom.id,
+                SymptomsTable.name_eng == new_eng,
+            ).first()
+            if duplicate_english_name:
+                if new_filename:
+                    delete_image(new_filename)
+                raise ValueError("Another symptom with this English name already exists.")
+
+        symptom.name_kh = new_name
+        symptom.name_eng = new_eng
         symptom.symptom_group = data.get("symptom_group", symptom.symptom_group)
         symptom.description = data.get("description", symptom.description)
         symptom.is_active = data.get("is_active", symptom.is_active)
@@ -261,7 +289,8 @@ class SymptomService:
 
         # Snapshot after update
         after_data = {
-            "symptom_name": symptom.symptom_name,
+            "name_kh": symptom.name_kh,
+            "name_eng": symptom.name_eng,
             "symptom_group": symptom.symptom_group,
             "description": symptom.description,
             "image": symptom.image,
@@ -283,7 +312,8 @@ class SymptomService:
             raise ValueError("Symptom not found.")
 
         before_data = {
-            "symptom_name": symptom.symptom_name,
+            "name_kh": symptom.name_kh,
+            "name_eng": symptom.name_eng,
             "symptom_group": symptom.symptom_group,
             "description": symptom.description,
             "image": symptom.image,

@@ -196,7 +196,8 @@ def get_grouped_symptoms():
     grouped = defaultdict(list)
 
     for s in symptoms:
-        grouped[s.symptom_group].append((s.id, s.symptom_name))
+        label = f"{s.name_kh} ({s.name_eng})" if s.name_eng else s.name_kh
+        grouped[s.symptom_group].append((s.id, label))
 
     return grouped
 

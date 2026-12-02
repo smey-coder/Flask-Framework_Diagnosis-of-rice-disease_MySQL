@@ -1,331 +1,547 @@
-{% extends "layouts/admin_layout/admin.html" %} {% block title
-%}របាយការណ៍អ្នកជំនាញ - Expert Analysis Report{% endblock %} {% block content %}
-<link
-  rel="stylesheet"
-  href="{{ url_for('static', filename='css/reports/expert_reports.css') }}"
-/>
-<div class="container-fluid px-4 py-3">
-  <div class="report-wrapper">
-    <div class="report-card border-top-expert">
-      <!-- Report Header -->
-      <div class="report-header">
-        <div class="report-title-section">
-          <div class="report-icon icon-expert">
-            <i class="bi bi-award-fill"></i>
-          </div>
-          <div>
-            <h3 class="report-heading">
-              របាយការណ៍ផ្នែកអ្នកជំនាញ / Expert Analysis & Review Report
-            </h3>
-            <p class="report-subheading">
-              High-risk outbreak surveillance, disease verification metrics, and
-              field diagnostics.
-            </p>
-          </div>
+{% extends "layouts/admin_layout/admin.html" %}
+{% block title %}របាយការណ៍អ្នកជំនាញ - Expert Analysis Report{% endblock %}
+
+{% block content %}
+<style>
+  .er {
+    --er-green: #2f7d4f;
+    --er-green-dark: #1f5c39;
+    --er-green-soft: #e8f4ec;
+    --er-red: #c0392b;
+    --er-red-soft: #fde8e5;
+    --er-amber: #b7791f;
+    --er-amber-soft: #fff3d9;
+    --er-blue: #2b6cb0;
+    --er-blue-soft: #e6f0fa;
+    --er-ink: #1d2b22;
+    --er-muted: #6b7a70;
+    --er-line: #e3ebe5;
+    font-family: 'Battambang', 'Segoe UI', Arial, sans-serif;
+    color: var(--er-ink);
+  }
+
+  /* ---------- Card shell (the one entrance moment) ---------- */
+  .er-card {
+    background: #fff;
+    border-radius: 1rem;
+    box-shadow: 0 10px 30px rgba(31, 92, 57, .10);
+    border-top: 4px solid var(--er-green);
+    padding: 1.5rem;
+    animation: er-rise .5s ease-out both;
+  }
+  @keyframes er-rise {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: none; }
+  }
+
+  /* ---------- Header ---------- */
+  .er-header {
+    display: flex; flex-wrap: wrap; gap: 1rem;
+    justify-content: space-between; align-items: center;
+    margin-bottom: 1.5rem;
+  }
+  .er-title { display: flex; align-items: center; gap: .9rem; }
+  .er-title .icon {
+    width: 50px; height: 50px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--er-green-dark), var(--er-green));
+    color: #fff; display: grid; place-items: center; font-size: 1.4rem;
+  }
+  .er-title h3 { font-size: 1.2rem; font-weight: 700; margin: 0; }
+  .er-title p  { margin: .15rem 0 0; color: var(--er-muted); font-size: .88rem; }
+  .er-actions { display: flex; gap: .5rem; flex-wrap: wrap; }
+
+  /* ---------- Metrics ---------- */
+  .er-metrics {
+    display: grid; gap: 1rem; margin-bottom: 1.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  }
+  .er-metric {
+    border: 1px solid var(--er-line);
+    border-left-width: 4px;
+    border-radius: .75rem;
+    padding: 1rem 1.1rem;
+    background: #fff;
+  }
+  .er-metric.red   { border-left-color: var(--er-red); }
+  .er-metric.blue  { border-left-color: var(--er-blue); }
+  .er-metric.green { border-left-color: var(--er-green); }
+  .er-metric.gray  { border-left-color: #8a948d; }
+  .er-metric .label { display: block; font-size: .8rem; color: var(--er-muted); margin-bottom: .4rem; }
+  .er-metric .row-v { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; }
+  .er-metric .num { font-size: 1.9rem; font-weight: 700; line-height: 1; }
+  .er-metric .num.small { font-size: 1rem; }
+  .er-chip {
+    font-size: .72rem; padding: .15rem .55rem; border-radius: 999px; white-space: nowrap;
+  }
+  .chip-red   { background: var(--er-red-soft);   color: var(--er-red); }
+  .chip-blue  { background: var(--er-blue-soft);  color: var(--er-blue); }
+  .chip-green { background: var(--er-green-soft); color: var(--er-green-dark); }
+  .chip-gray  { background: #eef0ee; color: #56615a; }
+
+  /* ---------- Panels ---------- */
+  .er-panel {
+    border: 1px solid var(--er-line);
+    border-radius: .85rem;
+    background: #fff;
+    height: 100%;
+  }
+  .er-panel-head {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: .9rem 1.1rem;
+    border-bottom: 1px solid var(--er-line);
+  }
+  .er-panel-head h6 { margin: 0; font-weight: 600; display: flex; align-items: center; gap: .5rem; }
+  .er-panel-body { padding: 1.1rem; }
+
+  /* ---------- Summary report table ---------- */
+  .er-summary { width: 100%; border-collapse: collapse; font-size: .9rem; }
+  .er-summary th { text-align: left; color: var(--er-muted); font-weight: 500; padding: .4rem .5rem; }
+  .er-summary td { padding: .5rem; border-top: 1px solid var(--er-line); }
+  .er-summary .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: .5rem; }
+  .er-summary .right { text-align: right; }
+  .er-summary tfoot td { font-weight: 700; }
+
+  /* ---------- Filter bar ---------- */
+  .er-filter {
+    background: var(--er-green-soft);
+    border-radius: .85rem;
+    padding: .9rem;
+    margin: 1.5rem 0 1rem;
+  }
+  .er-filter .input-group-text { background: #fff; color: var(--er-green); }
+  .er-filter .form-control:focus,
+  .er-filter .form-select:focus {
+    border-color: var(--er-green);
+    box-shadow: 0 0 0 .2rem rgba(47, 125, 79, .18);
+  }
+
+  /* ---------- Scrollable table ---------- */
+  .er-section-title {
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: .5rem; margin-bottom: .75rem;
+  }
+  .er-section-title h5 { margin: 0; font-weight: 600; display: flex; align-items: center; gap: .5rem; }
+  .er-count { font-size: .82rem; color: var(--er-muted); }
+
+  .er-table-wrap {
+    max-height: 520px;
+    overflow: auto;
+    border: 1px solid var(--er-line);
+    border-radius: .85rem;
+    scrollbar-width: thin;
+    scrollbar-color: #9fc7ad transparent;
+  }
+  .er-table-wrap::-webkit-scrollbar { width: 8px; height: 8px; }
+  .er-table-wrap::-webkit-scrollbar-thumb { background: #9fc7ad; border-radius: 8px; }
+
+  .er-table { width: 100%; min-width: 980px; border-collapse: separate; border-spacing: 0; font-size: .9rem; }
+  .er-table thead th {
+    position: sticky; top: 0; z-index: 2;
+    background: var(--er-green-dark); color: #fff;
+    padding: .75rem .85rem; text-align: left; font-weight: 600; white-space: nowrap;
+  }
+  .er-table tbody td { padding: .75rem .85rem; border-bottom: 1px solid var(--er-line); vertical-align: middle; background: #fff; }
+  .er-table tbody tr:nth-child(even) td { background: #fafcfa; }
+  .er-table tbody tr:hover td { background: var(--er-green-soft); }
+  .er-table tbody tr:last-child td { border-bottom: 0; }
+
+  /* Keep ID + user visible while scrolling sideways */
+  .er-table th:nth-child(1), .er-table td:nth-child(1) { position: sticky; left: 0; z-index: 1; }
+  .er-table thead th:nth-child(1) { z-index: 3; }
+
+  .er-pill { display: inline-block; padding: .2rem .65rem; border-radius: 999px; font-size: .8rem; font-weight: 500; }
+  .pill-risk      { background: var(--er-red-soft);   color: var(--er-red); }
+  .pill-completed { background: var(--er-green-soft); color: var(--er-green-dark); }
+  .pill-pending   { background: var(--er-amber-soft); color: var(--er-amber); }
+
+  .er-symptoms { max-width: 260px; font-size: .85rem; color: #3b4a40; }
+
+  .er-conf { min-width: 120px; }
+  .er-conf .bar { height: 6px; background: #e8eee9; border-radius: 6px; overflow: hidden; margin-top: .3rem; }
+  .er-conf .fill {
+    height: 100%; width: 0; border-radius: 6px;
+    background: var(--er-green);
+    transition: width .9s cubic-bezier(.2, .8, .2, 1);
+  }
+  .er-conf .fill.mid { background: #d69e2e; }
+  .er-conf .fill.low { background: var(--er-red); }
+
+  .er-empty { text-align: center; color: var(--er-muted); padding: 2.5rem 1rem; }
+  .er-empty i { font-size: 2rem; color: #9fc7ad; display: block; margin-bottom: .4rem; }
+
+  /* ---------- Footer ---------- */
+  .er-footer {
+    display: flex; justify-content: space-between; flex-wrap: wrap; gap: .5rem;
+    margin-top: 1.5rem; padding-top: 1rem;
+    border-top: 1px solid var(--er-line);
+    font-size: .85rem; color: var(--er-muted);
+  }
+
+  .btn-er {
+    background: var(--er-green); border-color: var(--er-green); color: #fff;
+    transition: background .15s, transform .15s, box-shadow .15s;
+  }
+  .btn-er:hover {
+    background: var(--er-green-dark); border-color: var(--er-green-dark); color: #fff;
+    transform: translateY(-1px); box-shadow: 0 6px 14px rgba(31, 92, 57, .22);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .er-card { animation: none; }
+    .er-conf .fill { transition: none; }
+  }
+
+  /* ---------- Print: drop controls, unclip the table ---------- */
+  @media print {
+    .er-actions, .er-filter { display: none !important; }
+    .er-card { box-shadow: none; animation: none; }
+    .er-table-wrap { max-height: none; overflow: visible; border: 0; }
+    .er-table { min-width: 0; font-size: 11px; }
+    .er-table thead th { position: static; background: #eee; color: #000; }
+    .er-table th:nth-child(1), .er-table td:nth-child(1) { position: static; }
+  }
+</style>
+
+<div class="container-fluid px-4 py-3 er">
+  <div class="er-card">
+
+    <!-- Header -->
+    <div class="er-header">
+      <div class="er-title">
+        <div class="icon"><i class="bi bi-award-fill"></i></div>
+        <div>
+          <h3>របាយការណ៍ផ្នែកអ្នកជំនាញ / Expert Analysis &amp; Review Report</h3>
+          <p>High-risk outbreak surveillance, disease verification metrics, and field diagnostics.</p>
         </div>
-        <div class="report-actions">
-          <button
-            onclick="window.print()"
-            class="btn btn-outline-success print-btn"
-          >
-            <i class="bi bi-printer me-1"></i> បោះពុម្ព / Print
-          </button>
+      </div>
+      <div class="er-actions">
+        <button type="button" id="exportCsv" class="btn btn-outline-success">
+          <i class="bi bi-filetype-csv me-1"></i> ទាញយក CSV / Export CSV
+        </button>
+        <button type="button" onclick="window.print()" class="btn btn-er">
+          <i class="bi bi-printer me-1"></i> បោះពុម្ព / Print
+        </button>
+      </div>
+    </div>
+
+    <!-- Metrics -->
+    {% set total_cases = high_risk_cases|length if high_risk_cases else 0 %}
+    <div class="er-metrics">
+      <div class="er-metric red">
+        <span class="label">ករណីធ្ងន់ធ្ងរ (Critical Cases)</span>
+        <div class="row-v">
+          <span class="num text-danger" data-count="{{ total_cases }}">{{ total_cases }}</span>
+          <span class="er-chip chip-red">Requires action</span>
         </div>
       </div>
 
-      <!-- Expert Metrics Grid -->
-      <div class="metrics-grid mb-4">
-        <div class="metric-box">
-          <span class="metric-label">ករណីធ្ងន់ធ្ងរ (Critical Cases)</span>
-          <div class="metric-value-group">
-            <span class="metric-number text-danger"
-              >{{ high_risk_cases|length if high_risk_cases else 0 }}</span
-            >
-            <span class="metric-badge badge-red">Requires Action</span>
-          </div>
+      <div class="er-metric blue">
+        <span class="label">ករណីវិនិច្ឆ័យរួចរាល់ (Completed Cases)</span>
+        <div class="row-v">
+          <span class="num" style="color: var(--er-blue)" data-count="{{ reviewed_cases if reviewed_cases else 0 }}">{{ reviewed_cases if reviewed_cases else 0 }}</span>
+          <span class="er-chip chip-blue">Completed</span>
         </div>
+      </div>
 
-        <div class="metric-box">
-          <span class="metric-label"
-            >ករណីវិនិច្ឆ័យរួចរាល់ (Completed Cases)</span
-          >
-          <div class="metric-value-group">
-            <span class="metric-number text-primary"
-              >{{ reviewed_cases if reviewed_cases else 0 }}</span
-            >
-            <span class="metric-badge badge-blue">Completed</span>
-          </div>
+      <div class="er-metric green">
+        <span class="label">អត្រាផ្ទៀងផ្ទាត់ (Verification Rate)</span>
+        <div class="row-v">
+          {% if total_cases > 0 and reviewed_cases %}
+            {% set rate = ((reviewed_cases / total_cases) * 100) | round(1) %}
+          {% else %}
+            {% set rate = 100 %}
+          {% endif %}
+          <span class="num" style="color: var(--er-green)" data-count="{{ rate }}" data-suffix="%" data-decimals="1">{{ rate }}%</span>
+          <span class="er-chip chip-green">Accuracy audit</span>
         </div>
+      </div>
 
-        <div class="metric-box">
-          <span class="metric-label">អត្រាផ្ទៀងផ្ទាត់ (Verification Rate)</span>
-          <div class="metric-value-group">
-            <span class="metric-number text-success">
-              {% if high_risk_cases and high_risk_cases|length > 0 and
-              reviewed_cases %} {{ ((reviewed_cases / high_risk_cases|length) *
-              100) | round(1) }}% {% else %} 100% {% endif %}
-            </span>
-            <span class="metric-badge badge-green">Accuracy Audit</span>
-          </div>
+      <div class="er-metric gray">
+        <span class="label">អ្នកជំនាញពិនិត្យ (Reviewer)</span>
+        <div class="row-v">
+          <span class="num small">{{ current_user.email.split('@')[0] if current_user.email else 'Expert' }}</span>
+          <span class="er-chip chip-gray">Expert account</span>
         </div>
+      </div>
+    </div>
 
-        <div class="metric-box">
-          <span class="metric-label">អ្នកជំនាញពិនិត្យ (Reviewer)</span>
-          <div class="metric-value-group">
-            <span class="metric-number text-dark" style="font-size: 15px">
-              {{ current_user.email.split('@')[0] if current_user.email else
-              'Expert' }}
-            </span>
-            <span class="metric-badge badge-gray">Expert Account</span>
+    <!-- Chart + summary report -->
+    <div class="row g-3 mb-2">
+      <div class="col-lg-7">
+        <div class="er-panel">
+          <div class="er-panel-head">
+            <h6><i class="bi bi-pie-chart-fill text-success"></i> របាយបែងចែកជំងឺដែលបានវិនិច្ឆ័យ (Diagnosis Distribution)</h6>
+            <span class="er-chip chip-gray">Real-time data</span>
+          </div>
+          <div class="er-panel-body">
+            <div style="position: relative; height: 300px; width: 100%;">
+              <canvas id="diagnosisChart"></canvas>
+            </div>
           </div>
         </div>
       </div>
-      <!-- Chart.js CDN -->
-        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
-        <!-- Visual Analytics Section -->
-        <div class="row mb-4">
-        <div class="col-md-8 mx-auto">
-            <div class="card shadow-sm border-0 rounded-3">
-            <div class="card-header bg-white border-0 pt-3 pb-0 d-flex justify-content-between align-items-center">
-                <h6 class="card-title fw-bold text-secondary mb-0">
-                <i class="bi bi-pie-chart-fill me-2 text-primary"></i> របាយបែងចែកជំងឺដែលបានវិនិច្ឆ័យ (Diagnosis Distribution)
-                </h6>
-                <span class="badge bg-light text-dark border">Real-time Data</span>
-            </div>
-            <div class="card-body p-4">
-                <!-- Canvas Container -->
-                <div style="position: relative; height: 320px; width: 100%;">
-                <canvas id="diagnosisChart"></canvas>
-                </div>
-            </div>
-            </div>
-        </div>
-        </div>
-        <!-- Chart Script -->
-        <script>
-        document.addEventListener("DOMContentLoaded", function () {
-            // 1. Safe JSON Injection from Flask
-            const rawLabels = {{ chart_labels_json | safe }};
-            const rawValues = {{ chart_values_json | safe }};
-
-            const ctx = document.getElementById('diagnosisChart').getContext('2d');
-
-            // Handle Empty Data State
-            if (!rawLabels || rawLabels.length === 0) {
-            ctx.font = "14px 'Battambang', Arial, sans-serif";
-            ctx.fillStyle = "#6c757d";
-            ctx.textAlign = "center";
-            ctx.fillText("ពុំមានទិន្នន័យសម្រាប់បង្ហាញឡើយ (No Diagnosis Data Available)", ctx.canvas.width / 2, 160);
-            return;
-            }
-
-            // 2. Color Palette for Doughnut Slices
-            const colorPalette = [
-            '#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', 
-            '#9966FF', '#FF9F40', '#E74C3C', '#2ECC71'
-            ];
-
-            // 3. Render Chart.js
-            new Chart(ctx, {
-            type: 'doughnut',
-            data: {
-                labels: rawLabels,
-                datasets: [{
-                label: 'ចំនួនករណី (Cases)',
-                data: rawValues,
-                backgroundColor: colorPalette.slice(0, rawLabels.length),
-                borderWidth: 2,
-                borderColor: '#ffffff',
-                hoverOffset: 6
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                legend: {
-                    position: 'right',
-                    labels: {
-                    font: {
-                        size: 13,
-                        family: "'Battambang', Arial, sans-serif"
-                    },
-                    padding: 15,
-                    usePointStyle: true
-                    }
-                },
-                tooltip: {
-                    callbacks: {
-                    label: function(context) {
-                        let total = context.dataset.data.reduce((a, b) => a + b, 0);
-                        let value = context.raw;
-                        let percentage = ((value / total) * 100).toFixed(1);
-                        return ` ${context.label}: ${value} ករណី (${percentage}%)`;
-                    }
-                    }
-                }
-                },
-                cutout: '65%' // Doughnut inner ring size
-            }
-            });
-        });
-        </script>
-      <!-- Search & Filter Controls -->
-      <div class="card p-3 mb-4 bg-light border-0">
-        <form
-          method="GET"
-          action="{{ url_for('admin.expert_report') }}"
-          class="row g-2 align-items-center"
-        >
-          <!-- Text Search -->
-          <div class="col-md-5">
-            <div class="input-group">
-              <span class="input-group-text bg-white"
-                ><i class="bi bi-search"></i
-              ></span>
-              <input
-                type="text"
-                name="q"
-                class="form-control"
-                placeholder="ស្វែងរកតាមឈ្មោះអ្នកប្រើប្រាស់ ឬ ជំងឺ (Search user or disease)..."
-                value="{{ search_query or '' }}"
-              />
-            </div>
+      <div class="col-lg-5">
+        <div class="er-panel">
+          <div class="er-panel-head">
+            <h6><i class="bi bi-clipboard-data-fill text-success"></i> របាយការណ៍សង្ខេប (Summary Report)</h6>
+            <span class="er-chip chip-gray" id="summaryDate">{{ current_time }}</span>
           </div>
-
-          <!-- Severity Filter Dropdown -->
-
-            <div class="col-md-4">
-            <select name="severity" class="form-select" onchange="this.form.submit()">
-                <option value="">-- កម្រិតប្រឈម (All Severity Levels) --</option>
-                <option value="High(ខ្ពស់)" {% if selected_severity == 'High(ខ្ពស់)' %}selected{% endif %}>High (ខ្ពស់)</option>
-                <option value="Very high(ខ្ពស់ណាស់)" {% if selected_severity == 'Very high(ខ្ពស់ណាស់)' %}selected{% endif %}>Very High (ខ្ពស់ណាស់)</option>
-                <option value="Medium(មធ្យម)" {% if selected_severity == 'Medium(មធ្យម)' %}selected{% endif %}>Medium (មធ្យម)</option>
-                <option value="Low(ទាប)" {% if selected_severity == 'Low(ទាប)' %}selected{% endif %}>Low (ទាប)</option>
-            </select>
-            </div>
-
-          <!-- Buttons -->
-          <div class="col-md-3 d-flex gap-2">
-            <button type="submit" class="btn btn-primary w-100">
-              <i class="bi bi-funnel-fill me-1"></i> តម្រៀប (Filter)
-            </button>
-            {% if search_query or selected_severity %}
-            <a
-              href="{{ url_for('admin.expert_report') }}"
-              class="btn btn-outline-secondary"
-              title="Reset Filters"
-            >
-              <i class="bi bi-arrow-counterclockwise"></i>
-            </a>
-            {% endif %}
-          </div>
-        </form>
-      </div>
-
-      <!-- Expert Analytical Body -->
-      <div class="report-body">
-        <div class="report-section full-width-section">
-          <h5 class="section-title">
-            <i class="bi bi-exclamation-triangle-fill me-2 text-danger"></i>
-            ករណីជំងឺប្រឈមហានិភ័យខ្ពស់ (High Severity Outbreak Queue)
-          </h5>
-          <div class="table-responsive">
-            <table class="report-table">
+          <div class="er-panel-body" style="max-height: 340px; overflow: auto;">
+            <table class="er-summary" id="summaryTable">
               <thead>
                 <tr>
-                  <th>ID</th>
-                  <th>អ្នកប្រើប្រាស់ (User)</th>
-                  <th>ឈ្មោះជំងឺ (Disease Name)</th>
-                  <th>រោគសញ្ញា (Symptoms)</th>
-                  <th>កម្រិតភាពច្បាស់ (Confidence)</th>
-                  <th>ស្ថានភាពពិនិត្យ (Status)</th>
-                  <th>កាលបរិច្ឆេទ (Date)</th>
+                  <th>ជំងឺ (Disease)</th>
+                  <th class="right">ករណី (Cases)</th>
+                  <th class="right">%</th>
                 </tr>
               </thead>
-              <tbody>
-                {% if high_risk_cases %} {% for case, disease in high_risk_cases
-                %}
-                <tr>
-                  <td>#{{ case.id }}</td>
-                  <td><strong>{{ case.user_name }}</strong></td>
-
-                  <!-- Disease Name -->
-                  <td>
-                    <span class="status-pill pill-high-risk">
-                      {{ disease.disease_name if disease else 'N/A' }}
-                    </span>
-                  </td>
-
-                  <!-- Symptoms List/Names -->
-                  <!-- Symptoms List/Names -->
-                    <td>
-                    <div class="symptoms-text">
-                        {% set raw_symptoms = case.get_symptoms() if case.get_symptoms is defined else case.selected_symptoms %}
-                        {% if symptom_map is defined and raw_symptoms is iterable and raw_symptoms is not string %}
-                        {% set symptom_names = [] %}
-                        {% for sid in raw_symptoms %}
-                            {% if symptom_map.get(sid|int) %}
-                            <!-- Correct syntax for list append in standard Jinja2 -->
-                            {% set _ = symptom_names.append(symptom_map.get(sid|int)) %}
-                            {% endif %}
-                        {% endfor %}
-                        {{ symptom_names|join(', ') if symptom_names else (case.selected_symptoms or 'N/A') }}
-                        {% else %}
-                        {{ case.selected_symptoms or 'N/A' }}
-                        {% endif %}
-                    </div>
-                    </td>
-
-                  <!-- Confidence Bar -->
-                  <td>
-                    {{ (case.confidence * 100)|round(1) }}%
-                    <div class="confidence-bar-container">
-                      <div
-                        class="confidence-bar-fill"
-                        style="width: {{ (case.confidence * 100)|round }}%;"
-                      ></div>
-                    </div>
-                  </td>
-
-                  <!-- Status -->
-                  <td>
-                    <span
-                      class="status-pill {% if case.status == 'Completed' %}pill-completed{% else %}pill-pending{% endif %}"
-                    >
-                      {{ case.status }}
-                    </span>
-                  </td>
-
-                  <!-- Date -->
-                  <td>{{ case.created_at.strftime('%d-%b-%Y %I:%M %p') }}</td>
-                </tr>
-                {% endfor %} {% else %}
-                <tr>
-                  <td colspan="7" class="text-center text-muted py-4">
-                    ពុំមានករណីប្រឈមហានិភ័យខ្ពស់ឡើយ (No Critical Cases Found)
-                  </td>
-                </tr>
-                {% endif %}
-              </tbody>
+              <tbody></tbody>
+              <tfoot></tfoot>
             </table>
+            <div class="er-empty d-none" id="summaryEmpty">
+              <i class="bi bi-inbox"></i> ពុំមានទិន្នន័យ (No data)
+            </div>
           </div>
         </div>
       </div>
+    </div>
 
-      <!-- Footer Metadata -->
-      <div class="report-footer">
-        <span
-          ><i class="bi bi-patch-check-fill me-1 text-primary"></i> Expert
-          Diagnostic Audit - Rice Pathology Division</span
-        >
-        <span
-          >កាលបរិច្ឆេទបង្កើត:
-          <strong class="text-dark">{{ current_time }}</strong></span
-        >
-      </div>
+    <!-- Filters -->
+    <div class="er-filter">
+      <form method="GET" action="{{ url_for('admin.expert_report') }}" class="row g-2 align-items-center">
+        <div class="col-md-5">
+          <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-search"></i></span>
+            <input type="text" name="q" class="form-control"
+                   placeholder="ស្វែងរកតាមឈ្មោះអ្នកប្រើប្រាស់ ឬ ជំងឺ (Search user or disease)..."
+                   value="{{ search_query or '' }}">
+          </div>
+        </div>
+
+        <div class="col-md-4">
+          <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-activity"></i></span>
+            <select name="severity" class="form-select" onchange="this.form.submit()">
+              <option value="">-- កម្រិតប្រឈម (All Severity Levels) --</option>
+              <option value="High(ខ្ពស់)" {% if selected_severity == 'High(ខ្ពស់)' %}selected{% endif %}>High (ខ្ពស់)</option>
+              <option value="Very high(ខ្ពស់ណាស់)" {% if selected_severity == 'Very high(ខ្ពស់ណាស់)' %}selected{% endif %}>Very High (ខ្ពស់ណាស់)</option>
+              <option value="Medium(មធ្យម)" {% if selected_severity == 'Medium(មធ្យម)' %}selected{% endif %}>Medium (មធ្យម)</option>
+              <option value="Low(ទាប)" {% if selected_severity == 'Low(ទាប)' %}selected{% endif %}>Low (ទាប)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="col-md-3 d-flex gap-2">
+          <button type="submit" class="btn btn-er w-100">
+            <i class="bi bi-funnel-fill me-1"></i> តម្រៀប (Filter)
+          </button>
+          {% if search_query or selected_severity %}
+          <a href="{{ url_for('admin.expert_report') }}" class="btn btn-outline-secondary" title="Reset filters">
+            <i class="bi bi-arrow-counterclockwise"></i>
+          </a>
+          {% endif %}
+        </div>
+      </form>
+    </div>
+
+    <!-- Queue table -->
+    <div class="er-section-title">
+      <h5><i class="bi bi-exclamation-triangle-fill text-danger"></i> ករណីជំងឺប្រឈមហានិភ័យខ្ពស់ (High Severity Outbreak Queue)</h5>
+      <span class="er-count">{{ total_cases }} ករណី (cases) &middot; រមូរដើម្បីមើលបន្ថែម (scroll for more)</span>
+    </div>
+
+    <div class="er-table-wrap">
+      <table class="er-table" id="queueTable">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>អ្នកប្រើប្រាស់ (User)</th>
+            <th>ឈ្មោះជំងឺ (Disease Name)</th>
+            <th>រោគសញ្ញា (Symptoms)</th>
+            <th>កម្រិតភាពច្បាស់ (Confidence)</th>
+            <th>ស្ថានភាពពិនិត្យ (Status)</th>
+            <th>កាលបរិច្ឆេទ (Date)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% if high_risk_cases %}
+            {% for case, disease in high_risk_cases %}
+            <tr>
+              <td>#{{ case.id }}</td>
+              <td><strong>{{ case.user_name }}</strong></td>
+
+              <td>
+                <span class="er-pill pill-risk">
+                  {{ disease.name_kh ~ (' - ' ~ disease.name_eng if disease.name_eng else '') if disease else 'N/A' }}
+                </span>
+              </td>
+
+              <td>
+                <div class="er-symptoms">
+                  {% set raw_symptoms = case.get_symptoms() if case.get_symptoms is defined else case.selected_symptoms %}
+                  {% if symptom_map is defined and raw_symptoms is iterable and raw_symptoms is not string %}
+                    {% set symptom_names = [] %}
+                    {% for sid in raw_symptoms %}
+                      {% if symptom_map.get(sid|int) %}
+                        {% set _ = symptom_names.append(symptom_map.get(sid|int)) %}
+                      {% endif %}
+                    {% endfor %}
+                    {{ symptom_names|join(', ') if symptom_names else (case.selected_symptoms or 'N/A') }}
+                  {% else %}
+                    {{ case.selected_symptoms or 'N/A' }}
+                  {% endif %}
+                </div>
+              </td>
+
+              <td class="er-conf">
+                {% set pct = (case.confidence * 100) %}
+                <strong>{{ pct|round(1) }}%</strong>
+                <div class="bar">
+                  <div class="fill {{ '' if pct >= 70 else ('mid' if pct >= 40 else 'low') }}"
+                       data-width="{{ pct|round }}"></div>
+                </div>
+              </td>
+
+              <td>
+                <span class="er-pill {% if case.status == 'Completed' %}pill-completed{% else %}pill-pending{% endif %}">
+                  {{ case.status }}
+                </span>
+              </td>
+
+              <td style="white-space: nowrap;">{{ case.created_at.strftime('%d-%b-%Y %I:%M %p') }}</td>
+            </tr>
+            {% endfor %}
+          {% else %}
+            <tr>
+              <td colspan="7">
+                <div class="er-empty">
+                  <i class="bi bi-shield-check"></i>
+                  ពុំមានករណីប្រឈមហានិភ័យខ្ពស់ឡើយ (No critical cases found)
+                </div>
+              </td>
+            </tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Footer -->
+    <div class="er-footer">
+      <span><i class="bi bi-patch-check-fill me-1 text-success"></i> Expert Diagnostic Audit - Rice Pathology Division</span>
+      <span>កាលបរិច្ឆេទបង្កើត: <strong style="color: var(--er-ink)">{{ current_time }}</strong></span>
     </div>
   </div>
 </div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- Metric count-up ---------- */
+  document.querySelectorAll('[data-count]').forEach(el => {
+    const target = parseFloat(el.dataset.count) || 0;
+    const decimals = parseInt(el.dataset.decimals || '0', 10);
+    const suffix = el.dataset.suffix || '';
+    if (reduceMotion) return;
+    const start = performance.now(), dur = 900;
+    (function tick(now) {
+      const t = Math.min((now - start) / dur, 1);
+      const eased = 1 - Math.pow(1 - t, 3);
+      el.textContent = (target * eased).toFixed(decimals) + suffix;
+      if (t < 1) requestAnimationFrame(tick);
+    })(start);
+  });
+
+  /* ---------- Confidence bars grow in ---------- */
+  requestAnimationFrame(() => {
+    document.querySelectorAll('.er-conf .fill').forEach(f => {
+      f.style.width = f.dataset.width + '%';
+    });
+  });
+
+  /* ---------- Chart + summary report ---------- */
+  const labels = {{ chart_labels_json | safe }};
+  const values = {{ chart_values_json | safe }};
+  const palette = ['#2f7d4f', '#36A2EB', '#FFCE56', '#E74C3C', '#9966FF', '#FF9F40', '#4BC0C0', '#8a948d'];
+  const canvas = document.getElementById('diagnosisChart');
+  const ctx = canvas.getContext('2d');
+
+  if (!labels || labels.length === 0) {
+    ctx.font = "14px 'Battambang', Arial, sans-serif";
+    ctx.fillStyle = '#6c757d';
+    ctx.textAlign = 'center';
+    ctx.fillText('ពុំមានទិន្នន័យសម្រាប់បង្ហាញឡើយ (No Diagnosis Data Available)', canvas.width / 2, 150);
+    document.getElementById('summaryTable').classList.add('d-none');
+    document.getElementById('summaryEmpty').classList.remove('d-none');
+  } else {
+    new Chart(ctx, {
+      type: 'doughnut',
+      data: {
+        labels: labels,
+        datasets: [{
+          label: 'ចំនួនករណី (Cases)',
+          data: values,
+          backgroundColor: labels.map((_, i) => palette[i % palette.length]),
+          borderWidth: 2, borderColor: '#fff', hoverOffset: 6
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false, cutout: '65%',
+        animation: reduceMotion ? false : { duration: 900 },
+        plugins: {
+          legend: {
+            position: 'right',
+            labels: { font: { size: 13, family: "'Battambang', Arial, sans-serif" }, padding: 14, usePointStyle: true }
+          },
+          tooltip: {
+            callbacks: {
+              label: c => {
+                const total = c.dataset.data.reduce((a, b) => a + b, 0);
+                return ` ${c.label}: ${c.raw} ករណី (${((c.raw / total) * 100).toFixed(1)}%)`;
+              }
+            }
+          }
+        }
+      }
+    });
+
+    // Summary report built from the same data
+    const total = values.reduce((a, b) => a + b, 0);
+    const rows = labels.map((l, i) => ({ l, v: values[i], c: palette[i % palette.length] }))
+                       .sort((a, b) => b.v - a.v);
+    const tbody = document.querySelector('#summaryTable tbody');
+    rows.forEach(r => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = '<td><span class="dot" style="background:' + r.c + '"></span></td>' +
+                     '<td class="right"></td><td class="right"></td>';
+      tr.children[0].appendChild(document.createTextNode(r.l));
+      tr.children[1].textContent = r.v;
+      tr.children[2].textContent = total ? ((r.v / total) * 100).toFixed(1) + '%' : '0%';
+      tbody.appendChild(tr);
+    });
+    document.querySelector('#summaryTable tfoot').innerHTML =
+      '<tr><td>សរុប (Total)</td><td class="right">' + total + '</td><td class="right">100%</td></tr>';
+  }
+
+  /* ---------- Export queue table to CSV ---------- */
+  document.getElementById('exportCsv').addEventListener('click', () => {
+    const table = document.getElementById('queueTable');
+    const lines = [];
+    table.querySelectorAll('tr').forEach(tr => {
+      const cells = [...tr.querySelectorAll('th, td')];
+      if (cells.length < 7) return; // skip the empty-state row
+      lines.push(cells.map(c => '"' + c.innerText.replace(/\s+/g, ' ').trim().replace(/"/g, '""') + '"').join(','));
+    });
+    if (lines.length <= 1) return;
+    const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' }); // BOM keeps Khmer readable in Excel
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'expert_report_' + new Date().toISOString().slice(0, 10) + '.csv';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+});
+</script>
 {% endblock %}

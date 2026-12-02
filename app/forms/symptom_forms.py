@@ -20,10 +20,18 @@ ALLOWED_IMAGE_EXTENSIONS = ["jpg", "jpeg", "png", "gif", "webp"]
 class SymptomCreateForm(FlaskForm):
     """Form for creating a new symptom"""
 
-    symptom_name = StringField(
-        "Symptom Name",
+    name_kh = StringField(
+        "Symptom Name (Khmer)",
         validators=[DataRequired(), Length(min=3, max=200)],
-        render_kw={"placeholder": "Enter symptom name (e.g., Yellowing, Wilting)"}
+        filters=[lambda value: value.strip() if value else value],
+        render_kw={"placeholder": "Enter the Khmer symptom name"}
+    )
+
+    name_eng = StringField(
+        "Symptom Name (English, optional)",
+        validators=[Optional(), Length(max=200)],
+        filters=[lambda value: value.strip() if value else value],
+        render_kw={"placeholder": "Enter the English symptom name"}
     )
 
     symptom_group = SelectField(
@@ -58,21 +66,38 @@ class SymptomCreateForm(FlaskForm):
 
     submit = SubmitField("Save")
 
-    def validate_symptom_name(self, field):
+    def validate_name_kh(self, field):
         exists = db.session.scalar(
-            db.select(SymptomsTable).filter(SymptomsTable.symptom_name == field.data)
+            db.select(SymptomsTable).filter(SymptomsTable.name_kh == field.data)
         )
         if exists:
-            raise ValidationError("This symptom name already exists.")
+            raise ValidationError("This Khmer symptom name already exists.")
+
+    def validate_name_eng(self, field):
+        if not field.data:
+            return
+        exists = db.session.scalar(
+            db.select(SymptomsTable).filter(SymptomsTable.name_eng == field.data)
+        )
+        if exists:
+            raise ValidationError("This English symptom name already exists.")
 
 
 class SymptomEditForm(FlaskForm):
     """Form for editing an existing symptom"""
 
-    symptom_name = StringField(
-        "Symptom Name",
+    name_kh = StringField(
+        "Symptom Name (Khmer)",
         validators=[DataRequired(), Length(min=3, max=200)],
-        render_kw={"placeholder": "Enter symptom name (e.g., Yellowing, Wilting)"}
+        filters=[lambda value: value.strip() if value else value],
+        render_kw={"placeholder": "Enter the Khmer symptom name"}
+    )
+
+    name_eng = StringField(
+        "Symptom Name (English, optional)",
+        validators=[Optional(), Length(max=200)],
+        filters=[lambda value: value.strip() if value else value],
+        render_kw={"placeholder": "Enter the English symptom name"}
     )
 
     symptom_group = SelectField(
@@ -110,22 +135,37 @@ class SymptomEditForm(FlaskForm):
         super().__init__(*args, **kwargs)
         self.original_symptom = original_symptom
 
-    def validate_symptom_name(self, field):
-        if field.data != self.original_symptom.symptom_name:
+    def validate_name_kh(self, field):
+        if field.data != self.original_symptom.name_kh:
             exists = db.session.scalar(
-                db.select(SymptomsTable).filter(SymptomsTable.symptom_name == field.data)
+                db.select(SymptomsTable).filter(
+                    SymptomsTable.name_kh == field.data,
+                    SymptomsTable.id != self.original_symptom.id,
+                )
             )
             if exists:
-                raise ValidationError("This symptom name already exists.")
+                raise ValidationError("This Khmer symptom name already exists.")
+
+    def validate_name_eng(self, field):
+        if not field.data or field.data == self.original_symptom.name_eng:
+            return
+        exists = db.session.scalar(
+            db.select(SymptomsTable).filter(
+                SymptomsTable.name_eng == field.data,
+                SymptomsTable.id != self.original_symptom.id,
+            )
+        )
+        if exists:
+            raise ValidationError("This English symptom name already exists.")
 
 
 class SymptomConfirmDeleteForm(FlaskForm):
     """Form for confirming deletion of a symptom"""
 
-    symptom_name = StringField(
-        "Symptom Name",
+    name_kh = StringField(
+        "Symptom Name (Khmer)",
         validators=[DataRequired(), Length(min=3, max=200)],
-        render_kw={"placeholder": "Enter symptom name to confirm deletion"}
+        render_kw={"placeholder": "Enter the Khmer symptom name to confirm deletion"}
     )
 
     submit = SubmitField("Delete Symptom")
@@ -134,18 +174,18 @@ class SymptomConfirmDeleteForm(FlaskForm):
         super().__init__(*args, **kwargs)
         self.symptom_to_delete = symptom_to_delete
 
-    def validate_symptom_name(self, field):
-        if field.data != self.symptom_to_delete.symptom_name:
-            raise ValidationError("Symptom name does not match. Deletion cancelled.")
+    def validate_name_kh(self, field):
+        if field.data != self.symptom_to_delete.name_kh:
+            raise ValidationError("Khmer symptom name does not match. Deletion cancelled.")
 
 
 class SymptomSearchForm(FlaskForm):
     """Form for searching symptoms"""
 
     search_query = StringField(
-        "Search Symptoms",
+        "Search Symptoms (Khmer or English)",
         validators=[DataRequired(), Length(min=1, max=100)],
-        render_kw={"placeholder": "Enter symptom name to search"}
+        render_kw={"placeholder": "Search by Khmer or English name"}
     )
 
     submit = SubmitField("Search")
