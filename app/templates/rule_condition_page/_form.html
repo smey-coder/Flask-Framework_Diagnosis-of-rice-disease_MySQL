@@ -128,7 +128,7 @@
                                                 {% if symptom.diseases and symptom.diseases|length > 0 %}
                                                     {% for disease in symptom.diseases %}
                                                         <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle font-monospace" style="font-size: 0.7rem;">
-                                                            🦠 {{ disease.disease_name }}
+                                                            🦠 {{ disease.name_kh }}{% if disease.name_eng %} ({{ disease.name_eng }}){% endif %}
                                                         </span>
                                                     {% endfor %}
                                                 {% else %}

@@ -6,20 +6,23 @@ document.addEventListener("DOMContentLoaded", function () {
     // =========================================================
     // NOTIFICATION URLS
     // =========================================================
-    const notifUrl =
-        "{{ url_for('user.get_notifications') }}";
-    const deleteNotificationUrl =
-        "{{ url_for('user.delete_notification', id=0) }}";
-    const deleteAllUrl =
-        "{{ url_for('user.delete_all_notifications') }}";
-    const readNotificationUrl =
-        "{{ url_for('user.read_notification', id=0) }}";
-    const diseaseDetailUrl =
-        "{{ url_for('user.disease_detail', id=0) }}";
-    // const cropMonitoringDetailUrl =
-    //     "{{ url_for('user.crop_notification_detail', monitoring_id=0) }}";
-    const cropMonitoringDetailUrl =
-    "{{ url_for('user.crop_monitoring_detail_page', monitoring_id=0) }}";
+    const notificationScript =
+        document.getElementById("user-notification-script");
+
+    if (!notificationScript) {
+        console.error("User notification script configuration is missing.");
+        return;
+    }
+
+    const {
+        notificationsUrl: notifUrl,
+        deleteNotificationUrl,
+        deleteAllUrl,
+        readNotificationUrl,
+        diseaseDetailUrl,
+        diagnosisUrl,
+        cropMonitoringDetailUrl
+    } = notificationScript.dataset;
     // =========================================================
     // DEBUG
     // =========================================================
@@ -111,6 +114,13 @@ document.addEventListener("DOMContentLoaded", function () {
             return "bi-virus";
         }
 
+        if (
+            notification.category ===
+            "symptom"
+        ) {
+            return "bi-activity";
+        }
+
 
         // Crop Monitoring
         if (
@@ -173,6 +183,13 @@ document.addEventListener("DOMContentLoaded", function () {
             return "text-success";
         }
 
+        if (
+            notification.category ===
+            "symptom"
+        ) {
+            return "text-info";
+        }
+
 
         if (
             notification.category ===
@@ -197,6 +214,13 @@ document.addEventListener("DOMContentLoaded", function () {
             "disease"
         ) {
             return "Disease";
+        }
+
+        if (
+            notification.category ===
+            "symptom"
+        ) {
+            return "Symptom";
         }
 
 
@@ -705,6 +729,17 @@ document.addEventListener("DOMContentLoaded", function () {
             );
 
 
+            return;
+        }
+
+        if (
+            notification.category ===
+            "symptom"
+        ) {
+            markAsReadAndOpen(
+                readUrl,
+                diagnosisUrl
+            );
             return;
         }
 

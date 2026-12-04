@@ -40,9 +40,7 @@ class RuleConditionService:
         # =====================================
 
         if search:
-
             search_pattern = f"%{search}%"
-
             query = (
                 query
                 .join(RuleConditionsTable.rule)
@@ -54,7 +52,10 @@ class RuleConditionService:
                             search_pattern
                         ),
 
-                        DiseaseTable.disease_name.ilike(
+                        DiseaseTable.name_kh.ilike(
+                            search_pattern
+                        ),
+                        DiseaseTable.name_eng.ilike(
                             search_pattern
                         ),
 

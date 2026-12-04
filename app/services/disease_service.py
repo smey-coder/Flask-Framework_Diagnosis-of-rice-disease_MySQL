@@ -18,66 +18,97 @@ from app.services.audit_service import log_audit
 # ================= CONFIG ================= #
 ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "gif"}
 UPLOAD_FOLDER = "static/images/diseases"
-
 CLOUDINARY_FOLDER = "diseases"
-
-# ================= HELPERS ================= #
 
 def allowed_file(filename: str) -> bool:
     """Check if the uploaded file has an allowed extension."""
-    return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
+    return '.' in filename and filename.rsplit('.', 1)[1].lower() in current_app.config.get('ALLOWED_EXTENSIONS', {'png', 'jpg', 'jpeg', 'webp'})
+
 
 def save_image(image_file) -> str:
-    """Save image to UPLOAD_FOLDER and return filename."""
-    # filename = secure_filename(image_file.filename)
-    # save_path = os.path.join(current_app.root_path, UPLOAD_FOLDER)
-    # os.makedirs(save_path, exist_ok=True)
-    # image_file.save(os.path.join(save_path, filename))
-    # return filename
-    
-    #Cloude cloudinary
-    try:
-        upload_result = cloudinary.uploader.upload(
-            image_file,
-            folder=CLOUDINARY_FOLDER,
-            resource_type="image"
-        )
-        # Return the complete https URL to save in your database
-        return upload_result.get("secure_url")
-    except Exception as e:
-        current_app.logger.error(f"Cloudinary upload failed: {e}")
+    """Save image: Local folder if in development, Cloudinary if in production."""
+    if not image_file:
         return None
 
-def delete_image(image_url_or_id: str):
-    """Delete image from UPLOAD_FOLDER."""
-    # if not filename:
-    #     return
-    # file_path = os.path.join(current_app.root_path, UPLOAD_FOLDER, filename)
-    # if os.path.exists(file_path):
-    #     os.remove(file_path)
+    # ពិនិត្យមើលថាតើកំពុងរត់លើ Production (Hosting) ឬ Local
+    # ឧទាហរណ៍៖ យើងអាចពិនិត្យតាម os.environ.get('RENDER') ឬ FLASK_ENV == 'production'
+    is_production = os.environ.get('RENDER') or os.environ.get('FLASK_ENV') == 'production'
 
-    #Store in Cloudinary
-    """Delete image from Cloudinary using its public ID or full URL."""
-    if not image_url_or_id:
+    if is_production:
+        # ==========================================
+        # PRODUCTION: Upload to Cloudinary
+        # ==========================================
+        try:
+            upload_result = cloudinary.uploader.upload(
+                image_file,
+                folder=current_app.config.get('CLOUDINARY_FOLDER', 'diseases'),
+                resource_type="image"
+            )
+            return upload_result.get("secure_url")
+        except Exception as e:
+            current_app.logger.error(f"Cloudinary upload failed: {e}")
+            return None
+    else:
+        # ==========================================
+        # LOCAL DEVELOPMENT: Save to Project Folder
+        # ==========================================
+        try:
+            filename = secure_filename(image_file.filename)
+            # បន្ថែម Timestamp ខាងមុខដើម្បីការពារការជាន់ឈ្មោះ
+            import time
+            filename = f"{int(time.time())}_{filename}"
+            
+            upload_folder = current_app.config.get('UPLOAD_FOLDER', 'app/static/images/diseases')
+            save_path = os.path.join(current_app.root_path, '..', upload_folder) if not os.path.isabs(upload_folder) else upload_folder
+            
+            os.makedirs(save_path, exist_ok=True)
+            file_path = os.path.join(save_path, filename)
+            image_file.save(file_path)
+            
+            # Return relative path to save in DB (e.g., 'diseases/filename.jpg')
+            return filename
+        except Exception as e:
+            current_app.logger.error(f"Local image save failed: {e}")
+            return None
+
+
+def delete_image(image_path_or_url: str):
+    """Delete image: Local file if local path, Cloudinary if URL."""
+    if not image_path_or_url:
         return
-        
-    try:
-        # If full URL is passed, extract public_id (e.g., 'diseases/sample_id')
-        if "cloudinary.com" in image_url_or_id:
-            # Extract 'diseases/filename' without extension
-            parts = image_url_or_id.split("/")
-            filename_with_ext = parts[-1]
-            public_id_name = filename_with_ext.rsplit(".", 1)[0]
-            public_id = f"{CLOUDINARY_FOLDER}/{public_id_name}"
-        else:
-            public_id = image_url_or_id
 
-        cloudinary.uploader.destroy(public_id)
+    is_production = os.environ.get('RENDER') or os.environ.get('FLASK_ENV') == 'production'
+
+    try:
+        # បើជា URL របស់ Cloudinary
+        if "cloudinary.com" in image_path_or_url:
+            # ទាញយក public_id ឱ្យបានត្រឹមត្រូវពី Cloudinary URL
+            # ឧទាហរណ៍ URL: https://res.cloudinary.com/.../image/upload/v123456/diseases/sample_abc.jpg
+            path_parts = image_path_or_url.split("/upload/")
+            if len(path_parts) > 1:
+                # យកផ្នែកខាងក្រោយ upload/ (មិនរាប់បញ្ចូល version v123456 ប្រសិនបើមាន)
+                file_subpath = path_parts[1]
+                if file_subpath.startswith("v"):
+                    file_subpath = "/".join(file_subpath.split("/")[1:])
+                
+                # ដក Extension ចេញ (ឧ. .jpg)
+                public_id = os.path.splitext(file_subpath)[0]
+                cloudinary.uploader.destroy(public_id)
+        
+        else:
+            # បើជា Local File Path (រក្សាទុកក្នុង upload_folder)
+            upload_folder = current_app.config.get('UPLOAD_FOLDER', 'app/static/images/diseases')
+            # បើ image_path_or_url គ្រាន់តែជា filename ធម្មតា
+            filename = os.path.basename(image_path_or_url)
+            file_path = os.path.join(current_app.root_path, '..', upload_folder, filename)
+            
+            if os.path.exists(file_path):
+                os.remove(file_path)
+
     except Exception as e:
-        current_app.logger.error(f"Cloudinary deletion failed: {e}")
+        current_app.logger.error(f"Image deletion failed: {e}")
 
 # ================= SERVICE ================= #
-
 class DiseaseService:
 
     # ---------- READ ---------- #
@@ -177,35 +208,30 @@ class DiseaseService:
                 .filter(DiseaseTable.is_active.is_(True), DiseaseTable.severity_level.isnot(None))
                 .distinct().order_by(DiseaseTable.severity_level).all())
         return [r[0] for r in rows]
+    
     # ---------- CREATE ---------- #
     @staticmethod
     def create_disease(data: dict, image_file=None) -> DiseaseTable:
         """Create a new disease with optional image upload"""
-
         name_kh = data.get("name_kh", data.get("disease_name"))
         name_kh = name_kh.strip() if name_kh else ""
         name_eng = (data.get("name_eng", data.get("disease_name_eng")) or "").strip() or None
         if not name_kh:
             raise ValueError("A Khmer disease name is required.")
-
         if DiseaseTable.query.filter_by(name_kh=name_kh).first():
             raise ValueError("This Khmer disease name already exists.")
         if name_eng and DiseaseTable.query.filter_by(name_eng=name_eng).first():
             raise ValueError("This English disease name already exists.")
-
         filename = ""
-
         try:
             # ==========================================
             # 1. Upload image
             # ==========================================
             if image_file:
-
                 if not allowed_file(image_file.filename):
                     raise ValueError(
                         "Invalid image format. Allowed: png, jpg, jpeg, gif"
                     )
-
                 filename = save_image(image_file)
 
             # ==========================================
@@ -222,25 +248,21 @@ class DiseaseService:
             )
 
             db.session.add(disease)
-
             # IMPORTANT:
             # Generate disease.id before creating notification
             db.session.flush()
-
             print("Disease created:", disease.id)
 
             # ==========================================
             # 3. Get all users
             # ==========================================
             users = UserTable.query.all()
-
             print("Total users:", len(users))
 
             # ==========================================
             # 4. Create notification for ALL users
             # ==========================================
             for user in users:
-
                 notification = UserNotification(
                     user_id=user.id,
                     disease_id=disease.id,
@@ -259,12 +281,10 @@ class DiseaseService:
                     f"for user {user.id}, "
                     f"disease {disease.id}"
                 )
-
             # ==========================================
             # 5. Commit disease + notifications
             # ==========================================
             db.session.commit()
-
             # ==========================================
             # 6. Audit log
             # ==========================================
@@ -287,23 +307,16 @@ class DiseaseService:
             return disease
 
         except SQLAlchemyError as e:
-
             db.session.rollback()
-
             if filename:
                 delete_image(filename)
-
             raise ValueError(
                 f"Database error: {str(e)}"
             )
-
         except Exception as e:
-
             db.session.rollback()
-
             if filename:
                 delete_image(filename)
-
             raise
 
 

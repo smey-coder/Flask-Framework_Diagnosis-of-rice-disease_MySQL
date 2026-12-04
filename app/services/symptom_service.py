@@ -8,8 +8,9 @@ from sqlalchemy import or_
 
 from extensions import db
 from app.models.symptoms import SymptomsTable
+from app.models.UserNotification import UserNotification
+from app.models.user import UserTable
 from app.services.audit_service import log_audit
-
 
 import cloudinary
 import cloudinary.uploader
@@ -18,7 +19,6 @@ import cloudinary.api
 # ================= CONFIG ================= #
 ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "gif", "webp"}
 UPLOAD_FOLDER = "static/images/symptoms"
-
 CLOUDINARY_FOLDER = "symptoms"
 
 
@@ -30,56 +30,88 @@ def allowed_file(filename: str) -> bool:
 
 
 def save_image(image_file) -> str:
-    """Save image to UPLOAD_FOLDER with unique UUID prefix and return filename."""
-    # original_filename = secure_filename(image_file.filename)
-    # extension = original_filename.rsplit(".", 1)[1].lower() if "." in original_filename else "jpg"
-    # unique_filename = f"{uuid.uuid4().hex}_{original_filename}"
-
-    # save_path = os.path.join(current_app.root_path, UPLOAD_FOLDER)
-    # os.makedirs(save_path, exist_ok=True)
-    # image_file.save(os.path.join(save_path, unique_filename))
-    # return unique_filename
-
-    #Store cloudinary
-    try:
-        upload_result = cloudinary.uploader.upload(
-            image_file,
-            folder=CLOUDINARY_FOLDER,
-            resource_type="image"
-        )
-        return upload_result.get("secure_url")
-    except Exception as e:
-        current_app.logger.error(f"Cloudinary upload failed: {e}")
+    """
+    Save image: 
+    - Saves locally to UPLOAD_FOLDER if running on Local (Development).
+    - Uploads to Cloudinary if running on Hosting (Production).
+    """
+    if not image_file:
         return None
-def delete_image(image_url_or_id: str):
-    """Delete image from UPLOAD_FOLDER."""
-    # if not filename:
-    #     return
-    # file_path = os.path.join(current_app.root_path, UPLOAD_FOLDER, filename)
-    # if os.path.exists(file_path):
-    #     try:
-    #         os.remove(file_path)
-    #     except OSError as e:
-    #         current_app.logger.warning(f"Failed to delete image file {file_path}: {e}")
 
-    # Store Cloudinary
-    """Delete image from Cloudinary using its public ID or full URL."""
-    if not image_url_or_id:
+    # ពិនិត្យមើលថាតើកំពុងរត់លើ Hosting (Production) ឬ Local
+    # ឧ. Render ប្រើប្រាស់ os.environ.get('RENDER') ឬ FLASK_ENV == 'production'
+    is_production = os.environ.get("RENDER") or os.environ.get("FLASK_ENV") == "production"
+
+    if is_production:
+        # ==========================================
+        # PRODUCTION: Upload to Cloudinary
+        # ==========================================
+        try:
+            upload_result = cloudinary.uploader.upload(
+                image_file,
+                folder=CLOUDINARY_FOLDER,
+                resource_type="image"
+            )
+            return upload_result.get("secure_url")
+        except Exception as e:
+            current_app.logger.error(f"Cloudinary upload failed: {e}")
+            return None
+    else:
+        # ==========================================
+        # LOCAL DEVELOPMENT: Save to Project Folder
+        # ==========================================
+        try:
+            original_filename = secure_filename(image_file.filename)
+            unique_filename = f"{uuid.uuid4().hex}_{original_filename}"
+
+            # កំណត់ទីតាំងថតរក្សាទុកក្នុង Project
+            save_path = os.path.join(current_app.root_path, UPLOAD_FOLDER)
+            os.makedirs(save_path, exist_ok=True)
+            
+            file_path = os.path.join(save_path, unique_filename)
+            image_file.save(file_path)
+            
+            # Return filename to save in the database
+            return unique_filename
+        except Exception as e:
+            current_app.logger.error(f"Local image save failed: {e}")
+            return None
+
+
+def delete_image(image_url_or_filename: str):
+    """
+    Delete image:
+    - Deletes from Cloudinary if it's a Cloudinary URL.
+    - Deletes from local UPLOAD_FOLDER if it's a local filename.
+    """
+    if not image_url_or_filename:
         return
+
+    is_production = os.environ.get("RENDER") or os.environ.get("FLASK_ENV") == "production"
+
     try:
-        # If full URL is passed, extract public_id (e.g., 'diseases/sample_id')
-        if "cloudenary.com" in image_url_or_id:
-            parts = image_url_or_id.split("/")
-            filename_with_ext = parts[-1]
-            public_id_name = filename_with_ext.rsplit(".", 1)[0]
-            public_id = f"{CLOUDINARY_FOLDER}/{public_id_name}"
+        # ពិនិត្យមើលថាតើជារូបភាពនៅលើ Cloudinary ឬអត់
+        if "cloudinary.com" in image_url_or_filename:
+            # ទាញយក public_id ឱ្យបានត្រឹមត្រូវពី URL
+            path_parts = image_url_or_filename.split("/upload/")
+            if len(path_parts) > 1:
+                file_subpath = path_parts[1]
+                if file_subpath.startswith("v"):
+                    file_subpath = "/".join(file_subpath.split("/")[1:])
+                
+                # ដក Extension ចេញដើម្បីបាន public_id (ឧ. symptoms/uuid_filename)
+                public_id = os.path.splitext(file_subpath)[0]
+                cloudinary.uploader.destroy(public_id)
         else:
-            public_id = image_url_or_id
+            # បើមិនមែនជា URL របស់ Cloudinary គឺលុបចេញពី Folder Local ក្នុងเครื่อง
+            filename = os.path.basename(image_url_or_filename)
+            file_path = os.path.join(current_app.root_path, UPLOAD_FOLDER, filename)
+            
+            if os.path.exists(file_path):
+                os.remove(file_path)
 
-        cloudinary.uploader.destroy(public_id)
     except Exception as e:
-        current_app.logger.error(f"Cloudinary deletion failed: {e}")
-
+        current_app.logger.error(f"Image deletion failed: {e}")
 # ================= SERVICE ================= #
 
 class SymptomService:
@@ -175,6 +207,19 @@ class SymptomService:
             )
 
             db.session.add(symptom)
+            db.session.flush()
+
+            for user in UserTable.query.all():
+                db.session.add(
+                    UserNotification(
+                        user_id=user.id,
+                        symptom_id=symptom.id,
+                        category="symptom",
+                        is_read=False,
+                        is_deleted=False,
+                    )
+                )
+
             db.session.commit()
 
             # 4. Audit log

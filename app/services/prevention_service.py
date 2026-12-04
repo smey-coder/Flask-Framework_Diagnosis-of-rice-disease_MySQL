@@ -9,70 +9,69 @@ from sqlalchemy.exc import SQLAlchemyError
 from flask import current_app
 from werkzeug.utils import secure_filename
 import os
-
 from app.services.audit_service import log_audit
+import uuid
+import cloudinary
+import cloudinary.uploader
+import cloudinary.api
 
 # ================= CONFIG ================= #
-
 ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "gif", "webp"}
 UPLOAD_FOLDER = "static/images/preventions"
-
 CLOUDINARY_FOLDER = "preventions"
-# ================= HELPERS ================= #
 
+
+# ================= HELPERS ================= #
 def allowed_file(filename: str) -> bool:
-    return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
+    """Check if the uploaded file has an allowed extension."""
+    return "." in filename and filename.rsplit(".", 1)[1].lower() in ALLOWED_EXTENSIONS
 
 
 def save_image(image_file) -> str:
-    # """Save image and return filename"""
-    # filename = secure_filename(image_file.filename)
-    # save_path = os.path.join(current_app.root_path, UPLOAD_FOLDER)
-    # os.makedirs(save_path, exist_ok=True)
-    # image_file.save(os.path.join(save_path, filename))
-    # return filename
     """
-    Upload image to Cloudinary (if configured/enabled), 
-    otherwise fallback to saving in local static UPLOAD_FOLDER.
+    Save image:
+    - Saves locally if running in Development (Local).
+    - Uploads to Cloudinary if running in Production (Hosting) and USE_CLOUDINARY is True.
     """
     if not image_file or not allowed_file(image_file.filename):
         return None
 
-    # 1. ព្យាយាម Upload ទៅ Cloudinary
-    use_cloudinary = current_app.config.get("USE_CLOUDINARY", True)
-    
-    if use_cloudinary:
+    # ពិនិត្យមើលថាតើកំពុងរត់លើ Hosting (Production) ឬ Local
+    is_production = os.environ.get("RENDER") or os.environ.get("FLASK_ENV") == "production"
+    use_cloudinary = current_app.config.get("USE_CLOUDINARY", is_production)
+
+    # 1. បើជា Production និងបើក USE_CLOUDINARY គឺ Upload ទៅ Cloudinary
+    if use_cloudinary and is_production:
         try:
             upload_result = cloudinary.uploader.upload(
                 image_file,
                 folder=CLOUDINARY_FOLDER,
                 resource_type="image"
             )
-            # ត្រឡប់មកវិញនូវ Full HTTPS URL សម្រាប់រក្សាទុកក្នុង Database
             return upload_result.get("secure_url")
         except Exception as e:
             current_app.logger.warning(f"Cloudinary upload failed, falling back to local storage: {e}")
-            image_file.seek(0)  # Reset pointer មុនពេល save ទៅ Local
+            image_file.seek(0)  # Reset file pointer មុនពេល save ទៅ Local
 
-    # 2. បើមិនប្រើ Cloudinary ឬ Cloudinary បរាជ័យ វានឹង save ចូល Local Storage
+    # 2. បើមិនប្រើ Cloudinary ឬកំពុងរត់លើ Local វានឹង save ចូល Local Storage ផ្ទាល់
     try:
-        filename = secure_filename(image_file.filename)
+        original_filename = secure_filename(image_file.filename)
+        # បន្ថែម UUID ខាងមុខដើម្បីការពារការជាន់ឈ្មោះፋይል
+        unique_filename = f"{uuid.uuid4().hex}_{original_filename}"
+
         save_path = os.path.join(current_app.root_path, UPLOAD_FOLDER)
         os.makedirs(save_path, exist_ok=True)
-        image_file.save(os.path.join(save_path, filename))
-        return filename
+        
+        file_path = os.path.join(save_path, unique_filename)
+        image_file.save(file_path)
+        
+        return unique_filename
     except Exception as e:
         current_app.logger.error(f"Local image save failed: {e}")
         return None
 
 
 def delete_image(image_identifier: str):
-    # """Delete old image from folder"""
-    # if not filename:
-    #     return
-    # file_path = os.path.join(current_app.root_path, UPLOAD_FOLDER, filename)
-    # if os.path.exists(file_path):
-    #     os.remove(file_path)
     """
     Delete image automatically from Cloudinary (if URL) or Local static folder (if filename).
     """
@@ -82,7 +81,7 @@ def delete_image(image_identifier: str):
     # ករណី ១: រូបភាពនៅលើ Cloudinary (មាន http:// ឬ https://)
     if image_identifier.startswith("http://") or image_identifier.startswith("https://"):
         try:
-            # ស្រង់យក Public ID ចេញពី Cloudinary URL (ឧទាហរណ៍: treatments/sample_id)
+            # ស្រង់យក Public ID ចេញពី Cloudinary URL (ឧទាហរណ៍: preventions/sample_id)
             match = re.search(rf"({CLOUDINARY_FOLDER}/[^./]+)", image_identifier)
             if match:
                 public_id = match.group(1)
@@ -93,13 +92,12 @@ def delete_image(image_identifier: str):
     # ករណី ២: រូបភាពនៅ Local Storage (ជា File Name ធម្មតា)
     else:
         try:
-            file_path = os.path.join(current_app.root_path, UPLOAD_FOLDER, image_identifier)
+            filename = os.path.basename(image_identifier)
+            file_path = os.path.join(current_app.root_path, UPLOAD_FOLDER, filename)
             if os.path.exists(file_path):
                 os.remove(file_path)
         except Exception as e:
             current_app.logger.error(f"Failed to delete local image ({image_identifier}): {e}")
-
-
 # ================= SERVICE ================= #
 
 class PreventionService:

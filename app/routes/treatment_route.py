@@ -1,5 +1,6 @@
 from flask import Blueprint, abort, jsonify, render_template, redirect, url_for, flash, request, current_app
 from flask_login import login_required
+from werkzeug.datastructures import FileStorage
 
 from app.forms.treatment_forms import TreatmentCreateForm, TreatmentEditForm, TreatmentConfirmDeleteForm, disease_choices
 from app.services.treatment_service import TreatmentService
@@ -68,7 +69,7 @@ def edit(id):
 
     if form.validate_on_submit():
         try:
-            image_file = form.image.data
+            image_file = form.image.data if isinstance(form.image.data, FileStorage) else None
             TreatmentService.update(treatment, {
                 "disease_id": form.disease_id.data,
                 "treatment_type": form.treatment_type.data,

@@ -1,6 +1,6 @@
 from flask_wtf import FlaskForm
 from wtforms import BooleanField, FloatField, IntegerField, SubmitField, SelectField, StringField, TextAreaField
-from wtforms.validators import DataRequired, Length, NumberRange, Optional
+from wtforms.validators import DataRequired, InputRequired, Length, NumberRange, Optional
 from flask_wtf.file import FileField, FileAllowed, FileRequired
 from extensions import db
 from app.models.diseases import DiseaseTable
@@ -30,7 +30,7 @@ class TreatmentCreateForm(FlaskForm):
     min_cf = FloatField(
         "Minimum CF (%)",
         validators=[
-            DataRequired(),
+            InputRequired(),
             NumberRange(min=0.0, max=100.0, message="Minimum CF must be between 0 and 100.")
         ],
         default=0.0,
@@ -96,7 +96,7 @@ class TreatmentEditForm(FlaskForm):
     min_cf = FloatField(
         "Minimum CF (%)",
         validators=[
-            DataRequired(),
+            InputRequired(),
             NumberRange(min=0.0, max=100.0, message="Minimum CF must be between 0 and 100.")
         ],
         default=0.0,

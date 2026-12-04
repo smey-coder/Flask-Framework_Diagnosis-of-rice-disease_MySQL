@@ -2140,19 +2140,13 @@ def disease_detail(id):
 # =========================================================
 # GET ALL NOTIFICATIONS
 # =========================================================
-
-@user_bp.route(
-    "/notifications",
-    methods=["GET"]
-)
+@user_bp.route("/notifications",methods=["GET"])
 @login_required
 @role_required("User")
 @permission_required("GET_NOTIFICATION_USER")
 def get_notifications():
     user_id = current_user.id
-
     try:
-
         notifications = (
             UserNotification.query
             .filter(
@@ -2164,47 +2158,64 @@ def get_notifications():
             )
             .all()
         )
-
         data = []
-
         for notif in notifications:
-
             # =================================================
             # DISEASE NOTIFICATION
             # =================================================
-
             if notif.category == "disease":
-
                 disease = DiseaseTable.query.get(
                     notif.disease_id
                 )
-
                 if not disease:
                     continue
-
                 data.append({
-
                     "id": notif.id,
-
                     "notification_id": notif.id,
-
                     "category": "disease",
-
                     "reference_id": disease.id,
-
-                    "title": disease.disease_name,
-
-                    "name": disease.disease_name,
-
-                    "message":
-                        "New disease information",
-
+                    "title": (
+                        f"{disease.name_kh} ({disease.name_eng})"
+                        if disease.name_eng
+                        else disease.name_kh
+                    ),
+                    "name": disease.description or disease.name_kh,
+                    "message":"New disease information",
                     "type": "warning",
-
                     "icon": "bi-virus",
-
                     "is_read": notif.is_read,
+                    "time":
+                        notif.created_at.isoformat()
+                        if notif.created_at
+                        else None
+                })
 
+            elif notif.category == "symptom":
+                symptom = SymptomsTable.query.get(notif.symptom_id)
+                if not symptom:
+                    continue
+
+                symptom_title = (
+                    f"{symptom.name_kh} ({symptom.name_eng})"
+                    if symptom.name_eng
+                    else symptom.name_kh
+                )
+                symptom_details = [
+                    detail.strip()
+                    for detail in (symptom.symptom_group, symptom.description)
+                    if detail and detail.strip()
+                ]
+                data.append({
+                    "id": notif.id,
+                    "notification_id": notif.id,
+                    "category": "symptom",
+                    "reference_id": symptom.id,
+                    "title": symptom_title,
+                    "message": " | ".join(symptom_details)
+                    or "A new symptom has been added.",
+                    "type": "info",
+                    "icon": "bi-activity",
+                    "is_read": notif.is_read,
                     "time":
                         notif.created_at.isoformat()
                         if notif.created_at
@@ -2236,7 +2247,6 @@ def get_notifications():
 
                 icon = "bi-info-circle"
 
-
                 # ---------------------------------------------
                 # DISEASE
                 # ---------------------------------------------
@@ -2245,133 +2255,74 @@ def get_notifications():
                     "Detected",
                     "Severe"
                 ]:
-
                     notification_type = "critical"
-
                     icon = (
                         "bi-exclamation-triangle-fill"
                     )
-
-
                 # ---------------------------------------------
                 # PEST
                 # ---------------------------------------------
-
                 elif monitoring.pest_status in [
                     "Medium",
                     "High"
                 ]:
-
                     notification_type = "warning"
-
                     icon = "bi-bug-fill"
-
-
                 # ---------------------------------------------
                 # PLANT CONDITION
                 # ---------------------------------------------
-
                 elif monitoring.plant_condition in [
                     "Poor",
                     "Critical"
                 ]:
-
                     notification_type = "warning"
-
                     icon = "bi-heart-pulse-fill"
-
-
                 # ---------------------------------------------
                 # TITLE
                 # ---------------------------------------------
-
                 title = "Crop Monitoring Alert"
-
-
                 # ---------------------------------------------
                 # MESSAGE
                 # ---------------------------------------------
-
                 message = (
                     f"Plant condition: "
                     f"{monitoring.plant_condition or 'N/A'}"
                 )
-
-
                 # ---------------------------------------------
                 # DATA
                 # ---------------------------------------------
-
                 data.append({
-
                     "id": notif.id,
-
                     "notification_id": notif.id,
-
-                    "category":
-                        "crop_monitoring",
-
-                    "reference_id":
-                        monitoring.id,
-
+                    "category":"crop_monitoring",
+                    "reference_id":monitoring.id,
                     "title": title,
-
                     "name": title,
-
                     "message": message,
-
-                    "type":
-                        notification_type,
-
+                    "type":notification_type,
                     "icon": icon,
-
-                    "is_read":
-                        notif.is_read,
-
+                    "is_read":notif.is_read,
                     "time":
                         notif.created_at.isoformat()
                         if notif.created_at
                         else None
                 })
 
-
         return jsonify(data), 200
-
-
     except Exception as e:
-
         db.session.rollback()
-
-        print(
-            "[ERROR get_notifications]:",
-            e
-        )
-
-        return jsonify({
-
-            "error":
-                "Failed to load notifications."
-
-        }), 500
-
-
+        print("[ERROR get_notifications]:", e)
+        return jsonify({"error":"Failed to load notifications."}), 500
 # =========================================================
 # READ NOTIFICATION
 # =========================================================
-
-@user_bp.route(
-    "/notifications/read/<int:id>",
-    methods=["POST"]
-)
+@user_bp.route("/notifications/read/<int:id>",methods=["POST"])
 @login_required
 @role_required("User")
 @permission_required("VIEW_NOTIFICATION_USER")
 def read_notification(id):
-
     user_id = current_user.id
-
     try:
-
         notif = (
             UserNotification.query
             .filter_by(
@@ -2381,59 +2332,25 @@ def read_notification(id):
             )
             .first()
         )
-
-
         if not notif:
-
-            return jsonify({
-
-                "error":
-                    "Notification not found."
-
-            }), 404
-
-
+            return jsonify({"error":"Notification not found."}), 404
         notif.is_read = True
-
         db.session.commit()
-
         return "", 204
-
-
     except Exception as e:
-
         db.session.rollback()
-
-        print(
-            "[ERROR read_notification]:",
-            e
-        )
-
-        return jsonify({
-
-            "error":
-                "Failed to mark notification as read."
-
-        }), 500
-
-
+        print("[ERROR read_notification]:",e)
+        return jsonify({"error":"Failed to mark notification as read."}), 500
 # =========================================================
 # DELETE ONE NOTIFICATION
 # =========================================================
-
-@user_bp.route(
-    "/notifications/delete/<int:id>",
-    methods=["POST"]
-)
+@user_bp.route("/notifications/delete/<int:id>",methods=["POST"])
 @login_required
 @role_required("User")
 @permission_required("DELETE_NOTIFICATION_USER")
 def delete_notification(id):
-
     user_id = current_user.id
-
     try:
-
         notif = (
             UserNotification.query
             .filter_by(
@@ -2442,93 +2359,44 @@ def delete_notification(id):
             )
             .first()
         )
-
-
         if not notif:
-
             return jsonify({
-
                 "error":
                     "Notification not found."
-
             }), 404
-
 
         # Soft delete
         notif.is_deleted = True
-
         db.session.commit()
-
         return "", 204
-
-
     except Exception as e:
-
         db.session.rollback()
-
-        print(
-            "[ERROR delete_notification]:",
-            e
-        )
-
-        return jsonify({
-
-            "error":
-                "Failed to delete notification."
-
-        }), 500
+        print("[ERROR delete_notification]:",e)
+        return jsonify({"error":"Failed to delete notification."}), 500
 
 
 # =========================================================
 # DELETE ALL NOTIFICATIONS
 # =========================================================
-
-@user_bp.route(
-    "/notifications/delete-all",
-    methods=["POST"]
-)
+@user_bp.route("/notifications/delete-all", methods=["POST"])
 @login_required
 @role_required("User")
 @permission_required("DELETE_ALL_NOTIFICATION_USER")
 def delete_all_notifications():
-
     user_id = current_user.id
-
     try:
-
-        (
-            UserNotification.query
-            .filter_by(
+        (UserNotification.query.filter_by(
                 user_id=user_id,
                 is_deleted=False
             )
-            .update({
-
-                "is_deleted": True
-
-            })
+            .update({"is_deleted": True})
         )
-
         db.session.commit()
-
         return "", 204
-
-
     except Exception as e:
-
         db.session.rollback()
-
-        print(
-            "[ERROR delete_all_notifications]:",
-            e
-        )
-
-        return jsonify({
-
-            "error":
-                "Failed to delete notifications."
-
-        }), 500
+        print("[ERROR delete_all_notifications]:",e)
+        return jsonify({"error":"Failed to delete notifications."}), 500
 
 
 # =========================================================

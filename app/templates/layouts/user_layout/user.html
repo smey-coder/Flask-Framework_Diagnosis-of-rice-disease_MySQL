@@ -652,7 +652,17 @@
 <!-- ================= JS ================= -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="{{ url_for('static', filename='js/darkMode.js') }}"></script>
-<script src="{{ url_for('static', filename='js/user.js') }}"></script>
+<script
+    id="user-notification-script"
+    src="{{ url_for('static', filename='js/user.js') }}"
+    data-notifications-url="{{ url_for('user.get_notifications') }}"
+    data-delete-notification-url="{{ url_for('user.delete_notification', id=0) }}"
+    data-delete-all-url="{{ url_for('user.delete_all_notifications') }}"
+    data-read-notification-url="{{ url_for('user.read_notification', id=0) }}"
+    data-disease-detail-url="{{ url_for('user.disease_detail', id=0) }}"
+    data-diagnosis-url="{{ url_for('user.diagnosis_input') }}"
+    data-crop-monitoring-detail-url="{{ url_for('user.crop_monitoring_detail_page', monitoring_id=0) }}"
+></script>
 {% block extra_js %}{% endblock %}
 </body>
 </html>

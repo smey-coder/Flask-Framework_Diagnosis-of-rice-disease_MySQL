@@ -18,6 +18,9 @@ class Config:
     CLOUDINARY_CLOUD_NAME = os.environ.get("CLOUDINARY_CLOUD_NAME")
     CLOUDINARY_API_KEY = os.environ.get("CLOUDINARY_API_KEY")
     CLOUDINARY_API_SECRET = os.environ.get("CLOUDINARY_API_SECRET")
+    USE_CLOUDINARY = os.environ.get("USE_CLOUDINARY", "True").strip().lower() in {
+        "1", "true", "yes", "on"
+    }
 
     # ================= SECURITY =================
     SECRET_KEY = os.environ.get("SECRET_KEY", "dev-secret-key-change-me")

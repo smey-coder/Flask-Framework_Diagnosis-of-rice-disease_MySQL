@@ -12,68 +12,67 @@ from werkzeug.utils import secure_filename
 import os
 
 from app.services.audit_service import log_audit
+import uuid
+import cloudinary
+import cloudinary.api
 
 # ================= CONFIG ================= #
-ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "gif"}
+ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "gif", "webp"}
 UPLOAD_FOLDER = "static/images/treatments"
-
 CLOUDINARY_FOLDER = "treatments"
+
 
 # ================= HELPERS ================= #
 
 def allowed_file(filename: str) -> bool:
+    """Check if the uploaded file has an allowed extension."""
     return "." in filename and filename.rsplit(".", 1)[1].lower() in ALLOWED_EXTENSIONS
 
 
 def save_image(image_file) -> str:
-    # """Save image to static folder and return filename"""
-    # filename = secure_filename(image_file.filename)
-    # save_path = os.path.join(current_app.root_path, UPLOAD_FOLDER)
-    # os.makedirs(save_path, exist_ok=True)
-    # image_file.save(os.path.join(save_path, filename))
-    # return filename
     """
-    Upload image to Cloudinary (if configured/enabled), 
-    otherwise fallback to saving in local static UPLOAD_FOLDER.
+    Save image:
+    - Saves locally if running in Development (Local).
+    - Uploads to Cloudinary if running in Production (Hosting) and USE_CLOUDINARY is True.
     """
     if not image_file or not allowed_file(image_file.filename):
         return None
 
-    # 1. ព្យាយាម Upload ទៅ Cloudinary
-    use_cloudinary = current_app.config.get("USE_CLOUDINARY", True)
-    
-    if use_cloudinary:
+    # ពិនិត្យមើលថាតើកំពុងរត់លើ Hosting (Production) ឬ Local
+    is_production = os.environ.get("RENDER") or os.environ.get("FLASK_ENV") == "production"
+    use_cloudinary = current_app.config.get("USE_CLOUDINARY", is_production)
+
+    # 1. បើជា Production និងបើក USE_CLOUDINARY គឺ Upload ទៅ Cloudinary
+    if use_cloudinary and is_production:
         try:
             upload_result = cloudinary.uploader.upload(
                 image_file,
                 folder=CLOUDINARY_FOLDER,
                 resource_type="image"
             )
-            # ត្រឡប់មកវិញនូវ Full HTTPS URL សម្រាប់រក្សាទុកក្នុង Database
             return upload_result.get("secure_url")
         except Exception as e:
-            current_app.logger.warning(f"Cloudinary upload failed, falling back to local storage: {e}")
-            image_file.seek(0)  # Reset pointer មុនពេល save ទៅ Local
+            current_app.logger.warning(f"Cloudinary upload failed: {e}")
+            image_file.seek(0)  # Reset pointer
 
-    # 2. បើមិនប្រើ Cloudinary ឬ Cloudinary បរាជ័យ វានឹង save ចូល Local Storage
+    # 2. បើជា Local (ឬ Cloudinary បរាជ័យ) វានឹង save ចូល Local Storage ផ្ទាល់
     try:
-        filename = secure_filename(image_file.filename)
+        original_filename = secure_filename(image_file.filename)
+        unique_filename = f"{uuid.uuid4().hex}_{original_filename}"
+
         save_path = os.path.join(current_app.root_path, UPLOAD_FOLDER)
         os.makedirs(save_path, exist_ok=True)
-        image_file.save(os.path.join(save_path, filename))
-        return filename
+        
+        file_path = os.path.join(save_path, unique_filename)
+        image_file.save(file_path)
+        
+        return unique_filename
     except Exception as e:
         current_app.logger.error(f"Local image save failed: {e}")
         return None
 
 
 def delete_image(image_identifier: str):
-    # """Delete old image from static folder"""
-    # if not filename:
-    #     return
-    # file_path = os.path.join(current_app.root_path, UPLOAD_FOLDER, filename)
-    # if os.path.exists(file_path):
-    #     os.remove(file_path)
     """
     Delete image automatically from Cloudinary (if URL) or Local static folder (if filename).
     """
@@ -94,7 +93,8 @@ def delete_image(image_identifier: str):
     # ករណី ២: រូបភាពនៅ Local Storage (ជា File Name ធម្មតា)
     else:
         try:
-            file_path = os.path.join(current_app.root_path, UPLOAD_FOLDER, image_identifier)
+            filename = os.path.basename(image_identifier)
+            file_path = os.path.join(current_app.root_path, UPLOAD_FOLDER, filename)
             if os.path.exists(file_path):
                 os.remove(file_path)
         except Exception as e:
@@ -286,35 +286,22 @@ class TreatmentService:
 
         # if duplicate:
         #     raise ValueError("This treatment type already exists ""for this disease.")
-
         # SAVE IMAGE
         filename = save_image(image_file)
         # =====================================================
         # CREATE OBJECT
         # =====================================================
-
         treatment = TreatmentTable(
-
             disease_id=disease_id,
-
             treatment_type=treatment_type,
-
             description=(data.get("description") or "").strip(),
-
             priority=priority,
-
             method=method,
-
             min_cf=min_cf,
-
             active_ingredient=(data.get("active_ingredient") or "").strip(),
-
             phi_days=data.get("phi_days"),
-
             safety_precautions=(data.get("safety_precautions") or "").strip(),
-
             image=filename,
-
             is_active=data.get("is_active",True)
         )
 
@@ -446,7 +433,6 @@ class TreatmentService:
         # =====================================================
         # BEFORE SNAPSHOT
         # =====================================================
-
         before_data = {
             "disease_id": treatment.disease_id,
             "treatment_type": treatment.treatment_type,
@@ -460,29 +446,21 @@ class TreatmentService:
             "image": treatment.image,
             "is_active": treatment.is_active
         }
-
         # =====================================================
         # IMAGE UPDATE
         # =====================================================
-
         old_image = treatment.image
         new_image = None
-
         if image_file and image_file.filename != "":
-
             if not allowed_file(image_file.filename):
                 raise ValueError(
                     "Invalid image format."
                 )
-
             new_image = save_image(image_file)
-
             treatment.image = new_image
-
         # =====================================================
         # UPDATE DATA
         # =====================================================
-
         treatment.disease_id = data.get(
             "disease_id"
         )
