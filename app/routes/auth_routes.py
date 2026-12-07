@@ -30,7 +30,6 @@ def _login_and_redirect(user, remember=False):
     flash(f"Welcome back, {user.full_name}!", "success")
     return redirect(url_for(destination))
 
-
 def _new_google_username(email):
     base = re.sub(r"[^A-Za-z0-9_.-]", "", email.split("@", 1)[0])[:70] or "google"
     suffix = 1
@@ -40,7 +39,6 @@ def _new_google_username(email):
         username = f"{base[:80 - len(suffix_text)]}{suffix_text}"
         suffix += 1
     return username
-
 
 #pubblic Login and rigister
 # ===================== LOGIN =====================

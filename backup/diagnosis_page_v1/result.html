@@ -1,0 +1,212 @@
+{% extends 'layouts/admin_layout/admin.html' %}
+{% block page_title %}Diagnosis Results{% endblock %}
+
+{% block content %}
+<link
+  rel="stylesheet"
+  href="{{ url_for('static', filename='css/diagnosis_result.css') }}"
+/>
+<!-- 
+<style>
+  
+</style> -->
+<!-- ===== Image preview modal ===== -->
+<div class="modal fade dr-modal" id="imageModal" tabindex="-1" aria-label="Image preview">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content position-relative">
+      <div class="modal-body text-center p-3">
+        <img id="modalImage" src="" alt="" class="img-fluid rounded-3" style="max-height: 80vh; object-fit: contain">
+        <div id="modalCaption" class="text-white-50 small mt-2"></div>
+      </div>
+      <button type="button" class="btn-close btn-close-white position-absolute top-0 end-0 m-3" data-bs-dismiss="modal" aria-label="Close"></button>
+    </div>
+  </div>
+</div>
+
+<div class="container-fluid dr py-4">
+
+  <!-- ===== Hero ===== -->
+  <div class="dr-hero">
+    <div>
+      <h3><i class="bi bi-clipboard2-pulse-fill"></i> Diagnosis Results</h3>
+      <p>The expert system evaluated the selected symptoms and produced the following diagnosis results with confidence scores.</p>
+    </div>
+    {% if results %}
+    <div class="dr-stat">
+      <div class="n" data-count="{{ results|length }}">{{ results|length }}</div>
+      <div class="t">ជំងឺដែលត្រូវគ្នា (Matches)</div>
+    </div>
+    {% endif %}
+  </div>
+
+  {% if results %}
+  <div class="dr-list">
+    {% for result in results %}
+    {% set certainty = result.confidence %}
+    {% set level = 'high' if certainty >= 0.70 else ('mid' if certainty >= 0.40 else 'low') %}
+    {% set sev = result.severity_level or '' %}
+
+    <article class="dr-card conf-{{ level }}" style="animation-delay: {{ [loop.index0, 5]|min * 0.08 }}s">
+      {% if loop.first %}
+      <span class="dr-best"><i class="bi bi-trophy-fill"></i> ត្រូវគ្នាបំផុត (Best match)</span>
+      {% endif %}
+
+      <!-- Image -->
+      {% if result.image %}
+        {% set disease_img_src = result.image if ('http://' in result.image or 'https://' in result.image) else url_for('static', filename='images/diseases/' + result.image) %}
+        <button type="button" class="dr-img" data-bs-toggle="modal" data-bs-target="#imageModal"
+                data-src="{{ disease_img_src }}" data-caption="{{ result.name_kh }} - {{ result.name_eng }}"
+                aria-label="View image of {{ result.name_eng }}">
+          <img src="{{ disease_img_src }}" alt="{{ result.name_kh }} - {{ result.name_eng }}" loading="lazy">
+          <span class="zoom"><i class="bi bi-arrows-fullscreen"></i></span>
+        </button>
+      {% else %}
+        <div class="dr-img empty"><div><i class="bi bi-image"></i>No image</div></div>
+      {% endif %}
+
+      <!-- Main -->
+      <div>
+        <h4 class="dr-name">{{ result.name_kh }}</h4>
+        <div class="dr-name-en">{{ result.name_eng }}</div>
+
+        {% if 'Very high' in sev or 'ខ្ពស់ណាស់' in sev %}
+          <span class="dr-pill sev-vhigh"><i class="bi bi-exclamation-octagon-fill"></i>{{ sev }}</span>
+        {% elif 'High' in sev or 'ខ្ពស់' in sev %}
+          <span class="dr-pill sev-high"><i class="bi bi-exclamation-circle-fill"></i>{{ sev }}</span>
+        {% elif 'Medium' in sev or 'មធ្យម' in sev %}
+          <span class="dr-pill sev-medium"><i class="bi bi-exclamation-triangle-fill"></i>{{ sev }}</span>
+        {% else %}
+          <span class="dr-pill sev-low"><i class="bi bi-check-circle-fill"></i>{{ sev or 'N/A' }}</span>
+        {% endif %}
+
+        {% if result.explanation %}
+          <p class="dr-explain mt-3" id="ex-{{ loop.index }}">{{ result.explanation }}</p>
+          {% if result.explanation|length > 140 %}
+            <button type="button" class="dr-more" data-target="ex-{{ loop.index }}">អានបន្ថែម (Read more)</button>
+          {% endif %}
+        {% endif %}
+
+        <!-- Recommendation -->
+        {% if result.recommendation %}
+        <div class="dr-advice advice-{{ level }}">
+          {% if level == 'high' %}<i class="bi bi-check-circle-fill"></i>
+          {% elif level == 'mid' %}<i class="bi bi-exclamation-triangle-fill"></i>
+          {% else %}<i class="bi bi-question-circle-fill"></i>{% endif %}
+          <div>
+            <div class="fw-semibold">{{ result.recommendation.message }}</div>
+            {% if result.recommendation.warning %}
+              <div class="warn">{{ result.recommendation.warning }}</div>
+            {% endif %}
+          </div>
+        </div>
+        {% endif %}
+
+        <!-- Treatment preview -->
+        {% if result.recommended_treatment %}
+        <div class="dr-treat">
+          <div class="head">
+            <i class="bi bi-capsule-pill"></i>
+            ថ្នាំណែនាំ (Recommended treatment):
+            <span class="fw-normal text-dark">{{ result.recommended_treatment.method }}</span>
+          </div>
+          <div class="meta">
+            Confidence {{ (certainty * 100) | round(1) }}% meets the minimum CF
+            {{ result.recommended_treatment.min_cf | round(1) }}%.
+            Selected from active eligible treatments by priority (lower number first),
+            then the highest qualifying minimum CF.
+          </div>
+          <div class="meta">
+            {% if result.recommended_treatment.active_ingredient and result.recommended_treatment.active_ingredient != 'N/A' %}
+              សារធាតុសកម្ម៖ <code>{{ result.recommended_treatment.active_ingredient }}</code>
+            {% endif %}
+            {% if result.recommended_treatment.phi_days != 'N/A' %}
+              &nbsp;|&nbsp; PHI៖ <strong>{{ result.recommended_treatment.phi_days }} ថ្ងៃ</strong>
+            {% endif %}
+          </div>
+          {% if result.recommended_treatment.safety_precautions %}
+          <div class="meta">Safety: {{ result.recommended_treatment.safety_precautions }}</div>
+          {% endif %}
+        </div>
+        {% endif %}
+
+        <!-- Actions -->
+        <div class="dr-actions">
+          {% if result.diagnosis_id %}
+          <a href="{{ url_for('admin.diagnosis_explain', diagnosis_id=result.diagnosis_id) }}" class="dr-btn primary">
+            <i class="bi bi-info-circle"></i> Explanation
+          </a>
+          {% endif %}
+          <a href="{{ url_for('admin.disease_treatment', disease_id=result.disease_id) }}" class="dr-btn">
+            <i class="bi bi-capsule"></i> Treatments
+          </a>
+          <a href="{{ url_for('admin.disease_prevention', disease_id=result.disease_id) }}" class="dr-btn">
+            <i class="bi bi-shield-check"></i> Prevention
+          </a>
+        </div>
+      </div>
+
+      <!-- Confidence ring -->
+      <div class="dr-score">
+        <div class="dr-ring" data-pct="{{ (certainty * 100) | round(1) }}">
+          <span>{{ (certainty * 100) | round(1) }}%</span>
+        </div>
+        <div class="lbl">
+          {% if level == 'high' %}High Confidence
+          {% elif level == 'mid' %}Medium Confidence
+          {% else %}Low Confidence{% endif %}
+        </div>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+
+  <div class="dr-footer">
+    <span class="dr-note"><i class="bi bi-info-circle"></i> លទ្ធផលជាការណែនាំ។ សូមពិគ្រោះជាមួយអ្នកជំនាញប្រសិនបើមិនប្រាកដ។ (Results are guidance only.)</span>
+    <a href="{{ url_for('admin.diagnosis_input') }}" class="dr-btn">
+      <i class="bi bi-arrow-left"></i> Back to Diagnosis
+    </a>
+  </div>
+
+  {% else %}
+  <!-- ===== No result ===== -->
+  <div class="dr-empty">
+    <i class="bi bi-search big"></i>
+    <h5 class="fw-bold mt-3">No Matching Disease Found</h5>
+    <p class="text-muted mb-4">
+      មិនមានជំងឺដែលត្រូវនឹងរោគសញ្ញាដែលបានជ្រើសរើសទេ។ សូមជ្រើសរើសរោគសញ្ញាបន្ថែមដើម្បីធ្វើការវិនិច្ឆ័យម្តងទៀត។
+    </p>
+    <a href="{{ url_for('admin.diagnosis_input') }}" class="dr-btn primary">
+      <i class="bi bi-arrow-repeat"></i> Try Again
+    </a>
+  </div>
+  {% endif %}
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  // Fill confidence rings (CSS transition animates them)
+  requestAnimationFrame(() => {
+    document.querySelectorAll('.dr-ring').forEach(r => r.style.setProperty('--pct', r.dataset.pct));
+  });
+
+  // Image modal
+  const modalEl = document.getElementById('imageModal');
+  modalEl.addEventListener('show.bs.modal', e => {
+    const t = e.relatedTarget;
+    if (!t) return;
+    document.getElementById('modalImage').src = t.dataset.src;
+    document.getElementById('modalImage').alt = t.dataset.caption || '';
+    document.getElementById('modalCaption').textContent = t.dataset.caption || '';
+  });
+
+  // Read more / less
+  document.querySelectorAll('.dr-more').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const p = document.getElementById(btn.dataset.target);
+      const open = p.classList.toggle('open');
+      btn.textContent = open ? 'បង្ហាញតិច (Show less)' : 'អានបន្ថែម (Read more)';
+    });
+  });
+});
+</script>
+{% endblock %}

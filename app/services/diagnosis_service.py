@@ -19,7 +19,7 @@ class DiagnosisService:
     # def combine_cfs(cf1: float, cf2: float) -> float:
     #     """Combine two certainty factors using MYCIN formula."""
     #     return cf1 + cf2 * (1 - cf1)
-
+    
     #Version 2
     @staticmethod
     def combine_cfs(cf1: float, cf2: float) -> float:
@@ -344,6 +344,7 @@ class DiagnosisService:
                 else symptoms[sid].name_kh
                 for sid in matched_ids if sid in symptoms
             ]
+            # Resolve unmatched symptom names for logging/explanation
             unmatched_names = [
                 f"{symptoms[sid].name_kh} ({symptoms[sid].name_eng})"
                 if symptoms[sid].name_eng
@@ -898,26 +899,15 @@ class DiagnosisService:
     #         }
     #Version 2
     @staticmethod
-    def get_treatment_recommendation(
-        disease_id: int,
-        certainty: float
-    ) -> dict:
-
+    def get_treatment_recommendation(disease_id: int,certainty: float) -> dict:
         # =====================================================
-        # GET BEST TREATMENT (🌟 បញ្ជូន certainty ទៅជាមួយដើម្បីត្រងតាម min_cf)
+        # GET BEST TREATMENT (បញ្ជូន certainty ទៅជាមួយដើម្បីត្រងតាម min_cf)
         # =====================================================
-
-        treatment = DiagnosisService.recommend_treatment(
-            disease_id,
-            certainty
-        )
-
+        treatment = DiagnosisService.recommend_treatment(disease_id,certainty)
         # =====================================================
         # NO TREATMENT AVAILABLE
         # =====================================================
-
         if not treatment:
-
             return {
                 "status": "no_treatment",
                 "level": "none",
@@ -928,13 +918,10 @@ class DiagnosisService:
                 "treatment": None,
                 "warning": None
             }
-
         # =====================================================
         # HIGH CERTAINTY (>= 70%)
         # =====================================================
-
         if certainty >= 0.70:
-
             return {
                 "status": "recommended",
                 "level": "high",
@@ -945,11 +932,9 @@ class DiagnosisService:
                 "treatment": treatment,
                 "warning": None
             }
-
         # =====================================================
         # MEDIUM CERTAINTY (40% - 69%)
         # =====================================================
-
         elif certainty >= 0.40:
 
             return {
@@ -965,11 +950,9 @@ class DiagnosisService:
                     "Please verify symptoms and check chemical safety guidelines before applying."
                 )
             }
-        
         # =====================================================
         # LOW CERTAINTY (< 40%)
         # =====================================================
-        
         else:
             return {
                 "status": "insufficient",

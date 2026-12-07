@@ -916,6 +916,7 @@ def delete_account():
 @role_required("User")
 @permission_required("USER_ABOUT")
 def about():
+    #Version 1
     # about_info = {
     #     "app_name": "Rice disease diagnosis system",
     #     "version": "1.0.1",
@@ -1091,11 +1092,9 @@ def save_diagnosis_history(conclusions,rule_trace=None,monitoring_id=None):
             )
         """)
 
-
         # =====================================================
         # SELECTED SYMPTOMS
         # =====================================================
-
         selected_symptoms = ",".join(
             str(s)
             for s in session.get(
@@ -1103,19 +1102,13 @@ def save_diagnosis_history(conclusions,rule_trace=None,monitoring_id=None):
                 []
             )
         )
-
-
         # =====================================================
         # STORE CREATED IDS
         # =====================================================
-
         diagnosis_ids = []
-
-
         # =====================================================
         # INSERT
         # =====================================================
-
         for disease_id, data in conclusions.items():
 
             confidence = data.get(
@@ -1123,27 +1116,18 @@ def save_diagnosis_history(conclusions,rule_trace=None,monitoring_id=None):
                 0.0
             )
 
-
             result = db.session.execute(
                 insert_sql,
                 {
                     "user_id": current_user.id,
-
                     "user_name": current_user.username,
-
                     "disease_id": disease_id,
-
                     "confidence": confidence,
-
                     "monitoring_id": monitoring_id,
-
                     "selected_symptoms": selected_symptoms,
-
                     "status": "Completed"
                 }
             )
-
-
             # ===============================================
             # GET INSERTED ID
             # ===============================================
@@ -1154,26 +1138,15 @@ def save_diagnosis_history(conclusions,rule_trace=None,monitoring_id=None):
         # =====================================================
         # COMMIT
         # =====================================================
-
         db.session.commit()
         # =====================================================
         # VERY IMPORTANT
         # =====================================================
-
         return diagnosis_ids
-
-
     except Exception as e:
-
         db.session.rollback()
-
-        logger.exception(
-            f"Save Diagnosis History Error: {e}"
-        )
-
+        logger.exception(f"Save Diagnosis History Error: {e}")
         raise
-
-
 #Version 1
 # @user_bp.route("/diagnosis/result")
 # @login_required
@@ -1249,7 +1222,6 @@ def diagnosis_result():
         if not selected_ids:
             flash("No symptoms selected.","warning")
             return redirect(url_for("user.diagnosis_input"))
-
         # =====================================================
         # GET MONITORING INFORMATION
         # =====================================================
@@ -1265,14 +1237,11 @@ def diagnosis_result():
         session["rule_trace"] = rule_trace
         if not conclusions:
             flash("No diseases matched your symptoms.","info")
-
             return redirect(url_for("user.diagnosis_input"))
-
-
+        
         # =====================================================
         # SAVE DIAGNOSIS HISTORY
         # =====================================================
-
         diagnosis_ids = save_diagnosis_history(
             conclusions,
             rule_trace,
@@ -1495,7 +1464,7 @@ def diagnosis_explain(diagnosis_id):
         # =====================================================
         # EXPLAIN DISEASE
         # =====================================================
-        logs = diagnosis_service.explain_disease(
+        logs = DiagnosisService.explain_disease(
             diagnosis.disease_id,
             rule_trace
         )
@@ -1536,8 +1505,6 @@ def diagnosis_explain(diagnosis_id):
             disease_id=diagnosis.disease_id,
             certainty=overall_cf
         )
-
-
         # =====================================================
         # PREVENTIONS
         # =====================================================
@@ -1559,10 +1526,7 @@ def diagnosis_explain(diagnosis_id):
             certainty=overall_cf,
             certainty_percent=overall_cf_percent, #បន្ថែមទម្រង់ភាគរយ
             user=current_user
-
         )
-
-
     except Exception as e:
         logger.exception(
             f"Diagnosis Explain Error "
@@ -1570,9 +1534,6 @@ def diagnosis_explain(diagnosis_id):
         )
         flash("Unable to load diagnosis explanation.","danger")
         return redirect(url_for("user.diagnosis_result"))
-
-
-
 # ---------------- TREATMENT & PREVENTION ----------------
 # @user_bp.route("/diagnosis/treatment/<int:disease_id>")
 # @login_required
@@ -2865,11 +2826,8 @@ def monitoring_history(farm_id, field_crop_id):
 
             disease_alert_count=disease_alert_count
         )
-
     except Exception as e:
-
         db.session.rollback()
-
         print(
             f"Monitoring History error: {e}"
         )

@@ -37,12 +37,11 @@ def save_image(image_file) -> str:
     """
     if not image_file or not allowed_file(image_file.filename):
         return None
-
     # ពិនិត្យមើលថាតើកំពុងរត់លើ Hosting (Production) ឬ Local
     is_production = os.environ.get("RENDER") or os.environ.get("FLASK_ENV") == "production"
     use_cloudinary = current_app.config.get("USE_CLOUDINARY", is_production)
 
-    # 1. បើជា Production និងបើក USE_CLOUDINARY គឺ Upload ទៅ Cloudinary
+    # 1.បើជា Production និងបើក USE_CLOUDINARY គឺ Upload ទៅ Cloudinary
     if use_cloudinary and is_production:
         try:
             upload_result = cloudinary.uploader.upload(

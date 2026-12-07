@@ -92,6 +92,7 @@ class UserService:
         )
         return user
 
+    #Create Account with Google OAuth2
     @staticmethod
     def create_google_user(data: dict, google_id: str, role_id: int) -> UserTable:
         role = db.session.get(RoleTable, role_id)

@@ -258,26 +258,18 @@
         this.setAttribute("aria-label", this.dataset.hidePassword);
       } else {
         password.type = "password";
-
         icon.classList.remove("bi-eye-slash");
-
         icon.classList.add("bi-eye");
-
         this.setAttribute("aria-label", this.dataset.showPassword);
       }
     });
   }
-
   // ============================================
   // LOGIN LOADING
   // ============================================
-
   const loginForm = document.getElementById("loginForm");
-
   const loginButton = document.getElementById("loginButton");
-
   const loginText = document.getElementById("loginText");
-
   const loginLoading = document.getElementById("loginLoading");
 
   if (loginForm) {
@@ -285,17 +277,12 @@
       if (loginButton.disabled) {
         return;
       }
-
       loginButton.disabled = true;
-
       loginText.classList.add("d-none");
-
       loginLoading.classList.remove("d-none");
     });
   }
-
 document.addEventListener("DOMContentLoaded", function () {
-
     const passwordInput = document.getElementById("password");
     const togglePassword = document.getElementById("togglePassword");
     const passwordIcon = document.getElementById("passwordIcon");
