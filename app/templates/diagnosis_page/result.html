@@ -1,24 +1,24 @@
 {% extends 'layouts/admin_layout/admin.html' %}
-{% block page_title %}Diagnosis Results{% endblock %}
+{% block page_title %}{{ lang.diagnosis.results_title }}{% endblock %}
 
 {% block content %}
 <link
   rel="stylesheet"
-  href="{{ url_for('static', filename='css/diagnosis_result.css') }}"
+  href="{{ url_for('static', filename='css/diagnosis_page/result.css') }}"
 />
 <!-- 
 <style>
   
 </style> -->
 <!-- ===== Image preview modal ===== -->
-<div class="modal fade dr-modal" id="imageModal" tabindex="-1" aria-label="Image preview">
+<div class="modal fade dr-modal" id="imageModal" tabindex="-1" aria-label="{{ lang.diagnosis.image_preview }}">
   <div class="modal-dialog modal-dialog-centered modal-lg">
     <div class="modal-content position-relative">
       <div class="modal-body text-center p-3">
         <img id="modalImage" src="" alt="" class="img-fluid rounded-3" style="max-height: 80vh; object-fit: contain">
         <div id="modalCaption" class="text-white-50 small mt-2"></div>
       </div>
-      <button type="button" class="btn-close btn-close-white position-absolute top-0 end-0 m-3" data-bs-dismiss="modal" aria-label="Close"></button>
+      <button type="button" class="btn-close btn-close-white position-absolute top-0 end-0 m-3" data-bs-dismiss="modal" aria-label="{{ lang.diagnosis.close }}"></button>
     </div>
   </div>
 </div>
@@ -28,13 +28,13 @@
   <!-- ===== Hero ===== -->
   <div class="dr-hero">
     <div>
-      <h3><i class="bi bi-clipboard2-pulse-fill"></i> Diagnosis Results</h3>
-      <p>The expert system evaluated the selected symptoms and produced the following diagnosis results with confidence scores.</p>
+      <h3><i class="bi bi-clipboard2-pulse-fill"></i> {{ lang.diagnosis.results_title }}</h3>
+      <p>{{ lang.diagnosis.results_description }}</p>
     </div>
     {% if results %}
     <div class="dr-stat">
       <div class="n" data-count="{{ results|length }}">{{ results|length }}</div>
-      <div class="t">ជំងឺដែលត្រូវគ្នា (Matches)</div>
+      <div class="t">{{ lang.diagnosis.matches }}</div>
     </div>
     {% endif %}
   </div>
@@ -48,7 +48,7 @@
 
     <article class="dr-card conf-{{ level }}" style="animation-delay: {{ [loop.index0, 5]|min * 0.08 }}s">
       {% if loop.first %}
-      <span class="dr-best"><i class="bi bi-trophy-fill"></i> ត្រូវគ្នាបំផុត (Best match)</span>
+      <span class="dr-best"><i class="bi bi-trophy-fill"></i> {{ lang.diagnosis.best_match }}</span>
       {% endif %}
 
       <!-- Image -->
@@ -61,13 +61,17 @@
           <span class="zoom"><i class="bi bi-arrows-fullscreen"></i></span>
         </button>
       {% else %}
-        <div class="dr-img empty"><div><i class="bi bi-image"></i>No image</div></div>
+        <div class="dr-img empty"><div><i class="bi bi-image"></i>{{ lang.diagnosis.no_image }}</div></div>
       {% endif %}
 
       <!-- Main -->
       <div>
-        <h4 class="dr-name">{{ result.name_kh }}</h4>
+        <h4 class="dr-name">{% if session.get('lang') == 'km' %}{{ result.name_kh }}{% else %}{{ result.name_eng or result.name_kh }}{% endif %}</h4>
+        {% if result.name_kh and result.name_eng and session.get('lang') != 'km' %}
+        <div class="dr-name-en">{{ result.name_kh }}</div>
+        {% elif result.name_kh and result.name_eng %}
         <div class="dr-name-en">{{ result.name_eng }}</div>
+        {% endif %}
 
         {% if 'Very high' in sev or 'ខ្ពស់ណាស់' in sev %}
           <span class="dr-pill sev-vhigh"><i class="bi bi-exclamation-octagon-fill"></i>{{ sev }}</span>
@@ -82,7 +86,7 @@
         {% if result.explanation %}
           <p class="dr-explain mt-3" id="ex-{{ loop.index }}">{{ result.explanation }}</p>
           {% if result.explanation|length > 140 %}
-            <button type="button" class="dr-more" data-target="ex-{{ loop.index }}">អានបន្ថែម (Read more)</button>
+            <button type="button" class="dr-more" data-target="ex-{{ loop.index }}">{{ lang.diagnosis.read_more }}</button>
           {% endif %}
         {% endif %}
 
@@ -106,25 +110,24 @@
         <div class="dr-treat">
           <div class="head">
             <i class="bi bi-capsule-pill"></i>
-            ថ្នាំណែនាំ (Recommended treatment):
+            {{ lang.diagnosis.recommended_treatment }}:
             <span class="fw-normal text-dark">{{ result.recommended_treatment.method }}</span>
           </div>
           <div class="meta">
-            Confidence {{ (certainty * 100) | round(1) }}% meets the minimum CF
+            {{ lang.diagnosis.confidence }} {{ (certainty * 100) | round(1) }}% {{ lang.diagnosis.minimum_cf }}
             {{ result.recommended_treatment.min_cf | round(1) }}%.
-            Selected from active eligible treatments by priority (lower number first),
-            then the highest qualifying minimum CF.
+            {{ lang.diagnosis.treatment_selection }}
           </div>
           <div class="meta">
             {% if result.recommended_treatment.active_ingredient and result.recommended_treatment.active_ingredient != 'N/A' %}
-              សារធាតុសកម្ម៖ <code>{{ result.recommended_treatment.active_ingredient }}</code>
+              {{ lang.diagnosis.active_ingredient }}: <code>{{ result.recommended_treatment.active_ingredient }}</code>
             {% endif %}
             {% if result.recommended_treatment.phi_days != 'N/A' %}
-              &nbsp;|&nbsp; PHI៖ <strong>{{ result.recommended_treatment.phi_days }} ថ្ងៃ</strong>
+              &nbsp;|&nbsp; {{ lang.diagnosis.phi }}: <strong>{{ result.recommended_treatment.phi_days }} {{ lang.diagnosis.days }}</strong>
             {% endif %}
           </div>
           {% if result.recommended_treatment.safety_precautions %}
-          <div class="meta">Safety: {{ result.recommended_treatment.safety_precautions }}</div>
+          <div class="meta">{{ lang.diagnosis.safety }}: {{ result.recommended_treatment.safety_precautions }}</div>
           {% endif %}
         </div>
         {% endif %}
@@ -133,14 +136,14 @@
         <div class="dr-actions">
           {% if result.diagnosis_id %}
           <a href="{{ url_for('admin.diagnosis_explain', diagnosis_id=result.diagnosis_id) }}" class="dr-btn primary">
-            <i class="bi bi-info-circle"></i> Explanation
+            <i class="bi bi-info-circle"></i> {{ lang.diagnosis.explanation }}
           </a>
           {% endif %}
           <a href="{{ url_for('admin.disease_treatment', disease_id=result.disease_id) }}" class="dr-btn">
-            <i class="bi bi-capsule"></i> Treatments
+            <i class="bi bi-capsule"></i> {{ lang.diagnosis.treatments }}
           </a>
           <a href="{{ url_for('admin.disease_prevention', disease_id=result.disease_id) }}" class="dr-btn">
-            <i class="bi bi-shield-check"></i> Prevention
+            <i class="bi bi-shield-check"></i> {{ lang.diagnosis.prevention }}
           </a>
         </div>
       </div>
@@ -151,9 +154,9 @@
           <span>{{ (certainty * 100) | round(1) }}%</span>
         </div>
         <div class="lbl">
-          {% if level == 'high' %}High Confidence
-          {% elif level == 'mid' %}Medium Confidence
-          {% else %}Low Confidence{% endif %}
+          {% if level == 'high' %}{{ lang.diagnosis.high_confidence }}
+          {% elif level == 'mid' %}{{ lang.diagnosis.medium_confidence }}
+          {% else %}{{ lang.diagnosis.low_confidence }}{% endif %}
         </div>
       </div>
     </article>
@@ -161,9 +164,9 @@
   </div>
 
   <div class="dr-footer">
-    <span class="dr-note"><i class="bi bi-info-circle"></i> លទ្ធផលជាការណែនាំ។ សូមពិគ្រោះជាមួយអ្នកជំនាញប្រសិនបើមិនប្រាកដ។ (Results are guidance only.)</span>
+    <span class="dr-note"><i class="bi bi-info-circle"></i> {{ lang.diagnosis.guidance }}</span>
     <a href="{{ url_for('admin.diagnosis_input') }}" class="dr-btn">
-      <i class="bi bi-arrow-left"></i> Back to Diagnosis
+      <i class="bi bi-arrow-left"></i> {{ lang.diagnosis.back_to_diagnosis }}
     </a>
   </div>
 
@@ -171,12 +174,12 @@
   <!-- ===== No result ===== -->
   <div class="dr-empty">
     <i class="bi bi-search big"></i>
-    <h5 class="fw-bold mt-3">No Matching Disease Found</h5>
+    <h5 class="fw-bold mt-3">{{ lang.diagnosis.no_match_title }}</h5>
     <p class="text-muted mb-4">
-      មិនមានជំងឺដែលត្រូវនឹងរោគសញ្ញាដែលបានជ្រើសរើសទេ។ សូមជ្រើសរើសរោគសញ្ញាបន្ថែមដើម្បីធ្វើការវិនិច្ឆ័យម្តងទៀត។
+      {{ lang.diagnosis.no_match_description }}
     </p>
     <a href="{{ url_for('admin.diagnosis_input') }}" class="dr-btn primary">
-      <i class="bi bi-arrow-repeat"></i> Try Again
+      <i class="bi bi-arrow-repeat"></i> {{ lang.diagnosis.try_again }}
     </a>
   </div>
   {% endif %}
@@ -204,7 +207,7 @@ document.addEventListener('DOMContentLoaded', function () {
     btn.addEventListener('click', () => {
       const p = document.getElementById(btn.dataset.target);
       const open = p.classList.toggle('open');
-      btn.textContent = open ? 'បង្ហាញតិច (Show less)' : 'អានបន្ថែម (Read more)';
+      btn.textContent = open ? '{{ lang.diagnosis.show_less }}' : '{{ lang.diagnosis.read_more }}';
     });
   });
 });

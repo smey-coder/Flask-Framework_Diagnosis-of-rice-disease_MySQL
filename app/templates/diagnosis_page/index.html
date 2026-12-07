@@ -15,8 +15,8 @@
   <div class="modal-dialog modal-dialog-centered modal-lg">
     <div class="modal-content shadow">
       <div class="modal-header">
-        <h5 class="modal-title fw-bold" id="imageModalLabel">Symptom Preview</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <h5 class="modal-title fw-bold" id="imageModalLabel">{{ lang.diagnosis.symptom_preview }}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ lang.diagnosis.close }}"></button>
       </div>
       <div class="modal-body text-center p-3 bg-light">
         <img id="modalPreviewImage" src="" alt="Symptom Preview" class="img-fluid rounded" style="max-height: 75vh; object-fit: contain;">
@@ -29,7 +29,7 @@
 <div class="dg-loading" id="loadingOverlay" role="status" aria-live="polite">
   <div>
     <div class="spin"></div>
-    <div class="fw-semibold">កំពុងវិភាគ... (Diagnosing...)</div>
+    <div class="fw-semibold">{{ lang.diagnosis.diagnosing }}</div>
   </div>
 </div>
 
@@ -78,7 +78,7 @@
       <p>{{ lang.diagnosis.Please_select_symptoms_to_diagnose_rice_disease }}</p>
     </div>
     <div class="dg-counter">
-      <i class="bi bi-check2-circle fs-5"></i> Selected: <b id="selectedCounter">0</b>
+      <i class="bi bi-check2-circle fs-5"></i> {{ lang.diagnosis.selected_count }}: <b id="selectedCounter">0</b>
     </div>
   </div>
 
@@ -86,13 +86,13 @@
   <details class="dg-note" open>
     <summary>
       <span class="ico"><i class="bi bi-lightbulb-fill"></i></span>
-      ចំណាំសម្រាប់ការពិនិត្យ និងវិភាគជំងឺស្រូវ (Note for Farmers)
+      {{ lang.diagnosis.farmer_note }}
       <i class="bi bi-chevron-down chev"></i>
     </summary>
     <ul>
-      <li>សូមជ្រើសរើស <strong>រោគសញ្ញា</strong> ទាំងអស់ដែលលោកអ្នកបានសង្កេតឃើញនៅលើដើម ស្លឹក ឬកញ្ចុំស្រូវផ្ទាល់នៅក្នុងស្រែ។</li>
-      <li>លោកអ្នកអាច <strong>ចុចលើរូបភាព</strong> ដើម្បីពង្រីកមើលរូបរោគសញ្ញាឱ្យកាន់តែច្បាស់ មុននឹងធ្វើការគ្រីស (Select)។</li>
-      <li>ការជ្រើសរើសរោគសញ្ញាកាន់តែលម្អិត និងត្រឹមត្រូវ នឹងជួយឱ្យប្រព័ន្ធវិភាគរកឃើញប្រភេទជំងឺស្រូវបានកាន់តែច្បាស់លាស់។</li>
+      <li>{{ lang.diagnosis.farmer_note_1 }}</li>
+      <li>{{ lang.diagnosis.farmer_note_2 }}</li>
+      <li>{{ lang.diagnosis.farmer_note_3 }}</li>
     </ul>
   </details>
 
@@ -103,14 +103,14 @@
     <div class="dg-toolbar">
       <div class="dg-field">
         <i class="bi bi-search lead"></i>
-        <input type="text" id="symptomSearch" placeholder="ស្វែងរករោគសញ្ញា... / Search symptom..." autocomplete="off">
-        <button type="button" class="clear" id="clearSearch" aria-label="Clear search"><i class="bi bi-x-circle-fill"></i></button>
+        <input type="text" id="symptomSearch" placeholder="{{ lang.diagnosis.search_placeholder }}" autocomplete="off">
+        <button type="button" class="clear" id="clearSearch" aria-label="{{ lang.diagnosis.reset }}"><i class="bi bi-x-circle-fill"></i></button>
       </div>
 
       <div class="dg-field">
         <i class="bi bi-funnel-fill lead"></i>
         <select id="groupFilter" aria-label="Filter by group">
-          <option value="all" selected>គ្រប់ប្រភេទផ្នែក (All Groups)</option>
+          <option value="all" selected>{{ lang.diagnosis.all_groups }}</option>
           {% for group in grouped_symptoms.keys() %}
           <option value="{{ group }}">{{ group }}</option>
           {% endfor %}
@@ -118,16 +118,16 @@
       </div>
 
       <div class="dg-tabs" role="group" aria-label="View">
-        <button type="button" class="filter-btn active" data-filter="all">ទាំងអស់ (All)</button>
-        <button type="button" class="filter-btn" data-filter="selected">ជ្រើសរើស (Selected)</button>
+        <button type="button" class="filter-btn active" data-filter="all">{{ lang.diagnosis.all }}</button>
+        <button type="button" class="filter-btn" data-filter="selected">{{ lang.diagnosis.selected }}</button>
       </div>
     </div>
 
     <!-- Selected tray -->
     <div class="dg-tray" id="selectedBox">
       <div class="dg-tray-head">
-        <span><i class="bi bi-tags-fill me-1"></i> រោគសញ្ញាដែលបានជ្រើសរើស (Selected Symptoms)</span>
-        <button type="button" id="clearAllBtn"><i class="bi bi-trash me-1"></i>Clear All</button>
+        <span><i class="bi bi-tags-fill me-1"></i> {{ lang.diagnosis.selected_symptoms }}</span>
+        <button type="button" id="clearAllBtn"><i class="bi bi-trash me-1"></i>{{ lang.diagnosis.clear_all }}</button>
       </div>
       <div class="dg-tags" id="selectedList"></div>
     </div>
@@ -147,7 +147,7 @@
           {% for s in symptoms %}
           {% set is_checked = s.id in (form.symptoms.data or []) %}
           <div class="symptom-item">
-            <label class="dg-card {% if is_checked %}selected{% endif %}" for="symptom_{{ s.id }}">
+            <label class="dg-card {% if is_checked %}selected{% endif %}" for="symptom_{{ s.id }}" data-name-kh="{{ s.name_kh }}" data-name-en="{{ s.name_eng or s.name_kh }}">
               <input class="symptom-checkbox" type="checkbox" name="{{ form.symptoms.name }}" value="{{ s.id }}" id="symptom_{{ s.id }}" {% if is_checked %}checked{% endif %}>
 
               {% if s.image %}
@@ -164,8 +164,11 @@
               {% endif %}
 
               <span class="dg-text symptom-label">
-                <span class="kh">{{ s.name_kh }}</span>
-                {% if s.name_eng %}<span class="en">{{ s.name_eng }}</span>{% endif %}
+                {% if session.get('lang') == 'km' %}
+                  <span class="kh">{{ s.name_kh }}</span>
+                {% else %}
+                  <span class="en">{{ s.name_eng or s.name_kh }}</span>
+                {% endif %}
               </span>
 
               <span class="dg-check"><i class="bi bi-check-lg"></i></span>
@@ -179,17 +182,17 @@
 
       <div class="dg-empty" id="noResults">
         <i class="bi bi-search"></i>
-        <h6 class="fw-bold mt-3">មិនមានទិន្នន័យរោគសញ្ញាដែលអ្នកស្វែងរកទេ!</h6>
-        <p class="small mb-0">សូមព្យាយាមស្វែងរកពាក្យគន្លឹះផ្សេង ឬដូរ Filter Category។</p>
+        <h6 class="fw-bold mt-3">{{ lang.diagnosis.no_symptoms_found }}</h6>
+        <p class="small mb-0">{{ lang.diagnosis.search_another }}</p>
       </div>
     </div>
 
     <!-- Sticky actions -->
     <div class="dg-actions">
-      <button type="button" class="dg-btn" id="resetBtn"><i class="bi bi-arrow-counterclockwise"></i> Reset</button>
-      <span class="hint" id="actionHint"><i class="bi bi-hand-index"></i> ជ្រើសរោគសញ្ញាយ៉ាងហោចណាស់ ១ (select at least 1 symptom)</span>
+      <button type="button" class="dg-btn" id="resetBtn"><i class="bi bi-arrow-counterclockwise"></i> {{ lang.diagnosis.reset }}</button>
+      <span class="hint" id="actionHint"><i class="bi bi-hand-index"></i> {{ lang.diagnosis.at_least_one }}</span>
       <button type="submit" class="dg-btn primary" id="diagnosisBtn" disabled>
-        <i class="bi bi-check2-circle"></i> Diagnose Disease
+        <i class="bi bi-check2-circle"></i> {{ lang.diagnosis.diagnose }}
       </button>
     </div>
   </form>
@@ -216,8 +219,10 @@ document.addEventListener('DOMContentLoaded', function () {
   let lastCount = 0;
 
   function labelOf(cb) {
-    const kh = cb.closest('.dg-card').querySelector('.kh');
-    return kh ? kh.textContent.trim() : cb.value;
+    const card = cb.closest('.dg-card');
+    return document.documentElement.lang === 'km'
+      ? card.dataset.nameKh
+      : (card.dataset.nameEn || card.dataset.nameKh);
   }
 
   function applyFilters() {
@@ -254,8 +259,8 @@ document.addEventListener('DOMContentLoaded', function () {
     submitBtn.disabled = n === 0;
     submitBtn.classList.toggle('ready', n > 0);
     hint.innerHTML = n === 0
-      ? '<i class="bi bi-hand-index"></i> ជ្រើសរោគសញ្ញាយ៉ាងហោចណាស់ ១ (select at least 1 symptom)'
-      : '<i class="bi bi-check-circle-fill text-success"></i> ' + n + ' រោគសញ្ញាត្រៀមវិភាគ (ready to diagnose)';
+      ? '<i class="bi bi-hand-index"></i> {{ lang.diagnosis.at_least_one }}'
+      : '<i class="bi bi-check-circle-fill text-success"></i> ' + n + ' {{ lang.diagnosis.ready }}';
 
     checkboxes.forEach(cb => cb.closest('.dg-card').classList.toggle('selected', cb.checked));
 
@@ -321,7 +326,7 @@ document.addEventListener('DOMContentLoaded', function () {
   // Submit: loading state
   form.addEventListener('submit', () => {
     submitBtn.disabled = true;
-    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Diagnosing...';
+    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> {{ lang.diagnosis.diagnosing }}';
     overlay.classList.add('show');
   });
 
