@@ -1,663 +1,341 @@
-{% extends "layouts/user_layout/user.html" %} {% block title %}Diagnosis{%
-endblock %} {% block content %}
+{% extends "layouts/user_layout/user.html" %}
+{% block title %}Diagnosis{% endblock %}
+
+{% block content %}
 <link
   rel="stylesheet"
-  href="{{ url_for('static', filename='css/diagonsis_page.css') }}"
+  href="{{ url_for('static', filename='css/diagnosis_page/index.css') }}"
 />
-<!-- Image Zoom Modal -->
-<div class="modal fade" id="imageModal" tabindex="-1" aria-labelledby="imageModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered modal-lg">
-        <div class="modal-content border-0 shadow">
-            <div class="modal-header">
-                <h5 class="modal-title fw-bold" id="imageModalLabel">Symptom Preview</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body text-center p-3 bg-light">
-                <img id="modalPreviewImage" src="" alt="Symptom Preview" class="img-fluid rounded border shadow-sm" style="max-height: 75vh; object-fit: contain;">
-            </div>
-        </div>
+<!-- <style>
+</style> -->
+<!-- Image zoom modal -->
+<div class="modal fade dg-modal dg" id="imageModal" tabindex="-1" aria-labelledby="imageModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content shadow">
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold" id="imageModalLabel">Symptom Preview</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body text-center p-3 bg-light">
+        <img id="modalPreviewImage" src="" alt="Symptom Preview" class="img-fluid rounded" style="max-height: 75vh; object-fit: contain;">
+      </div>
     </div>
+  </div>
 </div>
+
+<!-- Scanning overlay -->
+<div class="dg-loading" id="loadingOverlay" role="status" aria-live="polite">
+  <div>
+    <div class="dg-scanbox"><i class="bi bi-flower1"></i></div>
+    <div class="fw-bold fs-5">កំពុងស្កេន...</div>
+    <div class="opacity-75">Diagnosing &amp; scanning, please wait</div>
+  </div>
 </div>
-  <!-- 1. Slideshow / Carousel Section -->
-  <div class="row mb-4">
-    <div class="col-12">
-      <div class="card hero-carousel-card shadow-sm">
-        <div
-          id="diseaseCarousel"
-          class="carousel slide carousel-fade"
-          data-bs-ride="carousel"
-          data-bs-interval="4000"
-        >
-          <div class="carousel-indicators">
-            <button
-              type="button"
-              data-bs-target="#diseaseCarousel"
-              data-bs-slide-to="0"
-              class="active"
-            ></button>
-            <button
-              type="button"
-              data-bs-target="#diseaseCarousel"
-              data-bs-slide-to="1"
-            ></button>
-            <button
-              type="button"
-              data-bs-target="#diseaseCarousel"
-              data-bs-slide-to="2"
-            ></button>
+
+<div class="container-fluid py-3 dg">
+
+  <!-- Slideshow -->
+  <div class="card dg-carousel">
+    <div id="diseaseCarousel" class="carousel slide carousel-fade" data-bs-ride="carousel" data-bs-interval="4000">
+      <div class="carousel-indicators">
+        <button type="button" data-bs-target="#diseaseCarousel" data-bs-slide-to="0" class="active" aria-label="Slide 1"></button>
+        <button type="button" data-bs-target="#diseaseCarousel" data-bs-slide-to="1" aria-label="Slide 2"></button>
+        <button type="button" data-bs-target="#diseaseCarousel" data-bs-slide-to="2" aria-label="Slide 3"></button>
+      </div>
+      <div class="carousel-inner">
+        <div class="carousel-item active">
+          <img src="https://www.oknha.news/wp-content/uploads/2023/05/image-287.png" class="d-block w-100" alt="Rice Field 1">
+          <div class="carousel-caption text-start d-none d-md-block">
+            <h5 class="fw-bold text-white mb-1"><i class="bi bi-shield-check me-2"></i> Rice Health Monitoring</h5>
+            <p class="small text-white-50 mb-0">Select symptoms accurately to identify diseases early and preserve crop yield.</p>
           </div>
-          <div class="carousel-inner">
-            <div class="carousel-item active">
-              <img
-                src="https://www.oknha.news/wp-content/uploads/2023/05/image-287.png"
-                class="d-block w-100 carousel-item-img"
-                alt="Rice Field 1"
-              />
-              <div
-                class="carousel-caption carousel-caption-custom d-none d-md-block text-start px-4 pb-3"
-              >
-                <h5 class="fw-bold text-white mb-1">
-                  <i class="bi bi-shield-check me-2"></i> Rice Health Monitoring
-                </h5>
-                <p class="small text-white-50 mb-0">
-                  Select symptoms accurately to identify diseases early and
-                  preserve crop yield.
-                </p>
-              </div>
-            </div>
-            <div class="carousel-item">
-              <img
-                src="{{ url_for('static', filename='images/intro.png') }}"
-                class="d-block w-100 carousel-item-img"
-                alt="Rice Field 2"
-              />
-              <div
-                class="carousel-caption carousel-caption-custom d-none d-md-block text-start px-4 pb-3"
-              >
-                <h5 class="fw-bold text-white mb-1">
-                  <i class="bi bi-search me-2"></i> Expert Diagnosis System
-                </h5>
-                <p class="small text-white-50 mb-0">
-                  Powered by automated symptom matching to give quick control
-                  treatments.
-                </p>
-              </div>
-            </div>
-            <div class="carousel-item">
-              <img
-                src="{{ url_for('static', filename='images/early_symptom_detect.png') }}"
-                class="d-block w-100 carousel-item-img"
-                alt="Rice Field 3"
-              />
-              <div
-                class="carousel-caption carousel-caption-custom d-none d-md-block text-start px-4 pb-3"
-              >
-                <h5 class="fw-bold text-white mb-1">
-                  <i class="bi bi-bug me-2"></i> Early Symptom Detection
-                </h5>
-                <p class="small text-white-50 mb-0">
-                  Identify leaf spots, discoloration, and stem lesions in just a
-                  few clicks.
-                </p>
-              </div>
-            </div>
+        </div>
+        <div class="carousel-item">
+          <img src="{{ url_for('static', filename='images/intro.png') }}" class="d-block w-100" alt="Rice Field 2">
+          <div class="carousel-caption text-start d-none d-md-block">
+            <h5 class="fw-bold text-white mb-1"><i class="bi bi-search me-2"></i> Expert Diagnosis System</h5>
+            <p class="small text-white-50 mb-0">Powered by automated symptom matching to give quick control treatments.</p>
+          </div>
+        </div>
+        <div class="carousel-item">
+          <img src="{{ url_for('static', filename='images/early_symptom_detect.png') }}" class="d-block w-100" alt="Rice Field 3">
+          <div class="carousel-caption text-start d-none d-md-block">
+            <h5 class="fw-bold text-white mb-1"><i class="bi bi-bug me-2"></i> Early Symptom Detection</h5>
+            <p class="small text-white-50 mb-0">Identify leaf spots, discoloration, and stem lesions in just a few clicks.</p>
           </div>
         </div>
       </div>
     </div>
-</div>
-<div class="container-fluid py-3 animated-fade-in">
-  <!-- Header & Live Counter Section -->
-  <div class="row mb-3 align-items-center">
-    <div class="col-md-8">
-      <h3 class="fw-bold text-primary mb-1">
-        <i class="bi bi-heart-pulse-fill me-2"></i>{{ lang.diagnosis.disease_diagnosis }}
-      </h3>
-      <p class="text-muted mb-0">
-        {{ lang.diagnosis.Please_select_symptoms_to_diagnose_rice_disease }}
-      </p>
-    </div>
-    <div class="col-md-4 text-md-end mt-3 mt-md-0">
-      <span class="badge bg-white text-dark fs-6 border px-3 py-2 shadow-sm rounded-pill">
-        <i class="bi bi-check2-circle text-primary me-1"></i> Selected:
-        <strong id="selectedCounter" class="text-primary">0</strong>
-      </span>
-    </div>
   </div>
 
-  <!-- Khmer Farmer Guidance Note -->
-  <div class="alert alert-info border-0 shadow-sm rounded-3 mb-4 p-3" role="alert">
-    <div class="d-flex align-items-start gap-3">
-      <div class="bg-info-subtle p-2 rounded-circle text-info d-flex align-items-center justify-content-center flex-shrink-0" style="width: 42px; height: 42px;">
-        <i class="bi bi-lightbulb-fill fs-5"></i>
-      </div>
-      <div>
-        <h6 class="fw-bold mb-1 text-dark">ចំណាំសម្រាប់ការពិនិត្យ និងវិភាគជំងឺស្រូវ (Note for Farmers)</h6>
-        <ul class="mb-0 text-muted small ps-3">
-          <li>សូមជ្រើសរើស <strong>រោគសញ្ញា</strong> ទាំងអស់ដែលលោកអ្នកបានសង្កេតឃើញនៅលើដើម ស្លឹក ឬកញ្ចុំស្រូវផ្ទាល់នៅក្នុងស្រែ។</li>
-          <li>លោកអ្នកអាច <strong>ចុចលើរូបភាព</strong> ដើម្បីពង្រីកមើលរូបរោគសញ្ញាឱ្យកាន់តែច្បាស់ មុននឹងធ្វើការគ្រីស (Select)។</li>
-          <li>ការជ្រើសរើសរោគសញ្ញាកាន់តែលម្អិត និងត្រឹមត្រូវ នឹងជួយឱ្យប្រព័ន្ធវិភាគរកឃើញប្រភេទជំងឺស្រូវបានកាន់តែច្បាស់លាស់។</li>
-        </ul>
-      </div>
+  <!-- Hero -->
+  <div class="dg-hero">
+    <div>
+      <h3><i class="bi bi-heart-pulse-fill"></i> {{ lang.diagnosis.disease_diagnosis }}</h3>
+      <p>{{ lang.diagnosis.Please_select_symptoms_to_diagnose_rice_disease }}</p>
     </div>
+    <div class="dg-counter"><i class="bi bi-check2-circle fs-5"></i> Selected: <b id="selectedCounter">0</b></div>
   </div>
 
-  <!-- 2. Main Form Card -->
+  <!-- Steps -->
+  <div class="dg-steps">
+    <div class="dg-step on" id="step1"><span class="n">1</span><div>ជ្រើសរើសរោគសញ្ញា<small>Select symptoms you see</small></div></div>
+    <div class="dg-step" id="step2"><span class="n">2</span><div>ចុចវិនិច្ឆ័យជំងឺ<small>Press Diagnose</small></div></div>
+    <div class="dg-step"><span class="n"><i class="bi bi-clipboard2-check"></i></span><div>មើលលទ្ធផល និងដំណោះស្រាយ<small>See results &amp; treatment</small></div></div>
+  </div>
+
+  <!-- Farmer note -->
+  <details class="dg-note" open>
+    <summary>
+      <span class="ico"><i class="bi bi-lightbulb-fill"></i></span>
+      ចំណាំសម្រាប់ការពិនិត្យ និងវិភាគជំងឺស្រូវ (Note for Farmers)
+      <i class="bi bi-chevron-down chev"></i>
+    </summary>
+    <ul>
+      <li>សូមជ្រើសរើស <strong>រោគសញ្ញា</strong> ទាំងអស់ដែលលោកអ្នកបានសង្កេតឃើញនៅលើដើម ស្លឹក ឬកញ្ចុំស្រូវផ្ទាល់នៅក្នុងស្រែ។</li>
+      <li>លោកអ្នកអាច <strong>ចុចលើរូបភាព</strong> ដើម្បីពង្រីកមើលរូបរោគសញ្ញាឱ្យកាន់តែច្បាស់ មុននឹងធ្វើការគ្រីស (Select)។</li>
+      <li>ការជ្រើសរើសរោគសញ្ញាកាន់តែលម្អិត និងត្រឹមត្រូវ នឹងជួយឱ្យប្រព័ន្ធវិភាគរកឃើញប្រភេទជំងឺស្រូវបានកាន់តែច្បាស់លាស់។</li>
+    </ul>
+  </details>
+
   <form method="POST" id="diagnosisForm">
     {{ form.hidden_tag() }}
 
-    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
-      <!-- Dynamic Search & Filter Toolbar -->
-      <div class="card-header bg-white p-3 border-bottom">
-        <div class="row g-3 align-items-center">
-          <!-- Search Input Field -->
-          <div class="col-md-5">
-            <div class="input-group">
-              <span
-                class="input-group-text bg-light border-end-0 rounded-start-pill"
-              >
-                <i class="bi bi-search text-muted"></i>
-              </span>
-              <input
-                type="text"
-                id="symptomSearch"
-                class="form-control bg-light border-start-0 border-end-0"
-                placeholder="ស្វែងរករោគសញ្ញា... / Search symptom..."
-              />
-              <span
-                class="input-group-text bg-light border-start-0 rounded-end-pill clear-search-btn"
-                id="clearSearch"
-              >
-                <i class="bi bi-x-circle-fill text-secondary"></i>
-              </span>
-            </div>
-          </div>
-
-          <!-- Category Filter Dropdown -->
-          <div class="col-md-4">
-            <div class="input-group">
-              <label
-                class="input-group-text bg-light rounded-start-pill"
-                for="groupFilter"
-              >
-                <i class="bi bi-funnel-fill text-primary"></i>
-              </label>
-              <select
-                class="form-select bg-light rounded-end-pill"
-                id="groupFilter"
-              >
-                <option value="all" selected>
-                  គ្រប់ប្រភេទផ្នែក (All Groups)
-                </option>
-                {% for group in grouped_symptoms.keys() %}
-                <option value="{{ group }}">{{ group }}</option>
-                {% endfor %}
-              </select>
-            </div>
-          </div>
-
-          <!-- Quick View Tabs (All / Selected) -->
-          <div class="col-md-3 text-md-end">
-            <div class="btn-group w-100" role="group">
-              <button
-                type="button"
-                class="btn btn-outline-primary btn-sm active filter-btn rounded-start-pill px-3"
-                data-filter="all"
-              >
-                ទាំងអស់ (All)
-              </button>
-              <button
-                type="button"
-                class="btn btn-outline-primary btn-sm filter-btn rounded-end-pill px-3"
-                data-filter="selected"
-              >
-                ជ្រើសរើស (Selected)
-              </button>
-            </div>
-          </div>
-        </div>
+    <!-- Toolbar -->
+    <div class="dg-toolbar">
+      <div class="dg-field">
+        <i class="bi bi-search lead"></i>
+        <input type="text" id="symptomSearch" placeholder="ស្វែងរករោគសញ្ញា... / Search symptom..." autocomplete="off">
+        <button type="button" class="clear" id="clearSearch" aria-label="Clear search"><i class="bi bi-x-circle-fill"></i></button>
       </div>
-      <!-- Selected Symptoms Summary Panel -->
-      <div class="px-3 px-sm-4 pt-3">
-        <div
-          class="card border-0 bg-primary-subtle rounded-4 shadow-sm mb-0 d-none animated-fade-in"
-          id="selectedBox"
-        >
-          <div class="card-body p-3 p-sm-4">
-            <!-- Header Bar -->
-            <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom border-primary-subtle">
-              <div class="d-flex align-items-center gap-2">
-                <i class="bi bi-tags-fill text-primary fs-5"></i>
-                <span class="fw-bold text-primary fs-6 mb-0">
-                  រោគសញ្ញាដែលបានជ្រើសរើស (Selected Symptoms)
-                </span>
-              </div>
-              
-              <!-- Clear All Button -->
-              <button
-                type="button"
-                class="btn btn-link btn-sm text-danger text-decoration-none p-0 d-flex align-items-center gap-1 opacity-75 opacity-100-hover"
-                id="clearAllBtn"
-              >
-                <i class="bi bi-trash3"></i>
-                <span class="fw-semibold small">Clear All</span>
-              </button>
-            </div>
-
-            <!-- Badge Container -->
-            <div id="selectedList" class="d-flex flex-wrap gap-2 w-100"></div>
-          </div>
-        </div>
+      <div class="dg-field">
+        <i class="bi bi-funnel-fill lead"></i>
+        <select id="groupFilter" aria-label="Filter by group">
+          <option value="all" selected>គ្រប់ប្រភេទផ្នែក (All Groups)</option>
+          {% for group in grouped_symptoms.keys() %}
+          <option value="{{ group }}">{{ group }}</option>
+          {% endfor %}
+        </select>
       </div>
+      <div class="dg-tabs" role="group" aria-label="View">
+        <button type="button" class="filter-btn active" data-filter="all">ទាំងអស់ (All)</button>
+        <button type="button" class="filter-btn" data-filter="selected">ជ្រើសរើស (Selected)</button>
+      </div>
+    </div>
 
-      <!-- Symptoms Container Body -->
-      <div class="card-body p-4">
-        <div id="symptomContainer">
-          {% for group, symptoms in grouped_symptoms.items() %} {% if symptoms
-          %}
-          <div class="mb-4 symptom-group" data-group-name="{{ group }}">
-            <!-- Group Title -->
-            <h6
-              class="fw-bold text-dark border-start border-4 border-primary ps-2 mb-3"
-            >
-              {{ group }}
-            </h6>
+    <!-- Selected tray -->
+    <div class="dg-tray" id="selectedBox">
+      <div class="dg-tray-head">
+        <span><i class="bi bi-tags-fill me-1"></i> រោគសញ្ញាដែលបានជ្រើសរើស (Selected Symptoms)</span>
+        <button type="button" id="clearAllBtn"><i class="bi bi-trash3 me-1"></i>Clear All</button>
+      </div>
+      <div class="dg-tags" id="selectedList"></div>
+    </div>
 
-            <div class="row g-3">
-              {% for s in symptoms %}
-              <div class="col-md-6 col-lg-4 symptom-item">
-                <div
-                  class="symptom-card p-3 d-flex align-items-center h-100 {% if s.id in (form.symptoms.data or []) %}selected{% endif %}"
-                  onclick="toggleCardSelect(this)"
-                >
-                {% if s.image %}
-                {# 1. Check if the image is a Cloudinary/External URL or a local static file #}
+    <!-- Symptom groups -->
+    <div id="symptomContainer">
+      {% for group, symptoms in grouped_symptoms.items() %}
+      {% if symptoms %}
+      <section class="dg-group symptom-group" data-group-name="{{ group }}">
+        <div class="dg-group-head">
+          <h6>{{ group }}</h6>
+          <span class="bar"></span>
+          <span class="cnt"><span class="group-sel">0</span>/{{ symptoms|length }}</span>
+        </div>
+
+        <div class="dg-grid">
+          {% for s in symptoms %}
+          {% set is_checked = s.id in (form.symptoms.data or []) %}
+          <div class="symptom-item">
+            <label class="dg-card {% if is_checked %}selected{% endif %}" for="symptom_{{ s.id }}">
+              <input class="symptom-checkbox" type="checkbox" name="{{ form.symptoms.name }}" value="{{ s.id }}" id="symptom_{{ s.id }}" {% if is_checked %}checked{% endif %}>
+
+              {% if s.image %}
                 {% set img_src = s.image if ('http://' in s.image or 'https://' in s.image) else url_for('static', filename='images/symptoms/' + s.image) %}
-                    <img src="{{ img_src }}" 
-                        alt="{{ s.name_kh }}{% if s.name_eng %} - {{ s.name_eng }}{% endif %}"
-                        class="symptom-img me-3 cursor-pointer"
-                        data-bs-toggle="modal"
-                        data-bs-target="#imageModal"
+                <button type="button" class="dg-thumb" data-bs-toggle="modal" data-bs-target="#imageModal"
                         data-img-src="{{ img_src }}"
                         data-img-title="{{ s.name_kh }}{% if s.name_eng %} - {{ s.name_eng }}{% endif %}"
-                        onclick="openImageModal(this)">
-                {% else %}
-                    <!-- Placeholder Icon ពេលគ្មានរូបភាព -->
-                <div class="symptom-icon-placeholder me-3" title="គ្មានរូបភាពរោគសញ្ញា">
-                    <i class="bi bi-bug-fill text-danger fs-4"></i>
-                </div>
-                {% endif %}
-                
-                
-                  <div class="form-check m-0 w-100">
-                    <input
-                      class="form-check-input symptom-checkbox me-2"
-                      type="checkbox"
-                      name="{{ form.symptoms.name }}"
-                      value="{{ s.id }}"
-                      id="symptom_{{ s.id }}"
-                      {%
-                      if
-                      s.id
-                      in
-                      (form.symptoms.data
-                      or
-                      [])
-                      %}checked{%
-                      endif
-                      %}
-                      onclick="
-                        event.stopPropagation();
-                        toggleSubmit();
-                      "
-                    />
-                    <label
-                      class="form-check-label symptom-label fw-semibold text-dark"
-                      for="symptom_{{ s.id }}"
-                    >
-                      {{ s.name_kh }}
-                      {% if s.name_eng %}<small class="d-block text-muted">{{ s.name_eng }}</small>{% endif %}
-                    </label>
-                  </div>
-                </div>
-              </div>
-              {% endfor %}
-            </div>
-          </div>
-          {% endif %} {% endfor %}
+                        aria-label="Zoom image of {{ s.name_kh }}">
+                  <img src="{{ img_src }}" alt="{{ s.name_kh }}{% if s.name_eng %} - {{ s.name_eng }}{% endif %}" loading="lazy">
+                  <span class="zoom"><i class="bi bi-zoom-in"></i></span>
+                </button>
+              {% else %}
+                <span class="dg-thumb" title="គ្មានរូបភាពរោគសញ្ញា"><i class="bi bi-bug-fill"></i></span>
+              {% endif %}
 
-          <!-- No Results Found Placeholder -->
-          <div id="noResults" class="text-center py-5 d-none animated-fade-in">
-            <i class="bi bi-search text-muted display-4"></i>
-            <h6 class="fw-bold text-secondary mt-3">
-              មិនមានទិន្នន័យរោគសញ្ញាដែលអ្នកស្វែងរកទេ!
-            </h6>
-            <p class="text-muted small">
-              សូមព្យាយាមស្វែងរកពាក្យគន្លឹះផ្សេង ឬដូរ Filter Category។
-            </p>
+              <span class="dg-text symptom-label">
+                <span class="kh">{{ s.name_kh }}</span>
+                {% if s.name_eng %}<span class="en">{{ s.name_eng }}</span>{% endif %}
+              </span>
+
+              <span class="dg-check"><i class="bi bi-check-lg"></i></span>
+            </label>
           </div>
+          {% endfor %}
         </div>
-      </div>
+      </section>
+      {% endif %}
+      {% endfor %}
 
-      <!-- Form Footer -->
-      <div class="card-footer bg-light p-3 d-flex align-items-stretch justify-content-between gap-2">
-        <!-- Reset Button -->
-        <button
-          type="reset"
-          class="btn btn-outline-secondary px-3 py-2 rounded-3 d-inline-flex align-items-center justify-content-center gap-1 fs-6"
-          id="resetBtn"
-        >
-          <i class="bi bi-arrow-counterclockwise"></i>
-          <span>Reset</span>
-        </button>
-
-        <!-- Diagnosis Button -->
-        <button
-          type="submit"
-          class="btn btn-success px-4 py-2 rounded-3 shadow-sm fw-semibold d-inline-flex align-items-center justify-content-center gap-2 position-relative overflow-hidden fs-6 flex-grow-1"
-          id="diagnosisBtn"
-          disabled
-        >
-          <span class="scanner-bar" id="scannerBar"></span>
-          <span class="spinner-border spinner-border-sm d-none" id="btnSpinner" role="status" aria-hidden="true"></span>
-          <i class="bi bi-search" id="btnIcon"></i>
-          <span id="btnText">វិនិច្ឆ័យជំងឺ (Diagnose)</span>
-        </button>
+      <div class="dg-empty" id="noResults">
+        <i class="bi bi-search"></i>
+        <h6 class="fw-bold mt-3">មិនមានទិន្នន័យរោគសញ្ញាដែលអ្នកស្វែងរកទេ!</h6>
+        <p class="small mb-0">សូមព្យាយាមស្វែងរកពាក្យគន្លឹះផ្សេង ឬដូរ Filter Category។</p>
       </div>
+    </div>
+
+    <!-- Sticky actions -->
+    <div class="dg-actions">
+      <button type="button" class="dg-btn" id="resetBtn"><i class="bi bi-arrow-counterclockwise"></i> Reset</button>
+      <span class="hint" id="actionHint"></span>
+      <button type="submit" class="dg-btn primary" id="diagnosisBtn" disabled>
+        <span class="spinner-border spinner-border-sm d-none" id="btnSpinner" role="status" aria-hidden="true"></span>
+        <i class="bi bi-search" id="btnIcon"></i>
+        <span id="btnText">វិនិច្ឆ័យជំងឺ (Diagnose)</span>
+      </button>
     </div>
   </form>
 </div>
 
-<!-- Dynamic Search & Filter Script -->
 <script>
- document.addEventListener("DOMContentLoaded", function () {
-  // DOM Element Queries
-  const form = document.getElementById("diagnosisForm") || document.querySelector('form[method="POST"]');
-  const diagnosisBtn = document.getElementById("diagnosisBtn");
-  const resetBtn = document.getElementById("resetBtn");
-  const loadingOverlay = document.getElementById("loadingOverlay");
-  
-  // Dynamic Selectors
-  const checkboxes = document.querySelectorAll('.symptom-checkbox, input[name="symptom_ids"]');
-  const searchInput = document.getElementById("symptomSearch");
-  const clearSearchBtn = document.getElementById("clearSearch");
-  const groupFilterSelect = document.getElementById("groupFilter");
-  const groups = document.querySelectorAll(".symptom-group");
-  const selectedBox = document.getElementById("selectedBox");
-  const selectedList = document.getElementById("selectedList");
-  const selectedCounter = document.getElementById("selectedCounter");
-  const clearAllBtn = document.getElementById("clearAllBtn");
-  const filterBtns = document.querySelectorAll(".filter-btn");
-  const noResults = document.getElementById("noResults");
+document.addEventListener('DOMContentLoaded', function () {
+  const form = document.getElementById('diagnosisForm');
+  const checkboxes = document.querySelectorAll('.symptom-checkbox');
+  const submitBtn = document.getElementById('diagnosisBtn');
+  const resetBtn = document.getElementById('resetBtn');
+  const searchInput = document.getElementById('symptomSearch');
+  const clearSearchBtn = document.getElementById('clearSearch');
+  const groupFilter = document.getElementById('groupFilter');
+  const groups = document.querySelectorAll('.symptom-group');
+  const selectedBox = document.getElementById('selectedBox');
+  const selectedList = document.getElementById('selectedList');
+  const counter = document.getElementById('selectedCounter');
+  const hint = document.getElementById('actionHint');
+  const noResults = document.getElementById('noResults');
+  const overlay = document.getElementById('loadingOverlay');
+  const filterBtns = document.querySelectorAll('.filter-btn');
+  const step1 = document.getElementById('step1');
+  const step2 = document.getElementById('step2');
+  const btnText = document.getElementById('btnText');
+  const btnIcon = document.getElementById('btnIcon');
+  const btnSpinner = document.getElementById('btnSpinner');
+  let tab = 'all', lastCount = 0, scanning = false;
 
-  // Spinner/Text elements
-  const spinner = document.getElementById("btnSpinner");
-  const icon = document.getElementById("btnIcon");
-  const text = document.getElementById("btnText");
-
-  let currentTabFilter = "all";
-  let isScanning = false;
-
-  // --- 1. Global Card Selection Handler ---
-  window.toggleCardSelect = function (cardElement) {
-    const checkbox = cardElement.querySelector('.symptom-checkbox, input[name="symptom_ids"]');
-    if (checkbox) {
-      checkbox.checked = !checkbox.checked;
-      toggleSubmit();
-    }
-  };
-
-  // --- 2. Remove Single Badge Handler ---
-  window.uncheckSymptom = function (id) {
-    const cb = document.getElementById(id);
-    if (cb) {
-      cb.checked = false;
-      toggleSubmit();
-    }
-  };
-
-  // --- 3. Image Modal Global Function ---
-  window.openImageModal = function (element) {
-    const imgSrc = element.getAttribute("data-img-src");
-    const imgTitle = element.getAttribute("data-img-title");
-
-    const modalImg = document.getElementById("modalPreviewImage");
-    const modalLabel = document.getElementById("imageModalLabel");
-
-    if (modalImg) modalImg.src = imgSrc;
-    if (modalLabel) modalLabel.textContent = imgTitle;
-  };
-
-  // --- 4. Main State Manager ---
-  window.toggleSubmit = function () {
-    const checked = document.querySelectorAll('.symptom-checkbox:checked, input[name="symptom_ids"]:checked');
-    const count = checked.length;
-
-    // Toggle Submit Button State
-    if (diagnosisBtn) {
-      diagnosisBtn.disabled = isScanning || count === 0;
-      if (count > 0 && !isScanning) {
-        diagnosisBtn.classList.add("pulse-btn");
-      } else {
-        diagnosisBtn.classList.remove("pulse-btn");
-      }
-    }
-
-    // Update Counter
-    if (selectedCounter) {
-      selectedCounter.innerText = count;
-      selectedCounter.classList.add("updated");
-      setTimeout(() => selectedCounter.classList.remove("updated"), 200);
-    }
-
-    // Update Symptom Card Active States
-    checkboxes.forEach((cb) => {
-      const card = cb.closest(".symptom-card");
-      if (card) {
-        if (cb.checked) {
-          card.classList.add("selected");
-        } else {
-          card.classList.remove("selected");
-        }
-      }
-    });
-
-    // Render Badges safely
-    // Render Badges safely
-  if (selectedBox && selectedList) {
-    if (count > 0) {
-      selectedBox.classList.remove("d-none");
-      selectedList.innerHTML = "";
-
-      checked.forEach((cb) => {
-        // ស្វែងរក Label តាមវិធីសុវត្ថិភាព (តាម ID ឬ Parent Element)
-        let labelText = "Symptom";
-        if (cb.id) {
-          const labelEl = document.querySelector(`label[for="${cb.id}"]`);
-          if (labelEl) labelText = labelEl.innerText.trim();
-        } else {
-          const parentLabel = cb.closest("label") || cb.closest(".symptom-item");
-          if (parentLabel) labelText = parentLabel.innerText.trim();
-        }
-
-        // Changed <span> to <div> and added responsiveness classes
-        const badge = document.createElement("div");
-        badge.className = "badge bg-primary px-3 py-2 rounded-pill d-inline-flex align-items-center justify-content-between gap-2 mw-100 text-wrap text-break text-start lh-sm animated-fade-in shadow-xs";
-        
-        badge.innerHTML = `
-          <span class="flex-grow-1 text-wrap text-break">${labelText}</span>
-          <i class="bi bi-x-circle-fill badge-remove cursor-pointer flex-shrink-0 opacity-75 opacity-100-hover" 
-            style="font-size: 0.95rem;" 
-            onclick="uncheckSymptom('${cb.id}')"
-            role="button"></i>
-        `;
-        
-        selectedList.appendChild(badge);
-      });
-    } else {
-      selectedBox.classList.add("d-none");
-    }
+  function labelOf(cb) {
+    const kh = cb.closest('.dg-card').querySelector('.kh');
+    return kh ? kh.textContent.trim() : cb.value;
   }
+
+  function applyFilters() {
+    const q = searchInput.value.toLowerCase().trim();
+    const sel = groupFilter.value;
+    let visible = 0;
+    clearSearchBtn.style.display = q ? 'block' : 'none';
+    groups.forEach(g => {
+      const matchGroup = sel === 'all' || sel === g.dataset.groupName;
+      let any = false;
+      g.querySelectorAll('.symptom-item').forEach(item => {
+        const cb = item.querySelector('.symptom-checkbox');
+        const text = item.querySelector('.symptom-label').textContent.toLowerCase();
+        const show = matchGroup && text.includes(q) && (tab === 'all' || cb.checked);
+        item.style.display = show ? '' : 'none';
+        if (show) { any = true; visible++; }
+      });
+      g.style.display = any ? '' : 'none';
+    });
+    noResults.classList.toggle('show', visible === 0);
+  }
+
+  function refresh() {
+    const checked = document.querySelectorAll('.symptom-checkbox:checked');
+    const n = checked.length;
+
+    counter.textContent = n;
+    if (n !== lastCount) {
+      counter.classList.remove('pop'); void counter.offsetWidth; counter.classList.add('pop');
+      lastCount = n;
+    }
+
+    submitBtn.disabled = scanning || n === 0;
+    submitBtn.classList.toggle('ready', n > 0 && !scanning);
+    step1.classList.toggle('on', n === 0);
+    step2.classList.toggle('on', n > 0);
+    hint.innerHTML = n === 0
+      ? '<i class="bi bi-hand-index"></i> ជ្រើសរោគសញ្ញាយ៉ាងហោចណាស់ ១ (select at least 1)'
+      : '<i class="bi bi-check-circle-fill text-success"></i> ' + n + ' រោគសញ្ញា — ត្រៀមវិនិច្ឆ័យ (ready)';
+
+    checkboxes.forEach(cb => cb.closest('.dg-card').classList.toggle('selected', cb.checked));
+    groups.forEach(g => { g.querySelector('.group-sel').textContent = g.querySelectorAll('.symptom-checkbox:checked').length; });
+
+    selectedBox.classList.toggle('show', n > 0);
+    selectedList.innerHTML = '';
+    checked.forEach(cb => {
+      const tag = document.createElement('span');
+      tag.className = 'dg-tag';
+      tag.appendChild(document.createTextNode(labelOf(cb)));
+      const x = document.createElement('button');
+      x.type = 'button';
+      x.setAttribute('aria-label', 'Remove');
+      x.innerHTML = '<i class="bi bi-x-lg"></i>';
+      x.addEventListener('click', () => { cb.checked = false; refresh(); });
+      tag.appendChild(x);
+      selectedList.appendChild(tag);
+    });
 
     applyFilters();
-  };
-
-  // --- 5. Integrated Search and Group Filtering Logic ---
-  function applyFilters() {
-    const keyword = searchInput ? searchInput.value.toLowerCase().trim() : "";
-    const selectedGroup = groupFilterSelect ? groupFilterSelect.value : "all";
-    let totalVisible = 0;
-
-    if (clearSearchBtn) {
-      clearSearchBtn.style.display = keyword.length > 0 ? "block" : "none";
-    }
-
-    groups.forEach((group) => {
-      const groupName = group.getAttribute("data-group-name");
-      let hasVisibleInGroup = false;
-
-      const matchesGroupFilter = selectedGroup === "all" || selectedGroup === groupName;
-
-      group.querySelectorAll(".symptom-item").forEach((item) => {
-        const cb = item.querySelector('.symptom-checkbox, input[name="symptom_ids"]');
-        const labelEl = item.querySelector(".symptom-label, .form-check-label") || item;
-        const label = labelEl ? labelEl.innerText.toLowerCase() : "";
-
-        const matchesSearch = label.includes(keyword);
-        const matchesTab =
-          currentTabFilter === "all" ||
-          (currentTabFilter === "selected" && cb && cb.checked);
-
-        if (matchesSearch && matchesTab && matchesGroupFilter) {
-          item.style.display = "";
-          hasVisibleInGroup = true;
-          totalVisible++;
-        } else {
-          item.style.display = "none";
-        }
-      });
-
-      group.style.display = hasVisibleInGroup ? "" : "none";
-    });
-
-    if (noResults) {
-      if (totalVisible === 0) {
-        noResults.classList.remove("d-none");
-      } else {
-        noResults.classList.add("d-none");
-      }
-    }
   }
 
-  // --- 6. Event Listeners Initialization ---
-  checkboxes.forEach((cb) => {
-    cb.addEventListener("change", toggleSubmit);
+  checkboxes.forEach(cb => cb.addEventListener('change', refresh));
+
+  document.getElementById('clearAllBtn').addEventListener('click', () => {
+    checkboxes.forEach(cb => cb.checked = false);
+    refresh();
   });
 
-  if (clearAllBtn) {
-    clearAllBtn.addEventListener("click", function () {
-      checkboxes.forEach((cb) => (cb.checked = false));
-      toggleSubmit();
-    });
-  }
-
-  filterBtns.forEach((btn) => {
-    btn.addEventListener("click", function () {
-      filterBtns.forEach((b) => b.classList.remove("active"));
-      this.classList.add("active");
-      currentTabFilter = this.getAttribute("data-filter");
-      applyFilters();
-    });
+  resetBtn.addEventListener('click', () => {
+    checkboxes.forEach(cb => cb.checked = false);
+    searchInput.value = '';
+    groupFilter.value = 'all';
+    tab = 'all';
+    filterBtns.forEach(b => b.classList.toggle('active', b.dataset.filter === 'all'));
+    refresh();
   });
 
-  if (searchInput) searchInput.addEventListener("input", applyFilters);
-  if (groupFilterSelect) groupFilterSelect.addEventListener("change", applyFilters);
+  filterBtns.forEach(btn => btn.addEventListener('click', () => {
+    filterBtns.forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    tab = btn.dataset.filter;
+    applyFilters();
+  }));
 
-  if (clearSearchBtn) {
-    clearSearchBtn.addEventListener("click", function () {
-      if (searchInput) searchInput.value = "";
-      applyFilters();
-    });
-  }
+  searchInput.addEventListener('input', applyFilters);
+  groupFilter.addEventListener('change', applyFilters);
+  clearSearchBtn.addEventListener('click', () => { searchInput.value = ''; searchInput.focus(); applyFilters(); });
 
-  if (resetBtn) {
-    resetBtn.addEventListener("click", function (event) {
-      event.preventDefault();
-      isScanning = false;
+  // Zoom modal (thumbnail is a button, so it never toggles the card)
+  document.getElementById('imageModal').addEventListener('show.bs.modal', e => {
+    const t = e.relatedTarget;
+    if (!t) return;
+    document.getElementById('modalPreviewImage').src = t.dataset.imgSrc;
+    document.getElementById('imageModalLabel').textContent = t.dataset.imgTitle || 'Symptom Preview';
+  });
 
-      if (form) {
-        form.reset();
-      }
+  // Submit: scanning state
+  form.addEventListener('submit', e => {
+    if (scanning || document.querySelectorAll('.symptom-checkbox:checked').length === 0) { e.preventDefault(); return; }
+    scanning = true;
+    submitBtn.disabled = true;
+    resetBtn.disabled = true;
+    btnSpinner.classList.remove('d-none');
+    btnIcon.classList.add('d-none');
+    btnText.textContent = 'កំពុងស្កេន... (Scanning)';
+    overlay.classList.add('show');
+  });
 
-      checkboxes.forEach((cb) => (cb.checked = false));
-      if (searchInput) searchInput.value = "";
-      if (groupFilterSelect) groupFilterSelect.value = "all";
-      currentTabFilter = "all";
-      filterBtns.forEach((b) => b.classList.remove("active"));
-      if (filterBtns[0]) filterBtns[0].classList.add("active");
+  // Returning with the back button: clear scanning state
+  window.addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
 
-      if (diagnosisBtn) {
-        diagnosisBtn.classList.remove("is-scanning");
-      }
-      if (spinner) spinner.classList.add("d-none");
-      if (icon) icon.classList.remove("d-none");
-      if (text) text.textContent = "វិនិច្ឆ័យជំងឺ (Diagnose)";
-
-      if (loadingOverlay) {
-        loadingOverlay.classList.add("d-none");
-      }
-      toggleSubmit();
-    });
-  }
-  // --- 7. Form Submit Handler ---
-  if (form) {
-    form.addEventListener("submit", (e) => {
-      const checked = document.querySelectorAll(
-        '.symptom-checkbox:checked, input[name="symptom_ids"]:checked'
-      );
-      if (checked.length === 0) {
-        e.preventDefault();
-        return;
-      }
-
-      if (isScanning) {
-        e.preventDefault();
-        return;
-      }
-
-      isScanning = true;
-
-      // Disable Reset button to prevent interaction during scanning
-      const resetBtn = document.getElementById("resetBtn");
-      if (resetBtn) resetBtn.disabled = true;
-
-      // Trigger Visuals
-      if (diagnosisBtn) {
-        diagnosisBtn.disabled = true;
-        diagnosisBtn.classList.add("is-scanning");
-      }
-
-      if (spinner) {
-        spinner.classList.remove("d-none");
-        spinner.classList.add("flex-shrink-0"); // Prevents oval deformation on small screens
-      }
-      
-      if (icon) icon.classList.add("d-none");
-      
-      // Stack Khmer & English text nicely using HTML break formatting
-      if (text) {
-        text.innerHTML = `កំពុងស្កេន...<br><span class="fw-normal small" style="font-size: 0.75rem;">(Diagnosing & Scanning...)</span>`;
-      }
-
-      if (loadingOverlay) {
-        loadingOverlay.classList.remove("d-none");
-      }
-    });
-  }
-
-  // Initialize UI state
-  toggleSubmit();
+  refresh();
 });
 </script>
 {% endblock %}
