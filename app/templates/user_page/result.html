@@ -1,7 +1,5 @@
-{% extends 'layouts/user_layout/user.html' %}
-{% block page_title %}{{ lang.diagnosis.results_title }}{% endblock %}
-
-{% block content %}
+{% extends 'layouts/user_layout/user.html' %} {% block page_title %}{{
+lang.diagnosis.results_title }}{% endblock %} {% block content %}
 <link
   rel="stylesheet"
   href="{{ url_for('static', filename='css/diagnosis_page/result.css') }}"
@@ -11,29 +9,49 @@
   
 </style> -->
 <!-- ===== Image preview modal ===== -->
-<div class="modal fade dr-modal" id="imageModal" tabindex="-1" aria-label="{{ lang.diagnosis.image_preview }}">
+<div
+  class="modal fade dr-modal"
+  id="imageModal"
+  tabindex="-1"
+  aria-label="{{ lang.diagnosis.image_preview }}"
+>
   <div class="modal-dialog modal-dialog-centered modal-lg">
     <div class="modal-content position-relative">
       <div class="modal-body text-center p-3">
-        <img id="modalImage" src="" alt="" class="img-fluid rounded-3" style="max-height: 80vh; object-fit: contain">
+        <img
+          id="modalImage"
+          src=""
+          alt=""
+          class="img-fluid rounded-3"
+          style="max-height: 80vh; object-fit: contain"
+        />
         <div id="modalCaption" class="text-white-50 small mt-2"></div>
       </div>
-      <button type="button" class="btn-close btn-close-white position-absolute top-0 end-0 m-3" data-bs-dismiss="modal" aria-label="{{ lang.diagnosis.close }}"></button>
+      <button
+        type="button"
+        class="btn-close btn-close-white position-absolute top-0 end-0 m-3"
+        data-bs-dismiss="modal"
+        aria-label="{{ lang.diagnosis.close }}"
+      ></button>
     </div>
   </div>
 </div>
 
 <div class="container-fluid dr py-4">
-
   <!-- ===== Hero ===== -->
   <div class="dr-hero">
     <div>
-      <h3><i class="bi bi-clipboard2-pulse-fill"></i> {{ lang.diagnosis.results_title }}</h3>
+      <h3>
+        <i class="bi bi-clipboard2-pulse-fill"></i> {{
+        lang.diagnosis.results_title }}
+      </h3>
       <p>{{ lang.diagnosis.results_description }}</p>
     </div>
     {% if results %}
     <div class="dr-stat">
-      <div class="n" data-count="{{ results|length }}">{{ results|length }}</div>
+      <div class="n" data-count="{{ results|length }}">
+        {{ results|length }}
+      </div>
       <div class="t">{{ lang.diagnosis.matches }}</div>
     </div>
     {% endif %}
@@ -41,65 +59,93 @@
 
   {% if results %}
   <div class="dr-list">
-    {% for result in results %}
-    {% set certainty = result.confidence %}
-    {% set level = 'high' if certainty >= 0.70 else ('mid' if certainty >= 0.40 else 'low') %}
-    {% set sev = result.severity_level or '' %}
+    {% for result in results %} {% set certainty = result.confidence %} {% set
+    level = 'high' if certainty >= 0.70 else ('mid' if certainty >= 0.40 else
+    'low') %} {% set sev = result.severity_level or '' %}
 
-    <article class="dr-card conf-{{ level }}" style="animation-delay: {{ [loop.index0, 5]|min * 0.08 }}s">
+    <article
+      class="dr-card conf-{{ level }}"
+      style="animation-delay: {{ [loop.index0, 5]|min * 0.08 }}s"
+    >
       {% if loop.first %}
-      <span class="dr-best"><i class="bi bi-trophy-fill"></i> {{ lang.diagnosis.best_match }}</span>
+      <span class="dr-best"
+        ><i class="bi bi-trophy-fill"></i> {{ lang.diagnosis.best_match }}</span
+      >
       {% endif %}
 
       <!-- Image -->
-      {% if result.image %}
-        {% set disease_img_src = result.image if ('http://' in result.image or 'https://' in result.image) else url_for('static', filename='images/diseases/' + result.image) %}
-        <button type="button" class="dr-img" data-bs-toggle="modal" data-bs-target="#imageModal"
-                data-src="{{ disease_img_src }}" data-caption="{{ result.name_kh }} - {{ result.name_eng }}"
-                aria-label="View image of {{ result.name_eng }}">
-          <img src="{{ disease_img_src }}" alt="{{ result.name_kh }} - {{ result.name_eng }}" loading="lazy">
-          <span class="zoom"><i class="bi bi-arrows-fullscreen"></i></span>
-        </button>
+      {% if result.image %} {% set disease_img_src = result.image if ('http://'
+      in result.image or 'https://' in result.image) else url_for('static',
+      filename='images/diseases/' + result.image) %}
+      <button
+        type="button"
+        class="dr-img"
+        data-bs-toggle="modal"
+        data-bs-target="#imageModal"
+        data-src="{{ disease_img_src }}"
+        data-caption="{{ result.name_kh }} - {{ result.name_eng }}"
+        aria-label="View image of {{ result.name_eng }}"
+      >
+        <img
+          src="{{ disease_img_src }}"
+          alt="{{ result.name_kh }} - {{ result.name_eng }}"
+          loading="lazy"
+        />
+        <span class="zoom"><i class="bi bi-arrows-fullscreen"></i></span>
+      </button>
       {% else %}
-        <div class="dr-img empty"><div><i class="bi bi-image"></i>{{ lang.diagnosis.no_image }}</div></div>
+      <div class="dr-img empty">
+        <div><i class="bi bi-image"></i>{{ lang.diagnosis.no_image }}</div>
+      </div>
       {% endif %}
 
       <!-- Main -->
       <div>
-        <h4 class="dr-name">{% if session.get('lang') == 'km' %}{{ result.name_kh }}{% else %}{{ result.name_eng or result.name_kh }}{% endif %}</h4>
-        {% if result.name_kh and result.name_eng and session.get('lang') != 'km' %}
+        <h4 class="dr-name">
+          {% if session.get('lang') == 'km' %}{{ result.name_kh }}{% else %}{{
+          result.name_eng or result.name_kh }}{% endif %}
+        </h4>
+        {% if result.name_kh and result.name_eng and session.get('lang') != 'km'
+        %}
         <div class="dr-name-en">{{ result.name_kh }}</div>
         {% elif result.name_kh and result.name_eng %}
         <div class="dr-name-en">{{ result.name_eng }}</div>
-        {% endif %}
-
-        {% if 'Very high' in sev or 'ខ្ពស់ណាស់' in sev %}
-          <span class="dr-pill sev-vhigh"><i class="bi bi-exclamation-octagon-fill"></i>{{ sev }}</span>
+        {% endif %} {% if 'Very high' in sev or 'ខ្ពស់ណាស់' in sev %}
+        <span class="dr-pill sev-vhigh"
+          ><i class="bi bi-exclamation-octagon-fill"></i>{{ sev }}</span
+        >
         {% elif 'High' in sev or 'ខ្ពស់' in sev %}
-          <span class="dr-pill sev-high"><i class="bi bi-exclamation-circle-fill"></i>{{ sev }}</span>
+        <span class="dr-pill sev-high"
+          ><i class="bi bi-exclamation-circle-fill"></i>{{ sev }}</span
+        >
         {% elif 'Medium' in sev or 'មធ្យម' in sev %}
-          <span class="dr-pill sev-medium"><i class="bi bi-exclamation-triangle-fill"></i>{{ sev }}</span>
+        <span class="dr-pill sev-medium"
+          ><i class="bi bi-exclamation-triangle-fill"></i>{{ sev }}</span
+        >
         {% else %}
-          <span class="dr-pill sev-low"><i class="bi bi-check-circle-fill"></i>{{ sev or 'N/A' }}</span>
-        {% endif %}
-
-        {% if result.explanation %}
-          <p class="dr-explain mt-3" id="ex-{{ loop.index }}">{{ result.explanation }}</p>
-          {% if result.explanation|length > 140 %}
-            <button type="button" class="dr-more" data-target="ex-{{ loop.index }}">{{ lang.diagnosis.read_more }}</button>
-          {% endif %}
-        {% endif %}
+        <span class="dr-pill sev-low"
+          ><i class="bi bi-check-circle-fill"></i>{{ sev or 'N/A' }}</span
+        >
+        {% endif %} {% if result.explanation %}
+        <p class="dr-explain mt-3" id="ex-{{ loop.index }}">
+          {{ result.explanation }}
+        </p>
+        {% if result.explanation|length > 140 %}
+        <button type="button" class="dr-more" data-target="ex-{{ loop.index }}">
+          {{ lang.diagnosis.read_more }}
+        </button>
+        {% endif %} {% endif %}
 
         <!-- Recommendation -->
         {% if result.recommendation %}
         <div class="dr-advice advice-{{ level }}">
-          {% if level == 'high' %}<i class="bi bi-check-circle-fill"></i>
-          {% elif level == 'mid' %}<i class="bi bi-exclamation-triangle-fill"></i>
+          {% if level == 'high' %}<i class="bi bi-check-circle-fill"></i> {%
+          elif level == 'mid' %}<i class="bi bi-exclamation-triangle-fill"></i>
           {% else %}<i class="bi bi-question-circle-fill"></i>{% endif %}
           <div>
             <div class="fw-semibold">{{ result.recommendation.message }}</div>
             {% if result.recommendation.warning %}
-              <div class="warn">{{ result.recommendation.warning }}</div>
+            <div class="warn">{{ result.recommendation.warning }}</div>
             {% endif %}
           </div>
         </div>
@@ -111,23 +157,34 @@
           <div class="head">
             <i class="bi bi-capsule-pill"></i>
             {{ lang.diagnosis.recommended_treatment }}:
-            <span class="fw-normal text-dark">{{ result.recommended_treatment.method }}</span>
+            <span class="fw-normal text-dark"
+              >{{ result.recommended_treatment.method }}</span
+            >
           </div>
           <div class="meta">
-            {{ lang.diagnosis.confidence }} {{ (certainty * 100) | round(1) }}% {{ lang.diagnosis.minimum_cf }}
-            {{ result.recommended_treatment.min_cf | round(1) }}%.
-            {{ lang.diagnosis.treatment_selection }}
+            {{ lang.diagnosis.confidence }} {{ (certainty * 100) | round(1) }}%
+            {{ lang.diagnosis.minimum_cf }} {{
+            result.recommended_treatment.min_cf | round(1) }}%. {{
+            lang.diagnosis.treatment_selection }}
           </div>
           <div class="meta">
-            {% if result.recommended_treatment.active_ingredient and result.recommended_treatment.active_ingredient != 'N/A' %}
-              {{ lang.diagnosis.active_ingredient }}: <code>{{ result.recommended_treatment.active_ingredient }}</code>
-            {% endif %}
-            {% if result.recommended_treatment.phi_days != 'N/A' %}
-              &nbsp;|&nbsp; {{ lang.diagnosis.phi }}: <strong>{{ result.recommended_treatment.phi_days }} {{ lang.diagnosis.days }}</strong>
+            {% if result.recommended_treatment.active_ingredient and
+            result.recommended_treatment.active_ingredient != 'N/A' %} {{
+            lang.diagnosis.active_ingredient }}:
+            <code>{{ result.recommended_treatment.active_ingredient }}</code> {%
+            endif %} {% if result.recommended_treatment.phi_days != 'N/A' %}
+            &nbsp;|&nbsp; {{ lang.diagnosis.phi }}:
+            <strong
+              >{{ result.recommended_treatment.phi_days }} {{
+              lang.diagnosis.days }}</strong
+            >
             {% endif %}
           </div>
           {% if result.recommended_treatment.safety_precautions %}
-          <div class="meta">{{ lang.diagnosis.safety }}: {{ result.recommended_treatment.safety_precautions }}</div>
+          <div class="meta">
+            {{ lang.diagnosis.safety }}: {{
+            result.recommended_treatment.safety_precautions }}
+          </div>
           {% endif %}
         </div>
         {% endif %}
@@ -135,14 +192,23 @@
         <!-- Actions -->
         <div class="dr-actions">
           {% if result.diagnosis_id %}
-          <a href="{{ url_for('user.diagnosis_explain', diagnosis_id=result.diagnosis_id) }}" class="dr-btn primary">
+          <a
+            href="{{ url_for('user.diagnosis_explain', diagnosis_id=result.diagnosis_id) }}"
+            class="dr-btn primary"
+          >
             <i class="bi bi-info-circle"></i> {{ lang.diagnosis.explanation }}
           </a>
           {% endif %}
-          <a href="{{ url_for('user.disease_treatment', disease_id=result.disease_id) }}" class="dr-btn">
+          <a
+            href="{{ url_for('user.disease_treatment', disease_id=result.disease_id) }}"
+            class="dr-btn"
+          >
             <i class="bi bi-capsule"></i> {{ lang.diagnosis.treatments }}
           </a>
-          <a href="{{ url_for('user.disease_prevention', disease_id=result.disease_id) }}" class="dr-btn">
+          <a
+            href="{{ url_for('user.disease_prevention', disease_id=result.disease_id) }}"
+            class="dr-btn"
+          >
             <i class="bi bi-shield-check"></i> {{ lang.diagnosis.prevention }}
           </a>
         </div>
@@ -154,9 +220,9 @@
           <span>{{ (certainty * 100) | round(1) }}%</span>
         </div>
         <div class="lbl">
-          {% if level == 'high' %}{{ lang.diagnosis.high_confidence }}
-          {% elif level == 'mid' %}{{ lang.diagnosis.medium_confidence }}
-          {% else %}{{ lang.diagnosis.low_confidence }}{% endif %}
+          {% if level == 'high' %}{{ lang.diagnosis.high_confidence }} {% elif
+          level == 'mid' %}{{ lang.diagnosis.medium_confidence }} {% else %}{{
+          lang.diagnosis.low_confidence }}{% endif %}
         </div>
       </div>
     </article>
@@ -164,7 +230,9 @@
   </div>
 
   <div class="dr-footer">
-    <span class="dr-note"><i class="bi bi-info-circle"></i> {{ lang.diagnosis.guidance }}</span>
+    <span class="dr-note"
+      ><i class="bi bi-info-circle"></i> {{ lang.diagnosis.guidance }}</span
+    >
     <a href="{{ url_for('user.diagnosis_input') }}" class="dr-btn">
       <i class="bi bi-arrow-left"></i> {{ lang.diagnosis.back_to_diagnosis }}
     </a>
@@ -175,9 +243,7 @@
   <div class="dr-empty">
     <i class="bi bi-search big"></i>
     <h5 class="fw-bold mt-3">{{ lang.diagnosis.no_match_title }}</h5>
-    <p class="text-muted mb-4">
-      {{ lang.diagnosis.no_match_description }}
-    </p>
+    <p class="text-muted mb-4">{{ lang.diagnosis.no_match_description }}</p>
     <a href="{{ url_for('user.diagnosis_input') }}" class="dr-btn primary">
       <i class="bi bi-arrow-repeat"></i> {{ lang.diagnosis.try_again }}
     </a>
@@ -186,30 +252,35 @@
 </div>
 
 <script>
-document.addEventListener('DOMContentLoaded', function () {
-  // Fill confidence rings (CSS transition animates them)
-  requestAnimationFrame(() => {
-    document.querySelectorAll('.dr-ring').forEach(r => r.style.setProperty('--pct', r.dataset.pct));
-  });
+  document.addEventListener("DOMContentLoaded", function () {
+    // Fill confidence rings (CSS transition animates them)
+    requestAnimationFrame(() => {
+      document
+        .querySelectorAll(".dr-ring")
+        .forEach((r) => r.style.setProperty("--pct", r.dataset.pct));
+    });
 
-  // Image modal
-  const modalEl = document.getElementById('imageModal');
-  modalEl.addEventListener('show.bs.modal', e => {
-    const t = e.relatedTarget;
-    if (!t) return;
-    document.getElementById('modalImage').src = t.dataset.src;
-    document.getElementById('modalImage').alt = t.dataset.caption || '';
-    document.getElementById('modalCaption').textContent = t.dataset.caption || '';
-  });
+    // Image modal
+    const modalEl = document.getElementById("imageModal");
+    modalEl.addEventListener("show.bs.modal", (e) => {
+      const t = e.relatedTarget;
+      if (!t) return;
+      document.getElementById("modalImage").src = t.dataset.src;
+      document.getElementById("modalImage").alt = t.dataset.caption || "";
+      document.getElementById("modalCaption").textContent =
+        t.dataset.caption || "";
+    });
 
-  // Read more / less
-  document.querySelectorAll('.dr-more').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const p = document.getElementById(btn.dataset.target);
-      const open = p.classList.toggle('open');
-      btn.textContent = open ? '{{ lang.diagnosis.show_less }}' : '{{ lang.diagnosis.read_more }}';
+    // Read more / less
+    document.querySelectorAll(".dr-more").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const p = document.getElementById(btn.dataset.target);
+        const open = p.classList.toggle("open");
+        btn.textContent = open
+          ? "{{ lang.diagnosis.show_less }}"
+          : "{{ lang.diagnosis.read_more }}";
+      });
     });
   });
-});
 </script>
 {% endblock %}
