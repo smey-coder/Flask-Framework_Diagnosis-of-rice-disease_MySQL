@@ -439,34 +439,6 @@ def save_diagnosis_history(
 
 
         # =====================================================
-        # INSERT SQL
-        # =====================================================
-
-        insert_sql = text("""
-            INSERT INTO tbl_diagnosis_history (
-                user_id,
-                user_name,
-                disease_id,
-                confidence,
-                monitoring_id,
-                selected_symptoms,
-                status,
-                created_at
-            )
-            VALUES (
-                :user_id,
-                :user_name,
-                :disease_id,
-                :confidence,
-                :monitoring_id,
-                :selected_symptoms,
-                :status,
-                NOW()
-            )
-        """)
-
-
-        # =====================================================
         # SELECTED SYMPTOMS
         # =====================================================
 
@@ -477,56 +449,32 @@ def save_diagnosis_history(
                 []
             )
         )
-
-
         # =====================================================
         # STORE CREATED IDS
         # =====================================================
 
         diagnosis_ids = []
-
-
         # =====================================================
         # INSERT
         # =====================================================
 
         for disease_id, data in conclusions.items():
-
             confidence = data.get(
                 "certainty",
                 0.0
             )
-
-
-            result = db.session.execute(
-                insert_sql,
-                {
-                    "user_id": current_user.id,
-
-                    "user_name": current_user.username,
-
-                    "disease_id": disease_id,
-
-                    "confidence": confidence,
-
-                    "monitoring_id": monitoring_id,
-
-                    "selected_symptoms": selected_symptoms,
-
-                    "status": "Completed"
-                }
+            diagnosis = DiagnosisHistoryTable(
+                user_id=current_user.id,
+                user_name=current_user.username,
+                disease_id=disease_id,
+                confidence=confidence,
+                monitoring_id=monitoring_id,
+                selected_symptoms=selected_symptoms,
+                status="Completed"
             )
-
-
-            # ===============================================
-            # GET INSERTED ID
-            # ===============================================
-
-            diagnosis_ids.append(
-                result.lastrowid
-            )
-
-
+            db.session.add(diagnosis)
+            db.session.flush()
+            diagnosis_ids.append(diagnosis.id)
         # =====================================================
         # COMMIT
         # =====================================================

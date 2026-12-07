@@ -1,0 +1,1 @@
+python -m flask --app run:app run --host=192.168.100.39 --port=5000
