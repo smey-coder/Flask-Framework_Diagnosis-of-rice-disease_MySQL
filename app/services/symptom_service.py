@@ -219,9 +219,7 @@ class SymptomService:
                         is_deleted=False,
                     )
                 )
-
             db.session.commit()
-
             # 4. Audit log
             log_audit(
                 "CREATE",
@@ -237,9 +235,7 @@ class SymptomService:
                     "is_active": symptom.is_active,
                 },
             )
-
             return symptom
-
         except SQLAlchemyError as e:
             db.session.rollback()
             if filename:
@@ -251,9 +247,7 @@ class SymptomService:
             if filename:
                 delete_image(filename)
             raise e
-
     # ---------- UPDATE ---------- #
-
     @staticmethod
     def update_symptom(
         symptom_id: int, data: dict, image_file=None
@@ -355,7 +349,6 @@ class SymptomService:
         symptom = SymptomsTable.query.get(symptom_id)
         if not symptom:
             raise ValueError("Symptom not found.")
-
         before_data = {
             "name_kh": symptom.name_kh,
             "name_eng": symptom.name_eng,
@@ -364,10 +357,13 @@ class SymptomService:
             "image": symptom.image,
             "is_active": symptom.is_active,
         }
-
         image_filename = symptom.image
-
         try:
+            #Remove related UserNotification entries before deleting the symptom
+            UserNotification.query.filter_by(symptom_id=symptom.id).update(
+                {UserNotification.symptom_id: None},
+                synchronize_session=False,
+            )
             db.session.delete(symptom)
             db.session.commit()
 
