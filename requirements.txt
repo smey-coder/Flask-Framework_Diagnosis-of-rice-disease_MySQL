@@ -24,7 +24,7 @@ Jinja2             == 3.1.6
 MarkupSafe         == 3.0.3
 multidict          == 6.7.0
 mysqlclient        == 2.2.7
-pip                == 25.3
+# pip                == 25.3
 propcache          == 0.4.1
 PyJWT              == 2.10.1
 PyMySQL            == 1.1.2
@@ -42,3 +42,13 @@ cloudinary         == 1.46.2
 Authlib            == 1.9.5
 Flask-Migrate      == 4.1.0
 
+flask>=3.0
+waitress
+torch
+torchvision
+transformers>=4.40
+scikit-learn==1.6.1
+joblib
+pillow
+numpy
+pandas

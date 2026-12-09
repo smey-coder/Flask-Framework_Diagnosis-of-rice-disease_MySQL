@@ -1,13 +1,10 @@
 {% extends "layouts/user_layout/user.html" %}
-{% block title %}Diagnosis{% endblock %}
+{% set is_km = session.get('lang') == 'km' %}
+{% block title %}{{ 'រោគវិនិច្ឆ័យជំងឺស្រូវ' if is_km else 'Diagnosis' }}{% endblock %}
 
 {% block content %}
-<link
-  rel="stylesheet"
-  href="{{ url_for('static', filename='css/diagnosis_page/index.css') }}"
-/>
-<!-- <style>
-</style> -->
+<link rel="stylesheet" href="{{ url_for('static', filename='css/diagnosis_page/index.css') }}" />
+
 <!-- Image zoom modal -->
 <div class="modal fade dg-modal dg" id="imageModal" tabindex="-1" aria-labelledby="imageModalLabel" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered modal-lg">
@@ -47,14 +44,14 @@
           <img src="https://www.oknha.news/wp-content/uploads/2023/05/image-287.png" class="d-block w-100" alt="Rice Field 1">
           <div class="carousel-caption text-start d-none d-md-block">
             <h5 class="fw-bold text-white mb-1"><i class="bi bi-shield-check me-2"></i> Rice Health Monitoring</h5>
-            <p class="small text-white-50 mb-0">Select symptoms accurately to identify diseases early and preserve crop yield.</p>
+            <p class="small text-white-50 mb-0">Select symptoms or scan a photo to identify diseases early and preserve crop yield.</p>
           </div>
         </div>
         <div class="carousel-item">
           <img src="{{ url_for('static', filename='images/intro.png') }}" class="d-block w-100" alt="Rice Field 2">
           <div class="carousel-caption text-start d-none d-md-block">
             <h5 class="fw-bold text-white mb-1"><i class="bi bi-search me-2"></i> Expert Diagnosis System</h5>
-            <p class="small text-white-50 mb-0">Powered by automated symptom matching to give quick control treatments.</p>
+            <p class="small text-white-50 mb-0">Powered by AI photo scanning and symptom matching for quick treatments.</p>
           </div>
         </div>
         <div class="carousel-item">
@@ -72,136 +69,169 @@
   <div class="dg-hero">
     <div>
       <h3><i class="bi bi-heart-pulse-fill"></i> {{ lang.diagnosis.disease_diagnosis }}</h3>
-      <p>{{ lang.diagnosis.Please_select_symptoms_to_diagnose_rice_disease }}</p>
+      <p>{{ 'ជ្រើសរើសវិធីវិភាគជំងឺស្រូវដែលងាយស្រួលសម្រាប់អ្នក (ស្កេនរូបភាព ឬ ជ្រើសរើសរោគសញ្ញា)' if is_km else 'Choose your preferred diagnosis method: scan a leaf photo with AI or select symptoms.' }}</p>
     </div>
-    <div class="dg-counter"><i class="bi bi-check2-circle fs-5"></i> {{ lang.diagnosis.selected_count }}: <b id="selectedCounter">0</b></div>
+    <div class="dg-counter" id="dgCounterBox">
+      <i class="bi bi-check2-circle fs-5"></i> {{ lang.diagnosis.selected_count }}: <b id="selectedCounter">0</b>
+    </div>
   </div>
 
-  <!-- Steps -->
-  <div class="dg-steps">
-    <div class="dg-step on" id="step1"><span class="n">1</span><div>{{ lang.diagnosis.selected }}<small>{{ lang.diagnosis.step_select }}</small></div></div>
-    <div class="dg-step" id="step2"><span class="n">2</span><div>{{ lang.diagnosis.diagnose }}<small>{{ lang.diagnosis.step_diagnose }}</small></div></div>
-    <div class="dg-step"><span class="n"><i class="bi bi-clipboard2-check"></i></span><div>{{ lang.diagnosis.results_title }}<small>{{ lang.diagnosis.step_results }}</small></div></div>
+  <!-- 2 Mode Cards -->
+  <div class="dg-method-grid" role="tablist">
+    <button type="button" id="btnModeScan" class="dg-method-card" onclick="switchDiagMode('scan')">
+      <span class="dg-method-ico"><i class="bi bi-camera-fill"></i></span>
+      <span class="dg-method-info">
+        <span class="dg-method-title">
+          <span>{{ 'ស្កេនរូបភាពដោយ AI' if is_km else 'AI Photo Scan' }}</span>
+          <span class="dg-method-badge">{{ 'លឿន និងងាយស្រួល' if is_km else 'Quick & Easy' }}</span>
+        </span>
+        <span class="dg-method-sub d-block">
+          {{ 'ថត ឬបញ្ចូលរូបស្លឹកស្រូវ ដើម្បីដឹងឈ្មោះជំងឺភ្លាមៗ' if is_km else 'Take or upload a rice leaf photo for instant AI diagnosis' }}
+        </span>
+      </span>
+      <span class="dg-method-check"><i class="bi bi-check-lg"></i></span>
+    </button>
+
+    <button type="button" id="btnModeSymptom" class="dg-method-card active" onclick="switchDiagMode('symptom')">
+      <span class="dg-method-ico"><i class="bi bi-clipboard2-check-fill"></i></span>
+      <span class="dg-method-info">
+        <span class="dg-method-title">
+          <span>{{ 'វិភាគតាមរោគសញ្ញា' if is_km else 'Symptom Diagnosis' }}</span>
+        </span>
+        <span class="dg-method-sub d-block">
+          {{ 'ចុចជ្រើសរើសរោគសញ្ញាដែលឃើញលើដើម ឬស្លឹកស្រូវ' if is_km else 'Select observed symptoms on leaves, stems, or panicles' }}
+        </span>
+      </span>
+      <span class="dg-method-check"><i class="bi bi-check-lg"></i></span>
+    </button>
   </div>
 
-  <!-- Farmer note -->
-  <details class="dg-note" open>
-    <summary>
-      <span class="ico"><i class="bi bi-lightbulb-fill"></i></span>
-      {{ lang.diagnosis.farmer_note }}
-      <i class="bi bi-chevron-down chev"></i>
-    </summary>
-    <ul>
-      <li>{{ lang.diagnosis.farmer_note_1 }}</li>
-      <li>{{ lang.diagnosis.farmer_note_2 }}</li>
-      <li>{{ lang.diagnosis.farmer_note_3 }}</li>
-    </ul>
-  </details>
+  <!-- TAB 1: AI IMAGE SCAN (Separated HTML file) -->
+  {% include "partials/scan_ai_tab.html" %}
 
-  <form method="POST" id="diagnosisForm">
-    {{ form.hidden_tag() }}
-
-    <!-- Toolbar -->
-    <div class="dg-toolbar">
-      <div class="dg-field">
-        <i class="bi bi-search lead"></i>
-        <input type="text" id="symptomSearch" placeholder="{{ lang.diagnosis.search_placeholder }}" autocomplete="off">
-        <button type="button" class="clear" id="clearSearch" aria-label="{{ lang.diagnosis.reset }}"><i class="bi bi-x-circle-fill"></i></button>
-      </div>
-      <div class="dg-field">
-        <i class="bi bi-funnel-fill lead"></i>
-        <select id="groupFilter" aria-label="Filter by group">
-          <option value="all" selected>{{ lang.diagnosis.all_groups }}</option>
-          {% for group in grouped_symptoms.keys() %}
-          <option value="{{ group }}">{{ group }}</option>
-          {% endfor %}
-        </select>
-      </div>
-      <div class="dg-tabs" role="group" aria-label="View">
-        <button type="button" class="filter-btn active" data-filter="all">{{ lang.diagnosis.all }}</button>
-        <button type="button" class="filter-btn" data-filter="selected">{{ lang.diagnosis.selected }}</button>
-      </div>
+  <!-- TAB 2: SYMPTOM DIAGNOSIS -->
+  <div id="tabSymptom">
+    <div class="dg-steps">
+      <div class="dg-step on" id="step1"><span class="n">1</span><div>{{ lang.diagnosis.selected }}<small>{{ lang.diagnosis.step_select }}</small></div></div>
+      <div class="dg-step" id="step2"><span class="n">2</span><div>{{ lang.diagnosis.diagnose }}<small>{{ lang.diagnosis.step_diagnose }}</small></div></div>
+      <div class="dg-step"><span class="n"><i class="bi bi-clipboard2-check"></i></span><div>{{ lang.diagnosis.results_title }}<small>{{ lang.diagnosis.step_results }}</small></div></div>
     </div>
 
-    <!-- Selected tray -->
-    <div class="dg-tray" id="selectedBox">
-      <div class="dg-tray-head">
-        <span><i class="bi bi-tags-fill me-1"></i> {{ lang.diagnosis.selected_symptoms }}</span>
-        <button type="button" id="clearAllBtn"><i class="bi bi-trash3 me-1"></i>{{ lang.diagnosis.clear_all }}</button>
-      </div>
-      <div class="dg-tags" id="selectedList"></div>
-    </div>
+    <details class="dg-note" open>
+      <summary>
+        <span class="ico"><i class="bi bi-lightbulb-fill"></i></span>
+        {{ lang.diagnosis.farmer_note }}
+        <i class="bi bi-chevron-down chev"></i>
+      </summary>
+      <ul>
+        <li>{{ lang.diagnosis.farmer_note_1 }}</li>
+        <li>{{ lang.diagnosis.farmer_note_2 }}</li>
+        <li>{{ lang.diagnosis.farmer_note_3 }}</li>
+      </ul>
+    </details>
 
-    <!-- Symptom groups -->
-    <div id="symptomContainer">
-      {% for group, symptoms in grouped_symptoms.items() %}
-      {% if symptoms %}
-      <section class="dg-group symptom-group" data-group-name="{{ group }}">
-        <div class="dg-group-head">
-          <h6>{{ group }}</h6>
-          <span class="bar"></span>
-          <span class="cnt"><span class="group-sel">0</span>/{{ symptoms|length }}</span>
+    <form method="POST" id="diagnosisForm">
+      {{ form.hidden_tag() }}
+
+      <div class="dg-toolbar">
+        <div class="dg-field">
+          <i class="bi bi-search lead"></i>
+          <input type="text" id="symptomSearch" placeholder="{{ lang.diagnosis.search_placeholder }}" autocomplete="off">
+          <button type="button" class="clear" id="clearSearch" aria-label="{{ lang.diagnosis.reset }}"><i class="bi bi-x-circle-fill"></i></button>
         </div>
+        <div class="dg-field">
+          <i class="bi bi-funnel-fill lead"></i>
+          <select id="groupFilter" aria-label="Filter by group">
+            <option value="all" selected>{{ lang.diagnosis.all_groups }}</option>
+            {% for group in grouped_symptoms.keys() %}
+            <option value="{{ group }}">{{ group }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="dg-tabs" role="group" aria-label="View">
+          <button type="button" class="filter-btn active" data-filter="all">{{ lang.diagnosis.all }}</button>
+          <button type="button" class="filter-btn" data-filter="selected">{{ lang.diagnosis.selected }}</button>
+        </div>
+      </div>
 
-        <div class="dg-grid">
-          {% for s in symptoms %}
-          {% set is_checked = s.id in (form.symptoms.data or []) %}
-          <div class="symptom-item">
-            <label class="dg-card {% if is_checked %}selected{% endif %}" for="symptom_{{ s.id }}" data-name-kh="{{ s.name_kh }}" data-name-en="{{ s.name_eng or s.name_kh }}">
-              <input class="symptom-checkbox" type="checkbox" name="{{ form.symptoms.name }}" value="{{ s.id }}" id="symptom_{{ s.id }}" {% if is_checked %}checked{% endif %}>
+      <div class="dg-tray" id="selectedBox">
+        <div class="dg-tray-head">
+          <span><i class="bi bi-tags-fill me-1"></i> {{ lang.diagnosis.selected_symptoms }}</span>
+          <button type="button" id="clearAllBtn"><i class="bi bi-trash3 me-1"></i>{{ lang.diagnosis.clear_all }}</button>
+        </div>
+        <div class="dg-tags" id="selectedList"></div>
+      </div>
 
-              {% if s.image %}
-                {% set img_src = s.image if ('http://' in s.image or 'https://' in s.image) else url_for('static', filename='images/symptoms/' + s.image) %}
-                <button type="button" class="dg-thumb" data-bs-toggle="modal" data-bs-target="#imageModal"
-                        data-img-src="{{ img_src }}"
-                        data-img-title="{{ s.name_kh }}{% if s.name_eng %} - {{ s.name_eng }}{% endif %}"
-                        aria-label="Zoom image of {{ s.name_kh }}">
-                  <img src="{{ img_src }}" alt="{{ s.name_kh }}{% if s.name_eng %} - {{ s.name_eng }}{% endif %}" loading="lazy">
-                  <span class="zoom"><i class="bi bi-zoom-in"></i></span>
-                </button>
-              {% else %}
-                <span class="dg-thumb" title="គ្មានរូបភាពរោគសញ្ញា"><i class="bi bi-bug-fill"></i></span>
-              {% endif %}
-
-              <span class="dg-text symptom-label">
-                {% if session.get('lang') == 'km' %}
-                  <span class="kh">{{ s.name_kh }}</span>
-                {% else %}
-                  <span class="en">{{ s.name_eng or s.name_kh }}</span>
-                {% endif %}
-              </span>
-
-              <span class="dg-check"><i class="bi bi-check-lg"></i></span>
-            </label>
+      <div id="symptomContainer">
+        {% for group, symptoms in grouped_symptoms.items() %}
+        {% if symptoms %}
+        <section class="dg-group symptom-group" data-group-name="{{ group }}">
+          <div class="dg-group-head">
+            <h6>{{ group }}</h6>
+            <span class="bar"></span>
+            <span class="cnt"><span class="group-sel">0</span>/{{ symptoms|length }}</span>
           </div>
-          {% endfor %}
+
+          <div class="dg-grid">
+            {% for s in symptoms %}
+            {% set is_checked = s.id in (form.symptoms.data or []) %}
+            <div class="symptom-item">
+              <label class="dg-card {% if is_checked %}selected{% endif %}" for="symptom_{{ s.id }}" data-name-kh="{{ s.name_kh }}" data-name-en="{{ s.name_eng or s.name_kh }}">
+                <input class="symptom-checkbox" type="checkbox" name="{{ form.symptoms.name }}" value="{{ s.id }}" id="symptom_{{ s.id }}" {% if is_checked %}checked{% endif %}>
+
+                {% if s.image %}
+                  {% set img_src = s.image if ('http://' in s.image or 'https://' in s.image) else url_for('static', filename='images/symptoms/' + s.image) %}
+                  <button type="button" class="dg-thumb" data-bs-toggle="modal" data-bs-target="#imageModal"
+                          data-img-src="{{ img_src }}"
+                          data-img-title="{{ s.name_kh }}{% if s.name_eng %} - {{ s.name_eng }}{% endif %}"
+                          aria-label="Zoom image of {{ s.name_kh }}">
+                    <img src="{{ img_src }}" alt="{{ s.name_kh }}{% if s.name_eng %} - {{ s.name_eng }}{% endif %}" loading="lazy">
+                    <span class="zoom"><i class="bi bi-zoom-in"></i></span>
+                  </button>
+                {% else %}
+                  <span class="dg-thumb" title="គ្មានរូបភាពរោគសញ្ញា"><i class="bi bi-bug-fill"></i></span>
+                {% endif %}
+
+                <span class="dg-text symptom-label">
+                  {% if is_km %}
+                    <span class="kh">{{ s.name_kh }}</span>
+                  {% else %}
+                    <span class="en">{{ s.name_eng or s.name_kh }}</span>
+                  {% endif %}
+                </span>
+
+                <span class="dg-check"><i class="bi bi-check-lg"></i></span>
+              </label>
+            </div>
+            {% endfor %}
+          </div>
+        </section>
+        {% endif %}
+        {% endfor %}
+
+        <div class="dg-empty" id="noResults">
+          <i class="bi bi-search"></i>
+          <h6 class="fw-bold mt-3">{{ lang.diagnosis.no_symptoms_found }}</h6>
+          <p class="small mb-0">{{ lang.diagnosis.search_another }}</p>
         </div>
-      </section>
-      {% endif %}
-      {% endfor %}
-
-      <div class="dg-empty" id="noResults">
-        <i class="bi bi-search"></i>
-        <h6 class="fw-bold mt-3">{{ lang.diagnosis.no_symptoms_found }}</h6>
-        <p class="small mb-0">{{ lang.diagnosis.search_another }}</p>
       </div>
-    </div>
 
-    <!-- Sticky actions -->
-    <div class="dg-actions">
-      <button type="button" class="dg-btn" id="resetBtn"><i class="bi bi-arrow-counterclockwise"></i> {{ lang.diagnosis.reset }}</button>
-      <span class="hint" id="actionHint"></span>
-      <button type="submit" class="dg-btn primary" id="diagnosisBtn" disabled>
-        <span class="spinner-border spinner-border-sm d-none" id="btnSpinner" role="status" aria-hidden="true"></span>
-        <i class="bi bi-search" id="btnIcon"></i>
-        <span id="btnText">{{ lang.diagnosis.diagnose }}</span>
-      </button>
-    </div>
-  </form>
+      <div class="dg-actions">
+        <button type="button" class="dg-btn" id="resetBtn"><i class="bi bi-arrow-counterclockwise"></i> {{ lang.diagnosis.reset }}</button>
+        <span class="hint" id="actionHint"></span>
+        <button type="submit" class="dg-btn primary" id="diagnosisBtn" disabled>
+          <span class="spinner-border spinner-border-sm d-none" id="btnSpinner" role="status" aria-hidden="true"></span>
+          <i class="bi bi-search" id="btnIcon"></i>
+          <span id="btnText">{{ lang.diagnosis.diagnose }}</span>
+        </button>
+      </div>
+    </form>
+  </div>
 </div>
 
 <script>
 document.addEventListener('DOMContentLoaded', function () {
+  const IS_KM = {{ 'true' if is_km else 'false' }};
   const form = document.getElementById('diagnosisForm');
   const checkboxes = document.querySelectorAll('.symptom-checkbox');
   const submitBtn = document.getElementById('diagnosisBtn');
@@ -226,9 +256,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
   function labelOf(cb) {
     const card = cb.closest('.dg-card');
-    return document.documentElement.lang === 'km'
-      ? card.dataset.nameKh
-      : (card.dataset.nameEn || card.dataset.nameKh);
+    return IS_KM ? card.dataset.nameKh : (card.dataset.nameEn || card.dataset.nameKh);
   }
 
   function applyFilters() {
@@ -291,7 +319,6 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   checkboxes.forEach(cb => cb.addEventListener('change', refresh));
-
   document.getElementById('clearAllBtn').addEventListener('click', () => {
     checkboxes.forEach(cb => cb.checked = false);
     refresh();
@@ -317,7 +344,6 @@ document.addEventListener('DOMContentLoaded', function () {
   groupFilter.addEventListener('change', applyFilters);
   clearSearchBtn.addEventListener('click', () => { searchInput.value = ''; searchInput.focus(); applyFilters(); });
 
-  // Zoom modal (thumbnail is a button, so it never toggles the card)
   document.getElementById('imageModal').addEventListener('show.bs.modal', e => {
     const t = e.relatedTarget;
     if (!t) return;
@@ -325,7 +351,6 @@ document.addEventListener('DOMContentLoaded', function () {
     document.getElementById('imageModalLabel').textContent = t.dataset.imgTitle || 'Symptom Preview';
   });
 
-  // Submit: scanning state
   form.addEventListener('submit', e => {
     if (scanning || document.querySelectorAll('.symptom-checkbox:checked').length === 0) { e.preventDefault(); return; }
     scanning = true;
@@ -337,9 +362,7 @@ document.addEventListener('DOMContentLoaded', function () {
     overlay.classList.add('show');
   });
 
-  // Returning with the back button: clear scanning state
   window.addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
-
   refresh();
 });
 </script>

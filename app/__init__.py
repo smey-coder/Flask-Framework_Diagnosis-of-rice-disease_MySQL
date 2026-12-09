@@ -1,21 +1,24 @@
 import importlib
+import os
+import json
 from flask import Flask, redirect, render_template, request, session, url_for
 from flask_login import current_user
+from dotenv import load_dotenv
 from config import Config
 from extensions import db, csrf, login_manager, mail, oauth, migrate
 from app.models.user import UserTable
-from dotenv import load_dotenv
-import os
-import json
+
 
 def create_app(config_class: type[Config] = Config):
-    
+
     load_dotenv()
     app = Flask(__name__)
 
     # ================= BASIC CONFIG =================
     app.secret_key = os.environ.get("SECRET_KEY", "dev_secret_key")
     app.config.from_object(config_class)
+    app.config["MAX_CONTENT_LENGTH"] = 64 * 1024 * 1024  # អនុញ្ញាត Upload រូបធំ (64MB)
+    app.json.ensure_ascii = False                        # បង្ហាញអក្សរខ្មែរក្នុង JSON
 
     # ================= INIT EXTENSIONS =================
     db.init_app(app)
@@ -40,22 +43,21 @@ def create_app(config_class: type[Config] = Config):
     @login_manager.user_loader
     def load_user(user_id: int):
         return UserTable.query.get(int(user_id))
+
     # ================= LANGUAGE GLOBAL =================
     @app.context_processor
     def inject_lang():
-        # Load translations directly
         translations = {}
         base_path = os.path.join(app.root_path, '..', 'translations')
-        
+
         try:
             with open(os.path.join(base_path, 'en.json'), 'r', encoding='utf-8') as f:
                 translations['en'] = json.load(f)
             with open(os.path.join(base_path, 'km.json'), 'r', encoding='utf-8') as f:
                 translations['km'] = json.load(f)
-        except Exception as e:
-            # Fallback to empty dicts
+        except Exception:
             translations = {'en': {}, 'km': {}}
-        
+
         lang_code = session.get("lang", "en")
         lang = translations.get(lang_code, translations.get('en', {}))
         return dict(lang=lang)
@@ -68,23 +70,13 @@ def create_app(config_class: type[Config] = Config):
         if lang in ['en', 'km']:
             session['lang'] = lang
 
-        # IMPORTANT: force reload
         return redirect(request.referrer or url_for('home'))
 
     # ================= HOME REDIRECT =================
     @app.route("/")
     def home():
-        #version old
-        # if current_user.is_authenticated:
-        #     if current_user.has_role("Admin"):
-        #         return redirect(url_for("admin.dashboard"))
-        #     elif current_user.has_role("Expert"):
-        #         return redirect(url_for("admin.dashboard"))
-        #     else:
-        #         return redirect(url_for("user.dashboard"))
-        # return redirect(url_for("auth.login"))
         return render_template('public/home.html')
-    
+
     # ================= REGISTER BLUEPRINTS =================
     from app.routes.user_routes import user_bp
     from app.routes.role_routes import role_bp
@@ -106,14 +98,16 @@ def create_app(config_class: type[Config] = Config):
     from app.routes.user_route.field_crop_routes import field_crop_bp
     from app.routes.user_route.crop_monitoring_routes import crop_monitoring_bp
     from app.routes.user_route.treatment_history import treatment_history_bp
-    #Admin and Expert
+    # Admin and Expert
     from app.routes.profile_routes import profile_bp
-    #User
-    from app.routes.user_route.profile_routes_user import profile_user_bp 
+    # User
+    from app.routes.user_route.profile_routes_user import profile_user_bp
     from app.routes.growth_stage import growth_stage_bp
     from app.routes.rice_variety_routes import rice_variety_bp
     from app.routes.public import public_bp
-  
+    # ScanAI
+    from app.routes.scan_routes import scan_bp
+
     app.register_blueprint(user_bp)
     app.register_blueprint(role_bp)
     app.register_blueprint(permission_bp)
@@ -139,6 +133,7 @@ def create_app(config_class: type[Config] = Config):
     app.register_blueprint(profile_user_bp)
     app.register_blueprint(growth_stage_bp)
     app.register_blueprint(rice_variety_bp)
+    app.register_blueprint(scan_bp)
 
     # ================= CREATE TABLES =================
     # with app.app_context():
