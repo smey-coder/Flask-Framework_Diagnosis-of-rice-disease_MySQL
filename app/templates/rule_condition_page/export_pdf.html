@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="km">
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: 'KhmerPDF'; src: url('static/fonts/NotoSansKhmer-Regular.ttf'); }
+  @page { size: A4 landscape; margin: 14mm 12mm 16mm;
+    @bottom-right { content: "Page " counter(page) " / " counter(pages); font-size: 9px; color: #6b7a70; }
+    @bottom-left  { content: "Rice Disease Diagnosis System"; font-size: 9px; color: #6b7a70; } }
+  * { box-sizing: border-box; }
+  body { font-family: 'KhmerPDF', 'Noto Sans Khmer', 'Battambang', Arial, sans-serif; font-size: 10.5px; color: #1d2b22; margin: 0; }
+
+  .head { background: #1f5c39; color: #fff; padding: 12px 16px; border-radius: 8px; margin-bottom: 10px; }
+  .head h1 { margin: 0; font-size: 17px; }
+  .head p { margin: 4px 0 0; font-size: 10px; opacity: .85; }
+
+  .stats { width: 100%; border-collapse: separate; border-spacing: 8px 0; margin: 0 -8px 10px; }
+  .stats td { border: 1px solid #e3ebe5; border-left: 4px solid #2f7d4f; border-radius: 6px; padding: 6px 10px; }
+  .stats b { font-size: 15px; display: block; }
+  .stats span { color: #6b7a70; font-size: 9px; }
+  .filters { margin-bottom: 8px; color: #6b7a70; font-size: 9.5px; }
+
+  /* one block per rule */
+  .rule { border: 1px solid #cfe3d6; border-radius: 8px; margin-bottom: 10px; page-break-inside: avoid; overflow: hidden; }
+  .rule-head { background: #e8f4ec; padding: 8px 10px; }
+  .rule-head table { width: 100%; border-collapse: collapse; }
+  .rule-head td { border: 0; padding: 0 6px 0 0; vertical-align: middle; background: none !important; }
+  .dimg { width: 58px; height: 44px; object-fit: cover; border-radius: 5px; border: 1px solid #cfe3d6; }
+  .dname { font-size: 12.5px; font-weight: bold; color: #1f5c39; }
+  .den { color: #6b7a70; font-size: 9.5px; }
+  .badge { display: inline-block; background: #2b6cb0; color: #fff; border-radius: 10px; padding: 2px 9px; font-size: 9.5px; font-weight: bold; }
+  .cf { color: #6b7a70; font-size: 9px; margin-top: 3px; }
+
+  table.items { width: 100%; border-collapse: collapse; }
+  .items th { background: #2f7d4f; color: #fff; text-align: left; padding: 5px 8px; font-size: 9.5px; }
+  .items td { padding: 5px 8px; border-bottom: 1px solid #e3ebe5; vertical-align: middle; }
+  .items tr:nth-child(even) td { background: #f6faf7; }
+  .items tr:last-child td { border-bottom: 0; }
+  .simg { width: 34px; height: 26px; object-fit: cover; border-radius: 3px; border: 1px solid #e3ebe5; }
+  .en { color: #6b7a70; font-size: 9px; }
+  .on  { color: #1f5c39; font-weight: bold; }
+  .off { color: #a62a1f; font-weight: bold; }
+  .muted { color: #6b7a70; }
+</style>
+</head>
+<body>
+  <div class="head">
+    <h1>របាយការណ៍លក្ខខណ្ឌច្បាប់ / Rule Conditions Report</h1>
+    <p>បង្កើតនៅ (Generated): {{ generated_at }}</p>
+  </div>
+
+  <table class="stats"><tr>
+    <td><b>{{ total }}</b><span>លក្ខខណ្ឌ (Conditions)</span></td>
+    <td><b>{{ rule_count }}</b><span>ច្បាប់ (Rules)</span></td>
+    <td><b>{{ disease_count }}</b><span>ជំងឺ (Diseases)</span></td>
+    <td><b>{{ active_count }}</b><span>សកម្ម (Active)</span></td>
+  </tr></table>
+
+  {% if filters.search or filters.active_only is not none %}
+  <div class="filters">តម្រង (Filters):
+    {% if filters.search %}ស្វែងរក "{{ filters.search }}"{% endif %}
+    {% if filters.active_only is not none %} · ស្ថានភាព {{ 'សកម្ម (Active)' if filters.active_only == 1 else 'អសកម្ម (Inactive)' }}{% endif %}
+  </div>
+  {% endif %}
+
+  {% for g in groups %}
+  <div class="rule">
+    <div class="rule-head">
+      <table><tr>
+        {% if g.disease_thumb %}<td style="width:66px"><img class="dimg" src="{{ g.disease_thumb }}" alt=""></td>{% endif %}
+        <td>
+          <div class="dname">{{ g.disease_kh or '—' }}</div>
+          {% if g.disease_eng %}<div class="den">{{ g.disease_eng }}</div>{% endif %}
+        </td>
+        <td style="text-align:right; width:160px">
+          <span class="badge">ច្បាប់ {{ g.rule_label }}</span>
+          <div class="cf">{% if g.rule_cf is not none %}CF {{ g.rule_cf }} · {% endif %}{{ g["items"]|length }} រោគសញ្ញា</div>
+        </td>
+      </tr></table>
+    </div>
+
+    <table class="items">
+      <thead><tr>
+        <th style="width:4%">#</th>
+        {% if g["items"][0].symptom_thumb %}<th style="width:7%">រូប</th>{% endif %}
+        <th>រោគសញ្ញា (Symptom)</th>
+        <th style="width:20%">ក្រុម (Group)</th>
+        <th style="width:9%">ស្ថានភាព</th>
+        <th style="width:15%">កែប្រែចុងក្រោយ</th>
+      </tr></thead>
+      <tbody>
+        {% for r in g["items"] %}
+        <tr>
+          <td class="muted">{{ loop.index }}</td>
+          {% if g["items"][0].symptom_thumb %}<td>{% if r.symptom_thumb %}<img class="simg" src="{{ r.symptom_thumb }}" alt="">{% endif %}</td>{% endif %}
+          <td>{{ r.symptom_kh }}{% if r.symptom_eng %}<div class="en">{{ r.symptom_eng }}</div>{% endif %}</td>
+          <td>{{ r.symptom_group }}</td>
+          <td class="{{ 'on' if r.is_active else 'off' }}">{{ 'Active' if r.is_active else 'Inactive' }}</td>
+          <td class="muted">{{ r.updated_at.strftime('%d-%b-%Y %H:%M') if r.updated_at else '' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="muted" style="text-align:center;padding:30px">មិនមានទិន្នន័យ (No data)</p>
+  {% endfor %}
+</body>
+</html>

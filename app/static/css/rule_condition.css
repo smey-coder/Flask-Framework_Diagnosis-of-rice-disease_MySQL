@@ -6,290 +6,317 @@
 /* --------------------------------------------------------------------------
    1. Design Tokens & CSS Variables
    -------------------------------------------------------------------------- */
-   /* ==========================================================================
+/* ==========================================================================
    Khmer & English Web Fonts (Google Fonts)
    ========================================================================== */
-@import url('https://fonts.googleapis.com/css2?family=Kantumruy+Pro:ital,wght@0,300..700;1,300..700&family=Inter:wght@300;400;500;600;700&display=swap');
+@import url("https://fonts.googleapis.com/css2?family=Kantumruy+Pro:ital,wght@0,300..700;1,300..700&family=Inter:wght@300;400;500;600;700&display=swap");
 :root {
-    --es-primary: #0d6efd;
-    --es-primary-hover: #0b5ed7;
-    --es-primary-light: rgba(13, 110, 253, 0.08);
-    --es-success: #198754;
-    --es-warning: #f59e0b;
-    --es-warning-light: #fef3c7;
-    --es-bg-body: #f4f6f9;
-    --es-bg-card: #ffffff;
-    --es-border-color: #e2e8f0;
-    --es-border-radius-lg: 1rem;
-    --es-border-radius-md: 0.6rem;
-    --es-shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.03);
-    --es-shadow-md: 0 8px 16px -2px rgba(0, 0, 0, 0.06);
-    --es-shadow-hover: 0 12px 24px -4px rgba(13, 110, 253, 0.12);
-    --es-transition-fast: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-    --es-transition-bounce: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  --es-primary: #0d6efd;
+  --es-primary-hover: #0b5ed7;
+  --es-primary-light: rgba(13, 110, 253, 0.08);
+  --es-success: #198754;
+  --es-warning: #f59e0b;
+  --es-warning-light: #fef3c7;
+  --es-bg-body: #f4f6f9;
+  --es-bg-card: #ffffff;
+  --es-border-color: #e2e8f0;
+  --es-border-radius-lg: 1rem;
+  --es-border-radius-md: 0.6rem;
+  --es-shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.03);
+  --es-shadow-md: 0 8px 16px -2px rgba(0, 0, 0, 0.06);
+  --es-shadow-hover: 0 12px 24px -4px rgba(13, 110, 253, 0.12);
+  --es-transition-fast: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  --es-transition-bounce: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 /* --------------------------------------------------------------------------
    Global Typography Setup
    -------------------------------------------------------------------------- */
 body {
-    font-family: 'Kantumruy Pro', 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
-    font-size: 0.9375rem; /* 15px - ល្មមអានស្រួលសម្រាប់អក្សរខ្មែរ */
-    line-height: 1.6;     /* ជួយឱ្យអក្សរខ្មែរមិនជាន់គ្នា */
-    color: #1e293b;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
+  font-family:
+    "Kantumruy Pro",
+    "Inter",
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Roboto,
+    "Helvetica Neue",
+    Arial,
+    sans-serif !important;
+  font-size: 0.9375rem; /* 15px - ល្មមអានស្រួលសម្រាប់អក្សរខ្មែរ */
+  line-height: 1.6; /* ជួយឱ្យអក្សរខ្មែរមិនជាន់គ្នា */
+  color: #1e293b;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 /* Form Elements Typography */
-input, 
-select, 
-textarea, 
-button, 
-.form-control, 
-.form-select, 
+input,
+select,
+textarea,
+button,
+.form-control,
+.form-select,
 .btn {
-    font-family: 'Kantumruy Pro', 'Inter', sans-serif !important;
+  font-family: "Kantumruy Pro", "Inter", sans-serif !important;
 }
 
 /* Headings Typography */
-h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
-    font-family: 'Kantumruy Pro', 'Inter', sans-serif !important;
-    font-weight: 600;
-    line-height: 1.4;
-    color: #0f172a;
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+.h1,
+.h2,
+.h3,
+.h4,
+.h5,
+.h6 {
+  font-family: "Kantumruy Pro", "Inter", sans-serif !important;
+  font-weight: 600;
+  line-height: 1.4;
+  color: #0f172a;
 }
 
 /* Form Labels & Small Text */
 .form-label {
-    font-weight: 500;
-    color: #334155;
+  font-weight: 500;
+  color: #334155;
 }
 
-.form-text, 
-.small, 
+.form-text,
+.small,
 small {
-    font-size: 0.825rem;
-    line-height: 1.5;
+  font-size: 0.825rem;
+  line-height: 1.5;
 }
 
 /* Category & Disease Badges Adjustments */
 .category-group .border-bottom {
-    font-weight: 600;
+  font-weight: 600;
 }
 
 .disease-badges .badge {
-    font-family: 'Kantumruy Pro', 'Inter', sans-serif !important;
-    line-height: 1.3;
-    padding: 0.3em 0.6em;
+  font-family: "Kantumruy Pro", "Inter", sans-serif !important;
+  line-height: 1.3;
+  padding: 0.3em 0.6em;
 }
 /* --------------------------------------------------------------------------
    2. Keyframe Animations
    -------------------------------------------------------------------------- */
 @keyframes fadeInUp {
-    from {
-        opacity: 0;
-        transform: translateY(15px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @keyframes pulseGlow {
-    0% {
-        box-shadow: 0 0 0 0 rgba(13, 110, 253, 0.4);
-    }
-    70% {
-        box-shadow: 0 0 0 8px rgba(13, 110, 253, 0);
-    }
-    100% {
-        box-shadow: 0 0 0 0 rgba(13, 110, 253, 0);
-    }
+  0% {
+    box-shadow: 0 0 0 0 rgba(13, 110, 253, 0.4);
+  }
+  70% {
+    box-shadow: 0 0 0 8px rgba(13, 110, 253, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(13, 110, 253, 0);
+  }
 }
 
 @keyframes floatIcon {
-    0%, 100% {
-        transform: translateY(0);
-    }
-    50% {
-        transform: translateY(-4px);
-    }
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
 }
 
 @keyframes badgePop {
-    0% {
-        transform: scale(0.9);
-    }
-    50% {
-        transform: scale(1.05);
-    }
-    100% {
-        transform: scale(1);
-    }
+  0% {
+    transform: scale(0.9);
+  }
+  50% {
+    transform: scale(1.05);
+  }
+  100% {
+    transform: scale(1);
+  }
 }
 
 /* --------------------------------------------------------------------------
    3. Global Entrance Animations
    -------------------------------------------------------------------------- */
-.alert, 
+.alert,
 .card {
-    animation: fadeInUp 0.4s ease-out forwards;
+  animation: fadeInUp 0.4s ease-out forwards;
 }
 
-.card:nth-child(2) { animation-delay: 0.05s; }
-.card:nth-child(3) { animation-delay: 0.1s; }
-.card:nth-child(4) { animation-delay: 0.15s; }
+.card:nth-child(2) {
+  animation-delay: 0.05s;
+}
+.card:nth-child(3) {
+  animation-delay: 0.1s;
+}
+.card:nth-child(4) {
+  animation-delay: 0.15s;
+}
 
 /* --------------------------------------------------------------------------
    4. Cards & Containers
    -------------------------------------------------------------------------- */
 .card {
-    background-color: var(--es-bg-card);
-    border: 1px solid var(--es-border-color) !important;
-    border-radius: var(--es-border-radius-lg) !important;
-    transition: var(--es-transition-fast);
+  background-color: var(--es-bg-card);
+  border: 1px solid var(--es-border-color) !important;
+  border-radius: var(--es-border-radius-lg) !important;
+  transition: var(--es-transition-fast);
 }
 
 .card:hover {
-    box-shadow: var(--es-shadow-md) !important;
+  box-shadow: var(--es-shadow-md) !important;
 }
 
 /* Helper Guide Alert */
 .alert-info {
-    background: linear-gradient(135deg, #e0f2fe 0%, #f0f9ff 100%);
-    border-left: 4px solid #0284c7 !important;
-    border-radius: var(--es-border-radius-lg);
+  background: linear-gradient(135deg, #e0f2fe 0%, #f0f9ff 100%);
+  border-left: 4px solid #0284c7 !important;
+  border-radius: var(--es-border-radius-lg);
 }
 
 .alert-info .bi-lightbulb-fill {
-    animation: floatIcon 2.5s infinite ease-in-out;
+  animation: floatIcon 2.5s infinite ease-in-out;
 }
 
 /* --------------------------------------------------------------------------
    5. Form Controls & Search Input
    -------------------------------------------------------------------------- */
-.form-control, 
-.form-select, 
+.form-control,
+.form-select,
 .input-group-text {
-    border-color: var(--es-border-color);
-    border-radius: var(--es-border-radius-md);
-    padding: 0.65rem 0.9rem;
-    transition: var(--es-transition-fast);
+  border-color: var(--es-border-color);
+  border-radius: var(--es-border-radius-md);
+  padding: 0.65rem 0.9rem;
+  transition: var(--es-transition-fast);
 }
 
-.form-control:focus, 
+.form-control:focus,
 .form-select:focus {
-    border-color: var(--es-primary);
-    box-shadow: 0 0 0 0.25rem var(--es-primary-light);
+  border-color: var(--es-primary);
+  box-shadow: 0 0 0 0.25rem var(--es-primary-light);
 }
 
 .input-group:focus-within .input-group-text {
-    border-color: var(--es-primary);
-    color: var(--es-primary) !important;
+  border-color: var(--es-primary);
+  color: var(--es-primary) !important;
 }
 
 /* Search input clear button */
 #clear-search {
-    transition: var(--es-transition-bounce);
+  transition: var(--es-transition-bounce);
 }
 
 #clear-search:hover {
-    transform: rotate(90deg);
+  transform: rotate(90deg);
 }
 
 /* --------------------------------------------------------------------------
    6. Symptom Container & Grid
    -------------------------------------------------------------------------- */
 .symptom-container {
-    background-color: #f8fafc !important;
-    border: 1px solid var(--es-border-color) !important;
-    border-radius: var(--es-border-radius-lg) !important;
-    scroll-behavior: smooth;
+  background-color: #f8fafc !important;
+  border: 1px solid var(--es-border-color) !important;
+  border-radius: var(--es-border-radius-lg) !important;
+  scroll-behavior: smooth;
 }
 
 /* Scrollbar Customization */
 .symptom-container::-webkit-scrollbar {
-    width: 6px;
+  width: 6px;
 }
 
 .symptom-container::-webkit-scrollbar-track {
-    background: #f1f5f9;
-    border-radius: 8px;
+  background: #f1f5f9;
+  border-radius: 8px;
 }
 
 .symptom-container::-webkit-scrollbar-thumb {
-    background: #cbd5e1;
-    border-radius: 8px;
+  background: #cbd5e1;
+  border-radius: 8px;
 }
 
 .symptom-container::-webkit-scrollbar-thumb:hover {
-    background: #94a3b8;
+  background: #94a3b8;
 }
 
 /* Category Group Title */
 .category-group .border-bottom {
-    border-bottom: 2px dashed #cbd5e1 !important;
-    font-size: 0.95rem;
-    letter-spacing: 0.3px;
+  border-bottom: 2px dashed #cbd5e1 !important;
+  font-size: 0.95rem;
+  letter-spacing: 0.3px;
 }
 
 /* Symptom Item Card Layout & Interactive Hover */
 .symptom-item .form-check {
-    border: 1px solid var(--es-border-color) !important;
-    border-radius: var(--es-border-radius-md) !important;
-    transition: var(--es-transition-bounce);
-    background-color: #ffffff;
-    cursor: pointer;
+  border: 1px solid var(--es-border-color) !important;
+  border-radius: var(--es-border-radius-md) !important;
+  transition: var(--es-transition-bounce);
+  background-color: #ffffff;
+  cursor: pointer;
 }
 
 .symptom-item .form-check:hover {
-    border-color: #93c5fd !important;
-    background-color: #f0f7ff !important;
-    transform: translateY(-2px);
-    box-shadow: var(--es-shadow-hover);
+  border-color: #93c5fd !important;
+  background-color: #f0f7ff !important;
+  transform: translateY(-2px);
+  box-shadow: var(--es-shadow-hover);
 }
 
 /* Symptom Checkbox Animations */
 .symptom-checkbox {
-    width: 1.2em;
-    height: 1.2em;
-    cursor: pointer;
-    transition: var(--es-transition-bounce);
+  width: 1.2em;
+  height: 1.2em;
+  cursor: pointer;
+  transition: var(--es-transition-bounce);
 }
 
 .symptom-checkbox:checked {
-    background-color: var(--es-primary);
-    border-color: var(--es-primary);
-    transform: scale(1.1);
+  background-color: var(--es-primary);
+  border-color: var(--es-primary);
+  transform: scale(1.1);
 }
 
 .symptom-checkbox:checked + div label {
-    color: var(--es-primary) !important;
-    font-weight: 600 !important;
+  color: var(--es-primary) !important;
+  font-weight: 600 !important;
 }
 
 .symptom-item .form-check:has(.symptom-checkbox:checked) {
-    border-color: #3b82f6 !important;
-    background-color: #eff6ff !important;
+  border-color: #3b82f6 !important;
+  background-color: #eff6ff !important;
 }
 
 /* --------------------------------------------------------------------------
    7. Disease Badges & Counter
    -------------------------------------------------------------------------- */
 .disease-badges .badge {
-    font-weight: 500;
-    letter-spacing: 0.2px;
-    transition: var(--es-transition-fast);
+  font-weight: 500;
+  letter-spacing: 0.2px;
+  transition: var(--es-transition-fast);
 }
 
 .symptom-item:hover .disease-badges .badge {
-    animation: badgePop 0.3s ease-out;
+  animation: badgePop 0.3s ease-out;
 }
 
 /* Selected Count Badge */
 #selected-count {
-    transition: var(--es-transition-bounce);
+  transition: var(--es-transition-bounce);
 }
 
 /* --------------------------------------------------------------------------
@@ -297,47 +324,1123 @@ small {
    -------------------------------------------------------------------------- */
 /* Active Switch */
 .form-switch .form-check-input {
-    width: 2.8em;
-    height: 1.4em;
-    cursor: pointer;
-    transition: var(--es-transition-bounce);
+  width: 2.8em;
+  height: 1.4em;
+  cursor: pointer;
+  transition: var(--es-transition-bounce);
 }
 
 .form-switch .form-check-input:checked {
-    background-color: var(--es-success);
-    border-color: var(--es-success);
-    animation: pulseGlow 1.5s infinite;
+  background-color: var(--es-success);
+  border-color: var(--es-success);
+  animation: pulseGlow 1.5s infinite;
 }
 
 /* Action Buttons */
 .btn {
-    border-radius: var(--es-border-radius-md);
-    padding: 0.55rem 1.3rem;
-    font-weight: 500;
-    transition: var(--es-transition-bounce);
+  border-radius: var(--es-border-radius-md);
+  padding: 0.55rem 1.3rem;
+  font-weight: 500;
+  transition: var(--es-transition-bounce);
 }
 
 .btn:hover {
-    transform: translateY(-1px);
+  transform: translateY(-1px);
 }
 
 .btn-primary {
-    background-color: var(--es-primary);
-    border-color: var(--es-primary);
+  background-color: var(--es-primary);
+  border-color: var(--es-primary);
 }
 
 .btn-primary:hover {
-    background-color: var(--es-primary-hover);
-    border-color: var(--es-primary-hover);
-    box-shadow: 0 4px 12px rgba(13, 110, 253, 0.3);
+  background-color: var(--es-primary-hover);
+  border-color: var(--es-primary-hover);
+  box-shadow: 0 4px 12px rgba(13, 110, 253, 0.3);
 }
 
 .btn-outline-primary:hover,
 .btn-outline-secondary:hover {
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
 }
 
 /* Cursor Utility */
 .cursor-pointer {
-    cursor: pointer;
+  cursor: pointer;
+}
+/* static/css/rule_condition.css
+   Extras for the Rule Conditions page. Load AFTER symptom.css (shared .sy-* styles). */
+
+/* stat cards */
+.rc-stats {
+  display: grid;
+  gap: 0.8rem;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  margin-top: 1rem;
+  animation: sy-rise 0.45s 0.05s ease-out both;
+}
+.rc-stat {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--g);
+  border-radius: 0.9rem;
+  padding: 0.75rem 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+.rc-stat .ico {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--g-soft);
+  color: var(--g);
+  display: grid;
+  place-items: center;
+  font-size: 1.1rem;
+  flex: 0 0 38px;
+}
+.rc-stat b {
+  display: block;
+  font-size: 1.35rem;
+  line-height: 1.1;
+}
+.rc-stat span {
+  color: var(--gray);
+  font-size: 0.8rem;
+}
+
+/* disease / symptom cells */
+.rc-cell {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-width: 220px;
+}
+.rc-img {
+  width: 52px;
+  height: 42px;
+  flex: 0 0 52px;
+  border-radius: 0.55rem;
+  object-fit: cover;
+  border: 1px solid var(--line);
+  background: var(--g-soft);
+  display: grid;
+  place-items: center;
+  color: #8fb59c;
+}
+.rc-img.sm {
+  width: 42px;
+  height: 34px;
+  flex-basis: 42px;
+}
+.rc-cell .kh {
+  font-weight: 600;
+  line-height: 1.25;
+}
+.rc-cell .en {
+  color: var(--gray);
+  font-size: 0.8rem;
+}
+
+.rc-rule {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.22rem 0.7rem;
+  border-radius: 999px;
+  background: #e6f0fa;
+  color: #2b6cb0;
+  font-weight: 700;
+  font-size: 0.8rem;
+  font-family: ui-monospace, Consolas, monospace;
+  white-space: nowrap;
+}
+.rc-cf {
+  display: block;
+  margin-top: 0.25rem;
+  color: var(--gray);
+  font-size: 0.75rem;
+}
+
+/* visually group consecutive rows of the same rule */
+.sy-table tbody tr.rule-start td {
+  border-top: 2px solid var(--g-line);
+}
+.sy-table tbody tr.same-rule .rule-col > * {
+  visibility: hidden;
+}
+
+@media (max-width: 767px) {
+  .rc-cell {
+    min-width: 180px;
+  }
+}
+
+/* delete button + clickable status pill */
+.sy-icon-btn.danger {
+  background: var(--red-soft);
+  color: var(--red);
+}
+.sy-icon-btn.danger:hover {
+  background: var(--red);
+  color: #fff;
+}
+.sy-table td.end .sy-icon-btn + .sy-icon-btn {
+  margin-left: 0.25rem;
+}
+button.sy-pill {
+  cursor: pointer;
+  transition:
+    transform 0.15s,
+    box-shadow 0.15s;
+}
+button.sy-pill:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
+}
+
+/* pagination */
+.sy-pager {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+  margin: 1.2rem 0 0.4rem;
+}
+.sy-pager a,
+.sy-pager span {
+  min-width: 38px;
+  height: 38px;
+  padding: 0 0.6rem;
+  border-radius: 999px;
+  display: inline-grid;
+  place-items: center;
+  font-size: 0.9rem;
+  text-decoration: none;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--g-dark);
+  transition:
+    background 0.15s,
+    color 0.15s,
+    transform 0.15s;
+}
+.sy-pager a:hover {
+  background: var(--g-soft);
+  transform: translateY(-1px);
+}
+.sy-pager .current {
+  background: var(--g);
+  border-color: var(--g);
+  color: #fff;
+  font-weight: 700;
+}
+.sy-pager .disabled {
+  opacity: 0.45;
+}
+.sy-pager .gap {
+  border: 0;
+  background: none;
+  color: var(--gray);
+}
+
+/* Rule Condition index page */
+.rule-condition-page {
+  --rc-green: #198754;
+  --rc-green-dark: #146c43;
+  --rc-border: #e2e8f0;
+  --rc-muted: #64748b;
+  padding-bottom: 2rem;
+}
+
+.rule-condition-page > .d-flex:first-child {
+  gap: 1rem;
+  padding: 1.25rem 1.5rem;
+  border: 1px solid var(--rc-border);
+  border-radius: 1rem;
+  background: linear-gradient(135deg, #ffffff 0%, #f1f8f4 100%);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+}
+
+.rule-condition-page .sy-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.65rem 1.15rem;
+  border: 1px solid var(--rc-green);
+  border-radius: 999px;
+  background: var(--rc-green);
+  color: #fff;
+  font-weight: 600;
+  box-shadow: 0 4px 12px rgba(25, 135, 84, 0.18);
+}
+
+.rule-condition-page .sy-btn:hover,
+.rule-condition-page .sy-btn:focus {
+  border-color: var(--rc-green-dark);
+  background: var(--rc-green-dark);
+  color: #fff;
+}
+
+.rule-condition-page .sy-menu {
+  min-width: 290px;
+  padding: 0.45rem;
+  border: 1px solid var(--rc-border);
+  border-radius: 0.9rem;
+  box-shadow: 0 14px 34px rgba(31, 92, 57, 0.18);
+}
+
+.rule-condition-page .sy-menu-note {
+  padding: 0.45rem 0.7rem 0.65rem;
+  color: var(--rc-muted);
+  border-bottom: 1px solid var(--rc-border);
+  list-style: none;
+}
+
+.rule-condition-page .sy-menu .dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0.2rem 0;
+  padding: 0.65rem 0.7rem;
+  border-radius: 0.7rem;
+}
+
+.rule-condition-page .sy-menu .dropdown-item:hover {
+  background: #eef8f2;
+}
+
+.rule-condition-page .sy-menu .ico {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  place-items: center;
+  border-radius: 0.7rem;
+  font-size: 1.25rem;
+}
+
+.rule-condition-page .sy-menu .ico.csv {
+  background: #eaf7ef;
+  color: var(--rc-green);
+}
+
+.rule-condition-page .sy-menu .ico.pdf {
+  background: #fdecec;
+  color: #dc3545;
+}
+
+.rule-condition-page .card {
+  overflow: hidden;
+  border-color: var(--rc-border) !important;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+}
+
+.rule-condition-page .table {
+  min-width: 780px;
+}
+
+.rule-condition-page .table thead th {
+  padding-top: 0.85rem;
+  padding-bottom: 0.85rem;
+  color: #475569;
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.rule-condition-page .table tbody td {
+  padding-top: 1rem;
+  padding-bottom: 1rem;
+  border-color: #edf2f7;
+}
+
+.rule-condition-page .table tbody tr:hover {
+  background: #f8fbf9;
+}
+
+.rule-condition-page .btn-group .btn {
+  padding: 0.45rem 0.65rem;
+}
+
+.rule-condition-page .form-switch .form-check-input {
+  width: 2.6em;
+  height: 1.35em;
+}
+
+@media (max-width: 767px) {
+  .rule-condition-page > .d-flex:first-child {
+    align-items: stretch !important;
+    flex-direction: column;
+  }
+
+  .rule-condition-page .sy-btn,
+  .rule-condition-page > .d-flex:first-child > .btn {
+    width: 100%;
+  }
+
+  .rule-condition-page .sy-menu {
+    min-width: min(290px, calc(100vw - 3rem));
+  }
+}
+/* =============================================================================
+   static/css/rule_condition.css   (FULL, standalone)
+   Rule Conditions index page. No other stylesheet is needed.
+
+   Sections
+     1. Tokens & base          6. Stat cards          11. Status pills / icon buttons
+     2. Animations             7. Filter bar          12. Pagination
+     3. Header (hero)          8. Summary line        13. Toasts
+     4. Buttons                9. Table               14. Responsive
+     5. Export dropdown       10. Cells (rule/disease/symptom)   15. Motion / Print
+   ============================================================================= */
+
+/* 1. TOKENS & BASE ======================================================== */
+.sy {
+  --g: #2f7d4f;
+  --g-dark: #1f5c39;
+  --g-soft: #e8f4ec;
+  --g-line: #cfe3d6;
+  --red: #c0392b;
+  --red-soft: #fde8e5;
+  --blue: #2b6cb0;
+  --blue-soft: #e6f0fa;
+  --gray: #6b7a70;
+  --gray-soft: #eef0ee;
+  --ink: #1d2b22;
+  --line: #e3ebe5;
+  --radius: 1rem;
+  --shadow: 0 4px 14px rgba(31, 92, 57, 0.06);
+
+  font-family: "Battambang", "Segoe UI", Arial, sans-serif;
+  color: var(--ink);
+}
+.sy *:focus-visible {
+  outline: 3px solid rgba(47, 125, 79, 0.4);
+  outline-offset: 2px;
+}
+
+/* 2. ANIMATIONS =========================================================== */
+@keyframes sy-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes sy-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes sy-toast {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes sy-shine {
+  to {
+    transform: translateX(300%);
+  }
+}
+
+/* 3. HEADER (hero) ======================================================== */
+.sy-hero {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.3rem 1.5rem;
+  color: #fff;
+  background: linear-gradient(135deg, var(--g-dark), var(--g));
+  border-radius: var(--radius);
+  box-shadow: 0 10px 30px rgba(31, 92, 57, 0.18);
+  animation: sy-rise 0.45s ease-out both;
+}
+.sy-hero::after {
+  /* one-time light sweep */
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -40%;
+  width: 30%;
+  background: linear-gradient(
+    100deg,
+    transparent,
+    rgba(255, 255, 255, 0.15),
+    transparent
+  );
+  animation: sy-shine 1.5s 0.4s ease-out 1 both;
+  pointer-events: none;
+}
+.sy-title {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  position: relative;
+  z-index: 1;
+}
+.sy-title .icon {
+  width: 50px;
+  height: 50px;
+  flex: 0 0 50px;
+  display: grid;
+  place-items: center;
+  font-size: 1.4rem;
+  background: rgba(255, 255, 255, 0.18);
+  border-radius: 50%;
+}
+.sy-title h3 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+.sy-title p {
+  margin: 0.2rem 0 0;
+  font-size: 0.88rem;
+  opacity: 0.9;
+}
+.sy-actions {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  position: relative;
+  z-index: 1;
+}
+
+/* 4. BUTTONS ============================================================== */
+.sy-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.55rem 1.2rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: 999px;
+  transition:
+    background 0.15s,
+    color 0.15s,
+    transform 0.15s,
+    box-shadow 0.15s;
+}
+.sy-btn:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.28);
+  transform: translateY(-1px);
+}
+.sy-btn.fill {
+  color: var(--g-dark);
+  background: #fff;
+  border-color: #fff;
+}
+.sy-btn.fill:hover {
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
+}
+.sy-btn:disabled,
+.sy-btn.loading {
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+/* buttons that sit on a white bar (filters) */
+.sy-filter .sy-btn {
+  color: var(--g-dark);
+  background: #fff;
+  border-color: var(--g);
+}
+.sy-filter .sy-btn:hover {
+  background: var(--g-soft);
+}
+.sy-filter .sy-btn.fill {
+  color: #fff;
+  background: var(--g);
+}
+.sy-filter .sy-btn.fill:hover {
+  background: var(--g-dark);
+}
+
+/* 5. EXPORT DROPDOWN ====================================================== */
+.sy-menu {
+  min-width: 320px;
+  padding: 0.4rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: 0 14px 34px rgba(31, 92, 57, 0.18);
+  animation: sy-rise 0.2s ease-out both;
+}
+.sy-menu-note {
+  list-style: none;
+  margin-bottom: 0.3rem;
+  padding: 0.4rem 0.7rem 0.6rem;
+  font-size: 0.8rem;
+  color: var(--gray);
+  border-bottom: 1px solid var(--line);
+}
+.sy-menu .dropdown-divider {
+  margin: 0.35rem 0.4rem;
+  border-color: var(--line);
+}
+.sy-menu .dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.6rem 0.7rem;
+  border-radius: 0.7rem;
+  transition: background 0.15s;
+}
+.sy-menu .dropdown-item:hover {
+  background: var(--g-soft);
+}
+.sy-menu .dropdown-item b {
+  display: block;
+  font-size: 0.92rem;
+  color: var(--ink);
+}
+.sy-menu .dropdown-item small {
+  font-size: 0.78rem;
+  color: var(--gray);
+  white-space: normal;
+}
+.sy-menu .ico {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  display: grid;
+  place-items: center;
+  font-size: 1.35rem;
+  border-radius: 0.7rem;
+}
+.sy-menu .ico.csv {
+  background: var(--g-soft);
+  color: var(--g);
+}
+.sy-menu .ico.pdf {
+  background: var(--red-soft);
+  color: var(--red);
+}
+.sy-menu .ico.zip {
+  background: var(--blue-soft);
+  color: var(--blue);
+}
+.sy-menu .dropdown-item.loading {
+  pointer-events: none;
+  opacity: 0.6;
+}
+.sy-menu .dropdown-item.loading .ico i {
+  animation: sy-spin 0.8s linear infinite;
+}
+
+/* 6. STAT CARDS =========================================================== */
+.rc-stats {
+  display: grid;
+  gap: 0.8rem;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  margin-top: 1rem;
+  animation: sy-rise 0.45s 0.05s ease-out both;
+}
+.rc-stat {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.75rem 1rem;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--g);
+  border-radius: 0.9rem;
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s;
+}
+.rc-stat:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow);
+}
+.rc-stat .ico {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  display: grid;
+  place-items: center;
+  font-size: 1.1rem;
+  color: var(--g);
+  background: var(--g-soft);
+  border-radius: 50%;
+}
+.rc-stat b {
+  display: block;
+  font-size: 1.35rem;
+  line-height: 1.1;
+}
+.rc-stat span {
+  font-size: 0.8rem;
+  color: var(--gray);
+}
+
+/* 7. FILTER BAR =========================================================== */
+.sy-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 1rem;
+  padding: 0.8rem;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  animation: sy-rise 0.45s 0.08s ease-out both;
+}
+.sy-field {
+  position: relative;
+  flex: 0 1 230px;
+}
+.sy-field.grow {
+  flex: 1 1 260px;
+}
+.sy-field .lead {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--g);
+  pointer-events: none;
+}
+.sy-field input,
+.sy-field select {
+  width: 100%;
+  padding: 0.55rem 1rem 0.55rem 2.4rem;
+  background: #fafcfa;
+  border: 1px solid var(--g-line);
+  border-radius: 999px;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+.sy-field input:focus,
+.sy-field select:focus {
+  outline: 0;
+  border-color: var(--g);
+  box-shadow: 0 0 0 0.2rem rgba(47, 125, 79, 0.18);
+}
+
+/* 8. SUMMARY LINE ========================================================= */
+.sy-summary {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 1rem 0.2rem 0.6rem;
+  font-size: 0.88rem;
+  color: var(--gray);
+}
+.sy-summary b {
+  color: var(--ink);
+}
+.sy-tag {
+  padding: 0.15rem 0.7rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--g-dark);
+  background: var(--g-soft);
+  border-radius: 999px;
+}
+
+/* 9. TABLE ================================================================ */
+.sy-table-wrap {
+  max-height: 600px;
+  overflow: auto;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  scrollbar-width: thin;
+  scrollbar-color: #9fc7ad transparent;
+  animation: sy-rise 0.45s 0.14s ease-out both;
+}
+.sy-table-wrap::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.sy-table-wrap::-webkit-scrollbar-thumb {
+  background: #9fc7ad;
+  border-radius: 8px;
+}
+
+.sy-table {
+  width: 100%;
+  min-width: 900px;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.9rem;
+}
+.sy-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 0.75rem 0.9rem;
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+  color: #fff;
+  background: var(--g-dark);
+}
+.sy-table tbody td {
+  padding: 0.7rem 0.9rem;
+  vertical-align: middle;
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+  transition: background 0.15s;
+}
+.sy-table tbody tr:nth-child(even) td {
+  background: #fafcfa;
+}
+.sy-table tbody tr:hover td {
+  background: var(--g-soft);
+}
+.sy-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+.sy-table .end {
+  text-align: right;
+}
+.sy-table .muted {
+  color: var(--gray);
+}
+.sy-table .nowrap {
+  white-space: nowrap;
+}
+.sy-table tbody tr.row-in {
+  animation: sy-rise 0.35s ease-out both;
+}
+
+/* group consecutive rows of the same rule */
+.sy-table tbody tr.rule-start td {
+  border-top: 2px solid var(--g-line);
+}
+.sy-table tbody tr.same-rule .rule-col > * {
+  visibility: hidden;
+}
+
+/* empty state */
+.sy-empty {
+  padding: 2.5rem 1rem;
+  text-align: center;
+  color: var(--gray);
+}
+.sy-empty i {
+  display: block;
+  margin-bottom: 0.4rem;
+  font-size: 2.2rem;
+  color: #9fc7ad;
+}
+
+/* 10. CELLS (rule / disease / symptom) ==================================== */
+.rc-cell {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-width: 220px;
+}
+.rc-cell .kh {
+  font-weight: 600;
+  line-height: 1.25;
+}
+.rc-cell .en {
+  font-size: 0.8rem;
+  color: var(--gray);
+}
+
+.rc-img {
+  width: 52px;
+  height: 42px;
+  flex: 0 0 52px;
+  display: grid;
+  place-items: center;
+  object-fit: cover;
+  color: #8fb59c;
+  background: var(--g-soft);
+  border: 1px solid var(--line);
+  border-radius: 0.55rem;
+}
+.rc-img.sm {
+  width: 42px;
+  height: 34px;
+  flex-basis: 42px;
+}
+img.rc-img {
+  transition: transform 0.25s;
+}
+img.rc-img:hover {
+  transform: scale(1.6);
+  position: relative;
+  z-index: 3;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+}
+
+.rc-rule {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.22rem 0.7rem;
+  font:
+    700 0.8rem ui-monospace,
+    Consolas,
+    monospace;
+  white-space: nowrap;
+  color: var(--blue);
+  background: var(--blue-soft);
+  border-radius: 999px;
+}
+.rc-cf {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 0.75rem;
+  color: var(--gray);
+}
+
+/* 11. STATUS PILLS / ICON BUTTONS ========================================= */
+.sy-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.2rem 0.7rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+  border-radius: 999px;
+}
+.sy-pill.group {
+  color: #46554b;
+  background: var(--gray-soft);
+}
+.sy-pill.on {
+  color: var(--g-dark);
+  background: var(--g-soft);
+}
+.sy-pill.off {
+  color: var(--red);
+  background: var(--red-soft);
+}
+button.sy-pill {
+  cursor: pointer;
+  transition:
+    transform 0.15s,
+    box-shadow 0.15s;
+}
+button.sy-pill:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
+}
+
+.sy-icon-btn {
+  width: 34px;
+  height: 34px;
+  display: inline-grid;
+  place-items: center;
+  text-decoration: none;
+  color: var(--g-dark);
+  background: var(--g-soft);
+  border-radius: 50%;
+  transition:
+    background 0.15s,
+    color 0.15s,
+    transform 0.15s;
+}
+.sy-icon-btn:hover {
+  color: #fff;
+  background: var(--g);
+  transform: translateY(-1px);
+}
+.sy-icon-btn.danger {
+  color: var(--red);
+  background: var(--red-soft);
+}
+.sy-icon-btn.danger:hover {
+  color: #fff;
+  background: var(--red);
+}
+.sy-table td.end .sy-icon-btn + .sy-icon-btn {
+  margin-left: 0.25rem;
+}
+
+/* 12. PAGINATION ========================================================== */
+.sy-pager {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 1.2rem 0 0.4rem;
+}
+.sy-pager a,
+.sy-pager span {
+  min-width: 38px;
+  height: 38px;
+  padding: 0 0.6rem;
+  display: inline-grid;
+  place-items: center;
+  font-size: 0.9rem;
+  text-decoration: none;
+  color: var(--g-dark);
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  transition:
+    background 0.15s,
+    transform 0.15s;
+}
+.sy-pager a:hover {
+  background: var(--g-soft);
+  transform: translateY(-1px);
+}
+.sy-pager .current {
+  font-weight: 700;
+  color: #fff;
+  background: var(--g);
+  border-color: var(--g);
+}
+.sy-pager .disabled {
+  opacity: 0.45;
+}
+.sy-pager .gap {
+  color: var(--gray);
+  background: none;
+  border: 0;
+}
+
+/* 13. TOASTS ============================================================== */
+.sy-toasts {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 2000;
+  display: grid;
+  gap: 0.5rem;
+}
+.sy-toast {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  max-width: 340px;
+  padding: 0.7rem 1rem;
+  font-size: 0.9rem;
+  background: #fff;
+  border-left: 4px solid var(--g);
+  border-radius: 0.85rem;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18);
+  animation: sy-toast 0.25s ease-out both;
+}
+.sy-toast i {
+  font-size: 1.2rem;
+  color: var(--g);
+}
+.sy-toast.err {
+  border-left-color: var(--red);
+}
+.sy-toast.err i {
+  color: var(--red);
+}
+
+/* 14. RESPONSIVE ========================================================== */
+@media (max-width: 991px) {
+  .sy-table {
+    min-width: 760px;
+  }
+}
+@media (max-width: 767px) {
+  .sy-hero {
+    padding: 1.1rem;
+  }
+  .sy-actions {
+    width: 100%;
+  }
+  .sy-actions > *,
+  .sy-actions .sy-btn {
+    flex: 1;
+    width: 100%;
+  }
+  .sy-field,
+  .sy-field.grow {
+    flex: 1 1 100%;
+  }
+  .sy-menu {
+    min-width: 260px;
+  }
+  .rc-cell {
+    min-width: 180px;
+  }
+  .rc-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .sy-summary {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+/* 15. MOTION / PRINT ====================================================== */
+@media (prefers-reduced-motion: reduce) {
+  .sy *,
+  .sy-toast,
+  .sy-hero::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+@media print {
+  .sy-actions,
+  .sy-filter,
+  .sy-icon-btn,
+  .sy-pager,
+  .sy-toasts {
+    display: none !important;
+  }
+  .sy-hero {
+    color: #000;
+    background: #eee;
+    box-shadow: none;
+  }
+  .sy-hero::after {
+    display: none;
+  }
+  .sy-table-wrap {
+    max-height: none;
+    overflow: visible;
+    border: 0;
+    box-shadow: none;
+  }
+  .sy-table {
+    min-width: 0;
+    font-size: 11px;
+  }
+  .sy-table thead th {
+    position: static;
+    color: #000;
+    background: #eee;
+  }
+  .sy-table tbody tr {
+    break-inside: avoid;
+  }
 }

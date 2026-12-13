@@ -396,6 +396,14 @@
   font-weight: 400;
   color: var(--dr-ink);
 }
+.dr-treatment-image {
+  display: block;
+  max-width: 100%;
+  max-height: 12rem;
+  margin-top: 0.6rem;
+  border-radius: 0.5rem;
+  object-fit: contain;
+}
 .dr-treat .meta {
   color: var(--dr-gray);
   margin-top: 0.35rem;

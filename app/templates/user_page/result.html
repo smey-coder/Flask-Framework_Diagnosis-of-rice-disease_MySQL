@@ -161,6 +161,16 @@ lang.diagnosis.results_title }}{% endblock %} {% block content %}
               >{{ result.recommended_treatment.method }}</span
             >
           </div>
+          {% if result.recommended_treatment.image %}
+          {% set treatment_image = result.recommended_treatment.image %}
+          {% set treatment_image_src = treatment_image if ('http://' in treatment_image or 'https://' in treatment_image) else url_for('static', filename='images/treatments/' ~ treatment_image) %}
+          <img
+            class="dr-treatment-image"
+            src="{{ treatment_image_src }}"
+            alt="{{ result.recommended_treatment.method }}"
+            loading="lazy"
+          />
+          {% endif %}
           <div class="meta">
             {{ lang.diagnosis.confidence }} {{ (certainty * 100) | round(1) }}%
             {{ lang.diagnosis.minimum_cf }} {{
