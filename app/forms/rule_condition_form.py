@@ -93,14 +93,14 @@ class RuleConditionEditForm(FlaskForm):
     is_active = BooleanField("Active")
     submit = SubmitField("Update")
 
-    def __init__(self, rule_id=None, *args, **kwargs):
+    def __init__(self, rule_condition=None, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
         self.rule_id.choices = _rule_choices()
         self.symptom_id.choices = _symptom_choices()
 
-        # 🔥 IMPORTANT: Load ALL symptoms of this rule
-        if rule_id and not self.is_submitted():
+        if rule_condition and not self.is_submitted():
+            rule_id = rule_condition.rule_id
             conditions = db.session.scalars(
                 db.select(RuleConditionsTable).where(
                     RuleConditionsTable.rule_id == rule_id

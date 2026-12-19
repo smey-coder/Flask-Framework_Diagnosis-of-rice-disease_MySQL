@@ -1,8 +1,12 @@
+import csv
+from datetime import datetime
+import io
 import logging
 import os
 import uuid
 from flask import (
     Blueprint,
+    Response,
     abort,
     current_app,
     render_template,
@@ -12,6 +16,7 @@ from flask import (
     request,
 )
 from flask_login import login_required
+from sqlalchemy import or_
 from werkzeug.datastructures import CombinedMultiDict
 from werkzeug.utils import secure_filename
 
@@ -21,6 +26,7 @@ from app.forms.symptom_forms import (
     SymptomConfirmDeleteForm,
     SymptomSearchForm,
 )
+from app.models.symptoms import SymptomsTable
 from app.services.symptom_service import SymptomService
 from app.decorators.access import role_required, permission_required
 
@@ -66,6 +72,10 @@ def index():
             pagination=pagination,
             symptoms=pagination.items,
             form=form,
+            total=pagination.total,
+            q=symptom_name,
+            group=symptom_group,
+            status=is_active or "",
         )
     except Exception as e:
         logger.error(f"Symptom Load Error: {e}")
@@ -215,3 +225,108 @@ def delete(symptom_id: int):
         flash("Failed to delete symptom.", "danger")
 
     return redirect(url_for("tbl_symptoms.index"))
+
+# ---------------------------------------------------------------------------
+# Shared query: index page and both exports always show the same rows.
+# ---------------------------------------------------------------------------
+def _filtered_symptoms():
+    q = (request.args.get("q") or request.args.get("symptom_name") or "").strip()
+    group = (
+        request.args.get("group")
+        or request.args.get("symptom_group")
+        or ""
+    ).strip()
+    status = (
+        request.args.get("status")
+        or request.args.get("is_active")
+        or ""
+    ).strip().lower()
+
+    query = SymptomsTable.query
+    if q:
+        like = f"%{q}%"
+        query = query.filter(or_(SymptomsTable.name_kh.ilike(like),
+                                 SymptomsTable.name_eng.ilike(like)))
+    if group:
+        query = query.filter(SymptomsTable.symptom_group == group)
+    if status == "active":
+        query = query.filter(SymptomsTable.is_active.is_(True))
+    elif status == "inactive":
+        query = query.filter(SymptomsTable.is_active.is_(False))
+
+    return (query.order_by(SymptomsTable.symptom_group, SymptomsTable.id).all(),
+            {"q": q, "group": group, "status": status})
+def _stamp():
+    return datetime.now().strftime("%Y%m%d_%H%M")
+def _fmt(dt):
+    return dt.strftime("%d-%b-%Y %H:%M") if dt else ""
+
+# --------------------------------------------------------------------------
+# CSV export (UTF-8 with BOM so Khmer opens correctly in Excel)
+# ---------------------------------------------------------------------------
+@symptom_bp.route("/export/csv")
+@login_required
+@role_required("Admin", "Expert")
+@permission_required("VIEW_SYMPTOM")
+def export_csv():
+    symptoms, _ = _filtered_symptoms()
+    buf = io.StringIO()
+    writer = csv.writer(buf)
+    writer.writerow(["ID", "Name (Khmer)", "Name (English)", "Group",
+                     "Description", "Status", "Created at", "Updated at"])
+    for s in symptoms:
+        writer.writerow([
+            s.id, s.name_kh, s.name_eng or "", s.symptom_group,
+            (s.description or "").replace("\r", " ").replace("\n", " "),
+            "Active" if s.is_active else "Inactive",
+            _fmt(s.created_at), _fmt(s.updated_at),
+        ])
+
+    data = "\ufeff" + buf.getvalue()
+    return Response(
+        data,
+        mimetype="text/csv; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="symptoms_{_stamp()}.csv"'},
+    )
+# ---------------------------------------------------------------------------
+# PDF export (WeasyPrint renders Khmer correctly; ReportLab does not)
+# ---------------------------------------------------------------------------
+@symptom_bp.route("/export/pdf")
+@login_required
+@role_required("Admin", "Expert")
+@permission_required("VIEW_SYMPTOM")
+def export_pdf():
+    try:
+        from weasyprint import HTML
+    except ImportError:
+        logger.exception("PDF export is unavailable because WeasyPrint is not installed")
+        return Response(
+            "PDF export is unavailable because WeasyPrint is not installed.",
+            status=501,
+            mimetype="text/plain",
+        )
+
+    symptoms, filters = _filtered_symptoms()
+    html = render_template(
+        "symptom_page/export_pdf.html",
+        symptoms=symptoms, filters=filters,
+        generated_at=datetime.now().strftime("%d-%b-%Y %H:%M"),
+        total=len(symptoms),
+        active_count=sum(1 for s in symptoms if s.is_active),
+    )
+    # base_url = app folder, so the font url("static/fonts/...") is read from disk
+    try:
+        pdf = HTML(string=html, base_url=current_app.root_path).write_pdf()
+    except OSError as exc:
+        logger.exception("PDF export failed because the rendering library is unavailable")
+        return Response(
+            f"PDF export failed: {exc}",
+            status=503,
+            mimetype="text/plain",
+        )
+
+    return Response(
+        pdf,
+        mimetype="application/pdf",
+        headers={"Content-Disposition": f'attachment; filename="symptoms_{_stamp()}.pdf"'},
+    )

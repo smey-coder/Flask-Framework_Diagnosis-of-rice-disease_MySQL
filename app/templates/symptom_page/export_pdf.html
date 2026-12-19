@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="km">
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: 'KhmerPDF'; src: url("static/fonts/Limon%20NU%20S1.ttf"); }
+  @page { size: A4 landscape; margin: 14mm 12mm 16mm;
+    @bottom-right { content: "Page " counter(page) " / " counter(pages); font-size: 9px; color: #6b7a70; }
+    @bottom-left  { content: "Rice Disease Diagnosis System"; font-size: 9px; color: #6b7a70; } }
+  * { box-sizing: border-box; }
+  body { font-family: 'KhmerPDF', 'Noto Sans Khmer', 'Battambang', Arial, sans-serif; font-size: 10.5px; color: #1d2b22; margin: 0; }
+
+  .head { background: #1f5c39; color: #fff; padding: 12px 16px; border-radius: 8px; margin-bottom: 12px; }
+  .head h1 { margin: 0; font-size: 17px; }
+  .head p { margin: 4px 0 0; font-size: 10px; opacity: .85; }
+
+  .stats { display: flex; gap: 8px; margin-bottom: 12px; }
+  .stat { flex: 1; border: 1px solid #e3ebe5; border-left: 4px solid #2f7d4f; border-radius: 6px; padding: 6px 10px; }
+  .stat b { font-size: 15px; display: block; }
+  .stat span { color: #6b7a70; font-size: 9px; }
+
+  table { width: 100%; border-collapse: collapse; }
+  thead { display: table-header-group; }          /* repeat header on each page */
+  th { background: #2f7d4f; color: #fff; text-align: left; padding: 6px 8px; font-size: 10px; }
+  td { padding: 6px 8px; border-bottom: 1px solid #e3ebe5; vertical-align: top; }
+  tr { page-break-inside: avoid; }
+  tbody tr:nth-child(even) td { background: #f6faf7; }
+  .en { color: #6b7a70; font-size: 9px; }
+  .on  { color: #1f5c39; font-weight: bold; }
+  .off { color: #a62a1f; font-weight: bold; }
+  .muted { color: #6b7a70; }
+  .filters { margin-bottom: 8px; color: #6b7a70; font-size: 9.5px; }
+</style>
+</head>
+<body>
+  <div class="head">
+    <h1>របាយការណ៍រោគសញ្ញា / Symptoms Report</h1>
+    <p>បង្កើតនៅ (Generated): {{ generated_at }}</p>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><b>{{ total }}</b><span>រោគសញ្ញាសរុប (Total)</span></div>
+    <div class="stat"><b>{{ active_count }}</b><span>សកម្ម (Active)</span></div>
+    <div class="stat"><b>{{ total - active_count }}</b><span>អសកម្ម (Inactive)</span></div>
+  </div>
+
+  {% if filters.q or filters.group or filters.status %}
+  <div class="filters">
+    តម្រង (Filters):
+    {% if filters.q %}ស្វែងរក "{{ filters.q }}" · {% endif %}
+    {% if filters.group %}ក្រុម {{ filters.group }} · {% endif %}
+    {% if filters.status %}ស្ថានភាព {{ filters.status }}{% endif %}
+  </div>
+  {% endif %}
+
+  <table>
+    <thead>
+      <tr>
+        <th style="width:5%">ID</th>
+        <th style="width:24%">ឈ្មោះ (Name)</th>
+        <th style="width:16%">ក្រុម (Group)</th>
+        <th style="width:33%">ការពិពណ៌នា (Description)</th>
+        <th style="width:8%">ស្ថានភាព</th>
+        <th style="width:14%">កែប្រែចុងក្រោយ</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for s in symptoms %}
+      <tr>
+        <td class="muted">{{ s.id }}</td>
+        <td>{{ s.name_kh }}{% if s.name_eng %}<div class="en">{{ s.name_eng }}</div>{% endif %}</td>
+        <td>{{ s.symptom_group }}</td>
+        <td>{{ s.description or '—' }}</td>
+        <td class="{{ 'on' if s.is_active else 'off' }}">{{ 'Active' if s.is_active else 'Inactive' }}</td>
+        <td class="muted">{{ s.updated_at.strftime('%d-%b-%Y %H:%M') if s.updated_at else '' }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6" style="text-align:center;padding:20px" class="muted">មិនមានទិន្នន័យ (No data)</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</body>
+</html>

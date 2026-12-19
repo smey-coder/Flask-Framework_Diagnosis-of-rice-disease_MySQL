@@ -22,7 +22,16 @@
                 <dd class="col-sm-9" style="color: red;">{{ rule_condition.rule_id if rule_condition.rule_id else '-' }}</dd>
 
                 <dt class="col-sm-3 fw-semibold">Disease</dt>
-                <dd class="col-sm-9" style="color: blue;">{{ rule_condition.rule.disease.disease_name}}</dd>
+                <dd class="col-sm-9" style="color: blue;">
+                    {% if rule_condition.rule and rule_condition.rule.disease %}
+                        {{ rule_condition.rule.disease.name_kh }}
+                        {% if rule_condition.rule.disease.name_eng %}
+                            ({{ rule_condition.rule.disease.name_eng }})
+                        {% endif %}
+                    {% else %}
+                        -
+                    {% endif %}
+                </dd>
 
                 <dt class="col-sm-3 fw-semibold">Symptom</dt>
                 <dd class="col-sm-9">

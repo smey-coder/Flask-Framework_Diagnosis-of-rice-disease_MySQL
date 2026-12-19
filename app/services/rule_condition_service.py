@@ -189,7 +189,7 @@ class RuleConditionService:
 
             db.session.commit()
 
-            # ✅ Audit log
+            # Audit log
             for item in created_items:
                 log_audit(
                     "CREATE",
@@ -223,57 +223,89 @@ class RuleConditionService:
             if not rule_id or not symptom_ids:
                 raise ValueError("rule_id and symptom_id are required.")
 
-            # ✅ Normalize to list
             if not isinstance(symptom_ids, list):
                 symptom_ids = [symptom_ids]
+            symptom_ids = list(dict.fromkeys(symptom_ids))
 
-            updated_items = []
+            source_rule_id = rule_condition.rule_id
+            existing_items = RuleConditionsTable.query.filter_by(
+                rule_id=source_rule_id
+            ).all()
+            target_items = (
+                []
+                if rule_id == source_rule_id
+                else RuleConditionsTable.query.filter_by(rule_id=rule_id).all()
+            )
+            target_by_symptom = {item.symptom_id: item for item in target_items}
+            selected_ids = set(symptom_ids)
+            is_active = data.get("is_active", True)
+            changed_items = []
 
-            for sid in symptom_ids:
-                # ✅ Check duplicate (exclude current record)
-                duplicate = RuleConditionsTable.query.filter(
-                    RuleConditionsTable.rule_id == rule_id,
-                    RuleConditionsTable.symptom_id == sid,
-                    RuleConditionsTable.id != rule_condition.id
-                ).first()
+            for item in existing_items:
+                if item.symptom_id not in selected_ids:
+                    before_data = {
+                        "rule_id": item.rule_id,
+                        "symptom_id": item.symptom_id,
+                        "is_active": item.is_active,
+                    }
+                    db.session.delete(item)
+                    changed_items.append(("DELETE", item, before_data))
+                    continue
 
-                if duplicate:
-                    continue  # or raise error if strict
+                target_item = target_by_symptom.get(item.symptom_id)
+                if target_item is not None:
+                    before_data = {
+                        "rule_id": item.rule_id,
+                        "symptom_id": item.symptom_id,
+                        "is_active": item.is_active,
+                    }
+                    db.session.delete(item)
+                    changed_items.append(("DELETE", item, before_data))
+                    continue
 
-                # Before snapshot
                 before_data = {
-                    "rule_id": rule_condition.rule_id,
-                    "symptom_id": rule_condition.symptom_id,
-                    "is_active": rule_condition.is_active
+                    "rule_id": item.rule_id,
+                    "symptom_id": item.symptom_id,
+                    "is_active": item.is_active,
                 }
+                item.rule_id = rule_id
+                item.is_active = is_active
+                changed_items.append(("UPDATE", item, before_data))
 
-                # Update
-                rule_condition.rule_id = rule_id
-                rule_condition.symptom_id = sid
-                rule_condition.is_active = data.get("is_active", True)
-
-                updated_items.append((rule_condition, before_data))
-
-            if not updated_items:
-                raise ValueError("No valid updates (duplicates found).")
+            for symptom_id in symptom_ids:
+                if (
+                    symptom_id not in target_by_symptom
+                    and symptom_id not in {item.symptom_id for item in existing_items}
+                ):
+                    item = RuleConditionsTable(
+                        rule_id=rule_id,
+                        symptom_id=symptom_id,
+                        is_active=is_active,
+                    )
+                    db.session.add(item)
+                    changed_items.append(("CREATE", item, None))
 
             db.session.commit()
 
-            # ✅ Audit log
-            for item, before_data in updated_items:
+            for action, item, before_data in changed_items:
                 log_audit(
-                    "UPDATE",
+                    action,
                     "rule_conditions",
                     item.id,
                     before_data,
-                    {
+                    None
+                    if action == "DELETE"
+                    else {
                         "rule_id": item.rule_id,
                         "symptom_id": item.symptom_id,
-                        "is_active": item.is_active
-                    }
+                        "is_active": item.is_active,
+                    },
                 )
 
-            return [item for item, _ in updated_items]
+            return [
+                item
+                for item in RuleConditionsTable.query.filter_by(rule_id=rule_id).all()
+            ]
 
         except SQLAlchemyError as e:
             db.session.rollback()
