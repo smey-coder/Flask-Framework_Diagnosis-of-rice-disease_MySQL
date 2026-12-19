@@ -44,11 +44,7 @@ Flask-Migrate      == 4.1.0
 
 flask>=3.0
 waitress
-torch
-torchvision
-transformers>=4.40
-scikit-learn==1.6.1
-joblib
+onnxruntime
 pillow
 numpy
 pandas
