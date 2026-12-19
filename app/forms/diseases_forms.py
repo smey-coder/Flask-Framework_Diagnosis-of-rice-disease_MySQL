@@ -7,6 +7,7 @@ from extensions import db
 
 # Disease severity level choices
 SEVERITY_CHOICES = [
+    ("None(គ្មាន)", "None(គ្មាន)"),
     ("Low(ទាប)", "Low(ទាប)"),
     ("Medium(មធ្យម)", "Medium(មធ្យម)"),
     ("High(ខ្ពស់)", "High(ខ្ពស់)"),
@@ -16,6 +17,7 @@ SEVERITY_CHOICES = [
 
 # Disease type choices
 DISEASE_TYPE_CHOICES = [
+    ("Healthy(មានសុខភាពល្អ)", "Healthy(មានសុខភាពល្អ)"),
     ("Fungal(ផ្សិត)", "Fungal(ផ្សិត)"),
     ("Bacterial(បាក់តេរី)", "Bacterial(បាក់តេរី)"),
     ("Viral(មេរោគ)", "Viral(មេរោគ)"),

@@ -7,4 +7,4 @@ app = create_app()
 #     db.create_all()
 #     UserService.seed_default_user_role()
 if __name__ == "__main__":
-    app.run(debug=True) 
+    app.run(debug=True)
