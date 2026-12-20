@@ -232,10 +232,9 @@ def forget_password():
     try:
         if request.method == "POST":
             email = request.form.get("email")
-
             if not email:
                 flash("Email is required", "warning")
-                return redirect(request.url)
+                return redirect(url_for("auth.forget_password"))
 
             if AuthService.send_reset_code(email):
                 flash("OTP sent to your email", "success")
@@ -248,7 +247,7 @@ def forget_password():
     except Exception as e:
         current_app.logger.error(f"Forget Password Error: {str(e)}")
         flash("Something went wrong. Please try again.", "danger")
-        return redirect(request.url)
+        return redirect(url_for("auth.forget_password"))
 
 
 # ===================== VERIFY EMAIL =====================
