@@ -235,7 +235,7 @@ def forget_password():
 
             if not email:
                 flash("Email is required", "warning")
-                return redirect(request.url)
+                return redirect(url_for("auth.forget_password"))
 
             if AuthService.send_reset_code(email):
                 flash("OTP sent to your email", "success")
@@ -248,7 +248,7 @@ def forget_password():
     except Exception as e:
         current_app.logger.error(f"Forget Password Error: {str(e)}")
         flash("Something went wrong. Please try again.", "danger")
-        return redirect(request.url)
+        return redirect(url_for("auth.forget_password"))
 
 
 # ===================== VERIFY EMAIL =====================
@@ -265,7 +265,7 @@ def verify_email():
 
             if not otp:
                 flash("OTP is required", "warning")
-                return redirect(request.url)
+                return redirect(url_for("auth.verify_email", email=email))
 
             if AuthService.verify_reset_code(email, otp):
                 return redirect(url_for("auth.reset_password", email=email))
@@ -297,11 +297,11 @@ def reset_password():
 
             if not password or not confirm:
                 flash("All fields are required", "warning")
-                return redirect(request.url)
+                return redirect(url_for("auth.reset_password", email=email))
 
             if password != confirm:
                 flash("Passwords do not match", "danger")
-                return redirect(request.url)
+                return redirect(url_for("auth.reset_password", email=email))
 
             AuthService.reset_password(email, password)
 
