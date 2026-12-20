@@ -75,7 +75,7 @@ class RuleConditionCreateForm(FlaskForm):
 
 
 # ========================
-# EDIT FORM (GROUP EDIT 🔥)
+# EDIT FORM (GROUP EDIT)
 # ========================
 class RuleConditionEditForm(FlaskForm):
     rule_id = SelectField(

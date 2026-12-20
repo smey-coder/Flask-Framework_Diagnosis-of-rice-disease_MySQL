@@ -700,12 +700,21 @@
 
   async function pollStatus() {
     try {
-      const s = await (await fetch('/scan/api/status')).json();
+      const res = await fetch('/scan/api/status');
+      const text = await res.text();
+      let s;
+      try {
+        s = JSON.parse(text);
+      } catch (e) {
+        throw new Error(`Server returned non-JSON status (HTTP ${res.status})${text ? ': ' + text.slice(0, 120).replace(/\s+/g, ' ') : ''}`);
+      }
+      if (!res.ok) throw new Error(s.error || (`HTTP ${res.status}`));
       if (s.error) { ERR = s.error; setPill('err', (IS_KM ? 'មានបញ្ហា: ' : 'Error: ') + s.error); return; }
       if (s.ready) { READY = true; setPill('ok', IS_KM ? 'AI រួចរាល់' : 'AI Ready'); return; }
       setPill('', IS_KM ? 'កំពុងត្រៀម AI...' : 'Preparing AI...');
     } catch (e) {
       setPill('', IS_KM ? 'កំពុងភ្ជាប់...' : 'Connecting...');
+      console.error(e);
     }
     setTimeout(pollStatus, 800);
   }
@@ -861,8 +870,20 @@
         const finish = startScan(stage);
         const small = await shrink(f);
         const fd = new FormData(); fd.append('images', small, small.name); fd.append('mode', MODE);
-        const res = await fetch('/scan/api/diagnose', { method: 'POST', body: fd });
-        const data = await res.json();
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content || '';
+        const res = await fetch('/scan/api/diagnose', {
+          method: 'POST',
+          body: fd,
+          headers: {'X-CSRFToken': csrfToken}
+        });
+        const text = await res.text();
+        let data;
+        try {
+          data = JSON.parse(text);
+        } catch (e) {
+          const preview = text ? text.slice(0, 160).replace(/\s+/g, ' ') : '(empty response)';
+          throw new Error(`Server returned non-JSON response (HTTP ${res.status}): ${preview}`);
+        }
         if (!res.ok) throw new Error(data.error || ('HTTP ' + res.status));
         clearInterval(timer); await finish();
 

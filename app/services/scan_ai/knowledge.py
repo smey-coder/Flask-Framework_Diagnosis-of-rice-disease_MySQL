@@ -1,5 +1,19 @@
+import unicodedata
 # ចំណេះដឹងជំងឺ - កែបន្ថែមបាននៅទីនេះ
 KNOW = {
+    'healthy': dict(
+        kw=['ស្រូវល្អ', 'ស្រូវមានសុខភាពល្អ', 'ស្រូវធម្មតា', 'ស្រូវសុខភាពល្អ'],
+        name='ស្រូវល្អ (Healthy Rice)',
+        agent='គ្មានភ្នាក់ងារបង្កជំងឺ (No Disease Agent)',
+        sym=[
+            'ស្លឹកមានពណ៌បៃតងស្រស់ ស្មើសាច់ មិនមានស្នាមអុច ឬស្នាមរលាក',
+            'ដើមរឹងមាំ លូតលាស់ល្អ មិនស្គម ឬស្រពោន',
+            'ឫសមានពណ៌ស ឬលឿងស្រាល រឹងមាំ និងលូតលាស់ល្អ',
+            'មិនមានស្នាមពណ៌ត្នោត ខ្មៅ លឿង ឬដំបៅលើស្លឹក',
+            'គ្មានសញ្ញារលួយលើដើម ស្រទាប់ស្លឹក និងកួរស្រូវ',
+            'កួរស្រូវលូតលាស់ធម្មតា និងមានគ្រាប់ពេញលេញតាមដំណាក់កាលលូតលាស់',
+        ],
+    ),
     'blast': dict(
         kw=['ប្លាស'],
         name='ជំងឺប្លាស (Rice Blast)',
@@ -87,15 +101,32 @@ SIMILAR = {
     ('falsesmut', 'blast'): 'False smut: ដុំបាល់លើគ្រាប់ | Neck blast: កអង្កាមខ្មៅបាក់ មិនមានដុំបាល់',
     ('bakanae', 'blb'): 'Bakanae: ដើមខ្ពស់ស្គម មានឫសអាកាស | BLB: ស្លឹកស្ងួតលឿង មានដំណក់ទឹករាវ',
     ('alternaria', 'brownspot'): 'Alternaria: ចំណុចមានរង្វង់ស្រទាប់ ងងឹត | Brown spot: ចំណុចត្នោតមានរង្វង់លឿងព័ទ្ធ',
+        ('healthy', 'blast'):
+        'Healthy: ស្លឹកបៃតងស្រស់ គ្មានស្នាម | Blast: ស្នាមរាងត្បូងពេជ្រ កណ្ដាលប្រផេះ',
+
+    ('healthy', 'brownspot'):
+        'Healthy: គ្មានចំណុចត្នោត | Brown spot: មានចំណុចត្នោតរាងមូល',
+
+    ('healthy', 'blb'):
+        'Healthy: ស្លឹកបៃតង មិនស្ងួត | BLB: ស្លឹកស្ងួតពីចុង/គែម និងមានពណ៌លឿង',
+
+    ('healthy', 'bakanae'):
+        'Healthy: ដើមរឹងមាំ កម្ពស់ធម្មតា | Bakanae: ដើមខ្ពស់ស្គម',
+
+    ('healthy', 'sheathrot'):
+        'Healthy: ស្រទាប់ស្លឹករុំកួរមានសភាពធម្មតា | Sheath rot: មានស្នាមត្នោត/ខ្មៅ និងកួរមិនចេញពេញលេញ',
 }
 
 
 def similar_note(a, b):
     return SIMILAR.get((a, b)) or SIMILAR.get((b, a))
 
+def _n(s):
+    return unicodedata.normalize("NFC", str(s or ""))
 
 def folder_to_key(folder):
+    folder = _n(folder)
     for k, v in KNOW.items():
-        if any(w in folder for w in v['kw']):
+        if any(_n(w) in folder for w in v['kw']):
             return k
     return None
