@@ -1,73 +1,144 @@
+import re
+from datetime import datetime
+from difflib import SequenceMatcher
+from types import SimpleNamespace
 from flask import Blueprint, render_template, request, jsonify, session, url_for, redirect, flash
 from flask_login import login_required, current_user
 from extensions import db, csrf
 from app.models.diseases import DiseaseTable
 from app.models.diagnosis_history import DiagnosisHistoryTable
+from app.models.rules import RulesTable
+from app.models.rule_conditions import RuleConditionsTable
+from app.models.symptoms import SymptomsTable
 from app.services.diagnosis_service import DiagnosisService
 from app.services.scan_ai.scan_service import start_loader, get_status, diagnose_images
 
 scan_bp = Blueprint("scan", __name__, url_prefix="/scan")
 
-# ពាក្យគន្លឹះផ្គូផ្គងឈ្មោះជំងឺពី AI ជាមួយ tbl_diseases ក្នុង MySQL
-DISEASE_MATCH_KEYWORDS = [
-    ("blast", ["ប្លាស", "ប្លាស់", "blast", "blas"], ["ប្លាស", "ប្លាស់", "blast", "blas"]),
-    ("brownspot", ["អុចត្នោត", "brown spot", "brownspot"], ["អុចត្នោត", "brown"]),
-    ("blb", ["បាក់តេរី", "blb", "bacterial"], ["បាក់តេរី", "bacterial", "blb"]),
-    ("bakanae", ["ខ្ពស់ដើម", "ឈ្មោល", "bakanae"], ["ខ្ពស់ដើម", "ឈ្មោល", "bakanae"]),
-    ("sheathrot", ["រលួយស្រទាប់", "sheath rot", "sheathrot"], ["រលួយស្រទាប់", "sheath rot"]),
-    ("sheathblight", ["រលាកស្រទាប់", "sheath blight", "sheathblight"], ["រលាកស្រទាប់", "sheath blight"]),
-    ("falsesmut", ["ក្លែងក្លាយ", "ដុំលឿង", "false smut", "falsesmut", "ធ្យូង", "smut"], ["ក្លែងក្លាយ", "ដុំលឿង", "ធ្យូង", "គ្រាប់លឿង", "false smut", "smut"]),
-    ("alternaria", ["អាល់ទែណា", "alternaria"], ["អាល់ទែណា", "alternaria"]),
-]
-
-FALLBACK_CARE = {
-    "falsesmut": {
-        "treatment": [
-            "ប្រមូល និងដកកួរស្រូវដែលមានដុំលឿង/ខ្មៅចេញពីស្រែ ហើយដុតចោល ដើម្បីកុំឱ្យម្សៅផ្សិតហើរឆ្លងបន្ត។",
-            "ប្រើថ្នាំកម្ចាត់ផ្សិតដែលមានសារធាតុសកម្ម Propiconazole, Azoxystrobin ឬ Copper hydroxide នៅដំណាក់កាលស្រូវជិតចេញកួរ (តាមការណែនាំអ្នកជំនាញ)។",
-        ],
-        "prevention": [
-            "ប្រើពូជស្រូវស្អាត គ្មានមេរោគ និងធន់នឹងជំងឺ។",
-            "ជៀសវាងការដាក់ជីអាសូត (ជីអ៊ុយរ៉េ) លើសកម្រិត ជាពិសេសនៅដំណាក់កាលស្រូវផើម។",
-            "គ្រប់គ្រងទឹកក្នុងស្រែឱ្យបានល្អ កុំឱ្យសើមខ្លាំងជាប់រហូតនៅពេលស្រូវចេញកួរ។",
-        ],
-    },
-    "default": {
-        "treatment": [
-            "ពិនិត្យផ្ទៀងផ្ទាត់រោគសញ្ញាលើស្លឹក ឬដើមស្រូវបន្ថែម ហើយពិគ្រោះជាមួយអ្នកជំនាញកសិកម្មមុនប្រើថ្នាំគីមី។",
-            "ដកដើម ឬស្លឹកដែលឆ្លងជំងឺធ្ងន់ធ្ងរចេញពីស្រែ ដើម្បីកាត់បន្ថយការរីករាលដាល។",
-        ],
-        "prevention": [
-            "សម្អាតស្មៅ និងកាកសំណល់ជញ្ជ្រាំងក្រោយប្រមូលផល។",
-            "ដាក់ជីឱ្យមានតុល្យភាព (N-P-K) និងគ្រប់គ្រងកម្រិតទឹកក្នុងស្រែឱ្យបានសមស្រប។",
-        ],
-    },
-}
+MAX_SCAN_CONF = 0.90  # ពិដានភាគរយស្កេនខ្ពស់បំផុត 90%
 
 
-def _detect_ai_key(ai_name: str):
-    low_ai = (ai_name or "").lower()
-    for key, ai_kws, _ in DISEASE_MATCH_KEYWORDS:
-        if any(k in low_ai for k in ai_kws):
-            return key
-    return None
+def _normalize_text(text: str) -> str:
+    return re.sub(r"\s+", " ", (text or "").strip().lower())
 
 
 def _match_disease_in_db(ai_name: str, all_diseases: list):
-    low_ai = (ai_name or "").lower()
-    target_kws = []
-    for _, ai_kws, db_kws in DISEASE_MATCH_KEYWORDS:
-        if any(k in low_ai for k in ai_kws):
-            target_kws = db_kws
-            break
+    """ផ្គូផ្គងឈ្មោះជំងឺពី AI ដោយស្វ័យប្រវត្តិជាមួយ name_kh និង name_eng ក្នុង tbl_diseases"""
+    if not ai_name:
+        return None
+
+    parts = [
+        _normalize_text(p)
+        for p in re.split(r"\s*[-/|()]\s*", ai_name)
+        if _normalize_text(p)
+    ]
+    full_ai = _normalize_text(ai_name)
+
+    best_disease = None
+    best_score = 0.0
 
     for d in all_diseases:
-        db_text = f"{getattr(d, 'name_kh', '') or ''} {getattr(d, 'name_eng', '') or ''}".lower()
-        if target_kws and any(k in db_text for k in target_kws):
-            return d
-        if low_ai and (low_ai in db_text or (getattr(d, "name_kh", "") and getattr(d, "name_kh", "").lower() in low_ai)):
-            return d
-    return None
+        db_candidates = [
+            _normalize_text(getattr(d, "name_kh", "")),
+            _normalize_text(getattr(d, "name_eng", "")),
+        ]
+        db_candidates = [c for c in db_candidates if c]
+
+        score = 0.0
+        for db_name in db_candidates:
+            if db_name == full_ai or db_name in parts:
+                score = max(score, 1.0)
+            elif db_name in full_ai or any(p in db_name or db_name in p for p in parts if len(p) >= 3):
+                score = max(score, 0.90)
+            else:
+                for p in parts:
+                    ratio = SequenceMatcher(None, p, db_name).ratio()
+                    if ratio > score:
+                        score = ratio
+
+        if score > best_score:
+            best_score = score
+            best_disease = d
+
+    return best_disease if best_score >= 0.72 else None
+
+
+def _get_disease_symptom_ids_from_db(disease_id: int) -> list:
+    """ទាញបញ្ជី symptom_id ពិតរបស់ជំងឺពី tbl_rules និង tbl_rule_conditions ក្នុង MySQL"""
+    q = RulesTable.query.filter_by(disease_id=disease_id)
+    if hasattr(RulesTable, "is_active"):
+        q = q.filter_by(is_active=True)
+    rules = q.order_by(RulesTable.id.asc()).all()
+    if not rules:
+        return []
+
+    rule_ids = [r.id for r in rules]
+    conds = (
+        RuleConditionsTable.query
+        .filter(RuleConditionsTable.rule_id.in_(rule_ids))
+        .order_by(RuleConditionsTable.id.asc())
+        .all()
+    )
+
+    seen = set()
+    symptom_ids = []
+    for c in conds:
+        sid = getattr(c, "symptom_id", None)
+        if sid and int(sid) not in seen:
+            seen.add(int(sid))
+            symptom_ids.append(int(sid))
+    return symptom_ids
+
+
+def _infer_matching_symptoms(disease_id: int, ai_conf: float):
+    """
+    យកភាគរយ AI (<= 90%) ទៅគណនាជាមួយ DiagnosisService.infer()
+    ដើម្បីរកសំណុំ symptom_id ពិតក្នុង MySQL ដែលមាន CF ជិតនឹងភាគរយ AI បំផុត
+    """
+    target_cf = min(max(float(ai_conf), 0.0), MAX_SCAN_CONF)
+    all_sids = _get_disease_symptom_ids_from_db(disease_id)
+    if not all_sids:
+        return [], target_cf
+
+    best_sids = None
+    best_cf = None
+    best_diff = 999.0
+
+    # សាកល្បងសំណុំរោគសញ្ញាពី 1 រហូតដល់គ្រប់រោគសញ្ញា ដើម្បីរកចំណុចដែល CF ត្រូវនឹង AI % បំផុត
+    for k in range(1, len(all_sids) + 1):
+        subset = all_sids[:k]
+        try:
+            conclusions, _, _ = DiagnosisService.infer(subset)
+        except Exception as e:
+            print(f"[ScanAI Infer Error]: {e}")
+            continue
+
+        if disease_id in conclusions:
+            inferred_cf = min(float(conclusions[disease_id].get("certainty", 0.0)), MAX_SCAN_CONF)
+            diff = abs(inferred_cf - target_cf)
+            if diff < best_diff:
+                best_diff = diff
+                best_sids = subset
+                best_cf = inferred_cf
+
+    # បើគ្មានសំណុំណាបាញ់ច្បាប់ចេញ (ឧ. ច្បាប់ទាមទាររោគសញ្ញាតាមសមាមាត្រ) យកតាមសមាមាត្រ AI %
+    if not best_sids:
+        count = max(1, min(len(all_sids), round(len(all_sids) * target_cf)))
+        best_sids = all_sids[:count]
+        best_cf = target_cf
+
+    return best_sids, min(float(best_cf), MAX_SCAN_CONF)
+
+
+def _format_symptom_names(symptom_ids: list) -> list:
+    if not symptom_ids:
+        return []
+    rows = SymptomsTable.query.filter(SymptomsTable.id.in_(symptom_ids)).all()
+    smap = {
+        s.id: (f"{s.name_kh} ({s.name_eng})" if s.name_eng else s.name_kh)
+        for s in rows
+    }
+    return [smap[sid] for sid in symptom_ids if sid in smap]
 
 
 def _serialize_treatment(t):
@@ -99,54 +170,61 @@ def _disease_image_url(disease):
     return url_for("static", filename=f"images/diseases/{img}")
 
 
-def _enrich_disease_item(ai_name: str, prob: float, sym_list: list, all_diseases: list, monitoring_id, save_history: bool = True):
-    """ផ្គូផ្គងជំងឺជាមួយ MySQL ទាញការណែនាំ និងបង្កើត Link ប៊ូតុងទាំង ៣"""
-    ai_key = _detect_ai_key(ai_name)
-    care = FALLBACK_CARE.get(ai_key, FALLBACK_CARE["default"])
+def _save_history_safe(disease_id: int, certainty: float, symptom_ids: list, monitoring_id):
+    """រក្សាទុកប្រវត្តិវិនិច្ឆ័យ + symptom_id ពិតចូល tbl_diagnosis_history ដូច user_routes.py"""
+    selected_str = ",".join(str(sid) for sid in symptom_ids)
+    for mon_id in (monitoring_id, None) if monitoring_id is not None else (None,):
+        try:
+            history = DiagnosisHistoryTable(
+                user_id=current_user.id,
+                user_name=current_user.username,
+                disease_id=disease_id,
+                confidence=round(float(certainty), 4),
+                monitoring_id=mon_id,
+                selected_symptoms=selected_str,
+                status="Completed",
+            )
+            db.session.add(history)
+            db.session.commit()
+            return history.id
+        except Exception as e:
+            db.session.rollback()
+            print(f"[ScanAI History Save Error (monitoring_id={mon_id})]: {e}")
+    return None
 
+
+def _enrich_disease_item(ai_name: str, ai_prob: float, all_diseases: list, monitoring_id, save_history: bool = True):
+    """គណនារោគសញ្ញាពិតពី MySQL និងទាញការព្យាបាល/ការបង្ការពី DiagnosisService ទាំងស្រុង"""
+    capped_ai_prob = min(float(ai_prob), MAX_SCAN_CONF)
     payload = {
         "name": ai_name,
-        "conf": float(prob),
-        "sym": sym_list or [],
-        "fallback_treatment": care["treatment"],
-        "fallback_prevention": care["prevention"],
+        "conf": capped_ai_prob,
+        "matched_symptoms": [],
+        "symptom_ids": [],
     }
 
     disease = _match_disease_in_db(ai_name, all_diseases)
     if not disease:
         return payload
 
-    certainty = float(prob)
-    diagnosis_id = None
+    # 1. គណនារករោគសញ្ញាពិតក្នុង MySQL តាម % AI (<= 90%)
+    symptom_ids, final_cf = _infer_matching_symptoms(disease.id, capped_ai_prob)
+    symptom_names = _format_symptom_names(symptom_ids)
 
-    if save_history:
-        try:
-            history = DiagnosisHistoryTable(
-                user_id=current_user.id,
-                user_name=current_user.username,
-                disease_id=disease.id,
-                confidence=certainty,
-                monitoring_id=monitoring_id,
-                selected_symptoms="AI Photo Scan",
-                status="Completed",
-            )
-            db.session.add(history)
-            db.session.commit()
-            diagnosis_id = history.id
+    # 2. រក្សាទុកចូល tbl_diagnosis_history ដោយដាក់ symptom_id ពិត
+    diagnosis_id = (
+        _save_history_safe(disease.id, final_cf, symptom_ids, monitoring_id)
+        if save_history
+        else None
+    )
 
-            scan_syms = session.get("scan_ai_syms", {})
-            scan_syms[str(diagnosis_id)] = sym_list or []
-            session["scan_ai_syms"] = scan_syms
-        except Exception as e:
-            db.session.rollback()
-            print(f"[ScanAI History Save Error]: {e}")
-
+    # 3. ទាញការណែនាំព្យាបាលផ្ទាល់ពី DiagnosisService
     rec_data = None
     rec_treat = None
     try:
         rec = DiagnosisService.get_treatment_recommendation(
             disease_id=disease.id,
-            certainty=certainty,
+            certainty=final_cf,
         )
         if isinstance(rec, dict):
             rec_data = {
@@ -157,17 +235,32 @@ def _enrich_disease_item(ai_name: str, prob: float, sym_list: list, all_diseases
     except Exception as e:
         print(f"[ScanAI Recommendation Error]: {e}")
 
+    explain_url = (
+        url_for("scan.scan_explain", diagnosis_id=diagnosis_id)
+        if diagnosis_id
+        else url_for(
+            "scan.scan_explain_by_disease",
+            disease_id=disease.id,
+            conf=round(final_cf, 4),
+            sids=",".join(str(x) for x in symptom_ids),
+        )
+    )
+
     payload.update({
         "disease_id": disease.id,
         "diagnosis_id": diagnosis_id,
+        "conf": final_cf,
+        "ai_conf": capped_ai_prob,
         "name_kh": getattr(disease, "name_kh", "") or ai_name,
         "name_eng": getattr(disease, "name_eng", "") or "",
         "severity_level": getattr(disease, "severity_level", "") or "",
         "explanation": getattr(disease, "description", "") or getattr(disease, "explanation", "") or "",
         "db_image": _disease_image_url(disease),
+        "symptom_ids": symptom_ids,
+        "matched_symptoms": symptom_names,
         "recommendation": rec_data,
         "recommended_treatment": rec_treat,
-        "explain_url": url_for("scan.scan_explain", diagnosis_id=diagnosis_id) if diagnosis_id else None,
+        "explain_url": explain_url,
         "treatment_url": url_for("user.disease_treatment", disease_id=disease.id),
         "prevention_url": url_for("user.disease_prevention", disease_id=disease.id),
     })
@@ -201,41 +294,40 @@ def api_diagnose():
     if error:
         return jsonify(error=error), status_code
 
-    all_diseases = DiseaseTable.query.all()
+    all_diseases = DiseaseTable.query.filter_by(is_active=True).all()
     monitoring_id = session.get("monitoring_id")
 
     for r in results:
         if not r.get("ok"):
             continue
 
-        # 1. ជំងឺចម្បង (Best Match)
-        primary = _enrich_disease_item(
-            ai_name=r.get("name", ""),
-            prob=float(r.get("conf", 0.0)),
-            sym_list=r.get("sym", []),
-            all_diseases=all_diseases,
-            monitoring_id=monitoring_id,
-            save_history=True,
-        )
-        r.update(primary)
-
-        # 2. ជំងឺដែលអាចស្រដៀង (Similar Diseases >= 5%)
-        similar_cards = []
-        for s in r.get("similar", []):
-            s_prob = float(s.get("prob", 0.0))
-            if s_prob < 0.05:
-                continue
-            sim_item = _enrich_disease_item(
-                ai_name=s.get("name", ""),
-                prob=s_prob,
-                sym_list=s.get("sym", []),
+        # ករណីស្រូវមានសុខភាពល្អ (មិនមែនជំងឺ)
+        if not r.get("is_healthy"):
+            primary = _enrich_disease_item(
+                ai_name=r.get("name", ""),
+                ai_prob=float(r.get("conf", 0.0)),
                 all_diseases=all_diseases,
                 monitoring_id=monitoring_id,
                 save_history=True,
             )
-            sim_item["note"] = s.get("note") or ""
-            sim_item["is_similar"] = True
-            similar_cards.append(sim_item)
+            r.update(primary)
+
+        # ជំងឺដែលអាចស្រដៀង (ទាញតែជំងឺពិតដែលមានក្នុង tbl_diseases)
+        similar_cards = []
+        for s in r.get("similar", []):
+            s_prob = min(float(s.get("prob", 0.0)), MAX_SCAN_CONF)
+            if s_prob < 0.05:
+                continue
+            sim_item = _enrich_disease_item(
+                ai_name=s.get("name", ""),
+                ai_prob=s_prob,
+                all_diseases=all_diseases,
+                monitoring_id=monitoring_id,
+                save_history=True,
+            )
+            if sim_item.get("disease_id"):
+                sim_item["is_similar"] = True
+                similar_cards.append(sim_item)
 
         r["similar_cards"] = similar_cards
 
@@ -245,6 +337,7 @@ def api_diagnose():
 @scan_bp.route("/explain/<int:diagnosis_id>")
 @login_required
 def scan_explain(diagnosis_id):
+    """បើកទំព័រ user_page/explain.html ដោយគណនារោគសញ្ញា និង Rule Application ផ្ទាល់ពី MySQL"""
     diagnosis = DiagnosisHistoryTable.query.filter_by(
         id=diagnosis_id,
         user_id=current_user.id,
@@ -254,28 +347,105 @@ def scan_explain(diagnosis_id):
         return redirect(url_for("user.diagnosis_input"))
 
     disease = DiseaseTable.query.get_or_404(diagnosis.disease_id)
-    certainty = float(diagnosis.confidence or 0.0)
-    certainty_percent = round(certainty * 100, 2)
+    certainty = min(float(diagnosis.confidence or 0.0), MAX_SCAN_CONF)
+
+    symptom_ids = [
+        int(x.strip())
+        for x in (diagnosis.selected_symptoms or "").split(",")
+        if x.strip().isdigit()
+    ]
+    if not symptom_ids:
+        symptom_ids, _ = _infer_matching_symptoms(disease.id, certainty)
+
+    selected_symptoms = _format_symptom_names(symptom_ids)
+
+    logs = []
+    if symptom_ids:
+        try:
+            _, rule_trace, _ = DiagnosisService.infer(symptom_ids)
+            logs = DiagnosisService.explain_disease(disease.id, rule_trace) or []
+            session["selected_symptoms"] = symptom_ids
+            session["rule_trace"] = rule_trace
+        except Exception as e:
+            print(f"[ScanAI Explain Infer Error]: {e}")
+
+    overall_cf = min(float(logs[-1]["cf_after"]), MAX_SCAN_CONF) if logs else certainty
+    certainty_percent = round(overall_cf * 100, 2)
 
     treatments = DiagnosisService.treatment_disease(
-        disease_id=diagnosis.disease_id,
-        certainty=certainty,
+        disease_id=disease.id,
+        certainty=overall_cf,
     )
     preventions = DiagnosisService.prevention_disease(
-        disease_id=diagnosis.disease_id,
+        disease_id=disease.id,
         include_general=True,
     )
-    selected_symptoms = session.get("scan_ai_syms", {}).get(str(diagnosis_id), [])
 
     return render_template(
         "user_page/explain.html",
         disease=disease,
         diagnosis=diagnosis,
-        logs=[],
+        logs=logs,
         treatments=treatments,
         preventions=preventions,
         selected_symptoms=selected_symptoms,
-        certainty=certainty,
+        certainty=overall_cf,
+        certainty_percent=certainty_percent,
+        user=current_user,
+    )
+
+
+@scan_bp.route("/explain/disease/<int:disease_id>")
+@login_required
+def scan_explain_by_disease(disease_id):
+    disease = DiseaseTable.query.get_or_404(disease_id)
+    certainty = min(max(request.args.get("conf", default=0.0, type=float), 0.0), MAX_SCAN_CONF)
+    sids_raw = request.args.get("sids", "")
+
+    symptom_ids = [int(x.strip()) for x in sids_raw.split(",") if x.strip().isdigit()]
+    if not symptom_ids:
+        symptom_ids, _ = _infer_matching_symptoms(disease.id, certainty)
+
+    selected_symptoms = _format_symptom_names(symptom_ids)
+
+    logs = []
+    if symptom_ids:
+        try:
+            _, rule_trace, _ = DiagnosisService.infer(symptom_ids)
+            logs = DiagnosisService.explain_disease(disease.id, rule_trace) or []
+            session["selected_symptoms"] = symptom_ids
+            session["rule_trace"] = rule_trace
+        except Exception as e:
+            print(f"[ScanAI Explain Fallback Error]: {e}")
+
+    overall_cf = min(float(logs[-1]["cf_after"]), MAX_SCAN_CONF) if logs else certainty
+    certainty_percent = round(overall_cf * 100, 2)
+
+    diagnosis = SimpleNamespace(
+        id=0,
+        disease_id=disease.id,
+        confidence=overall_cf,
+        created_at=datetime.now(),
+        status="Completed",
+    )
+    treatments = DiagnosisService.treatment_disease(
+        disease_id=disease.id,
+        certainty=overall_cf,
+    )
+    preventions = DiagnosisService.prevention_disease(
+        disease_id=disease.id,
+        include_general=True,
+    )
+
+    return render_template(
+        "user_page/explain.html",
+        disease=disease,
+        diagnosis=diagnosis,
+        logs=logs,
+        treatments=treatments,
+        preventions=preventions,
+        selected_symptoms=selected_symptoms,
+        certainty=overall_cf,
         certainty_percent=certainty_percent,
         user=current_user,
     )

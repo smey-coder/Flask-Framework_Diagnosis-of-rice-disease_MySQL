@@ -1,5 +1,6 @@
 import io
 import os
+import re
 import json
 import time
 import threading
@@ -11,7 +12,8 @@ MODEL_DIR = os.path.join(BASE_DIR, "ai_models")
 MODEL_PATH = os.path.join(MODEL_DIR, "rice_disease_model.onnx")
 CLASS_NAMES_PATH = os.path.join(MODEL_DIR, "class_names.json")
 
-MIN_CONFIDENCE = 0.60
+MIN_CONFIDENCE = 0.40
+MAX_CONFIDENCE = 0.90  # កំណត់ភាគរយស្កេនខ្ពស់បំផុតត្រឹម 90%
 
 _lock = threading.Lock()
 _started = False
@@ -25,30 +27,14 @@ _img_size = 224
 
 
 def _clean_label(raw_label: str) -> str:
-    return str(raw_label or "").replace("_", " ").replace("-", " ").strip()
+    """កាត់លេខនាំមុខដូច 01_, 10_ ចេញពីឈ្មោះ class ក្នុង class_names.json"""
+    text = re.sub(r"^\d+\s*[_\-\.\s]+", "", str(raw_label or "").strip())
+    return text.replace("_", " ").strip()
 
 
-def _lookup_knowledge(raw_label: str):
-    clean = _clean_label(raw_label)
-    try:
-        from app.services.scan_ai import knowledge as kb
-
-        for attr in ("DISEASE_INFO", "KNOWLEDGE", "INFO", "DISEASES"):
-            data = getattr(kb, attr, None)
-            if isinstance(data, dict):
-                for key in (raw_label, clean, raw_label.lower(), clean.lower()):
-                    if key in data and isinstance(data[key], dict):
-                        item = data[key]
-                        return {
-                            "name": item.get("name") or item.get("kh") or clean,
-                            "agent": item.get("agent") or "",
-                            "sym": item.get("sym") or item.get("symptoms") or [],
-                            "note": item.get("note") or "",
-                        }
-    except Exception:
-        pass
-
-    return {"name": clean, "agent": "", "sym": [], "note": ""}
+def _is_healthy_label(label: str) -> bool:
+    low = (label or "").lower()
+    return ("healthy" in low) or ("សុខភាពល្អ" in low)
 
 
 def _load_worker():
@@ -65,7 +51,6 @@ def _load_worker():
         inp = session.get_inputs()[0]
         input_name = inp.name
 
-        # ទាញយក IMG_SIZE ដោយស្វ័យប្រវត្តិ (ឧ. [None, 224, 224, 3])
         shape = inp.shape
         img_size = 224
         if shape and len(shape) >= 3 and isinstance(shape[1], int) and shape[1] > 0:
@@ -78,7 +63,6 @@ def _load_worker():
         else:
             class_names = list(cn)
 
-        # Warmup 1 ដង
         dummy = np.zeros((1, img_size, img_size, 3), dtype=np.float32)
         session.run(None, {input_name: dummy})
 
@@ -143,7 +127,6 @@ def _predict_single(pil_img: Image.Image, mode: str = "balanced"):
     preds = _session.run(None, {_input_name: batch})[0]
     probs = np.mean(preds, axis=0)
 
-    # ធ្វើ Softmax ដោយ NumPy បើ Model បញ្ចេញ logits
     if np.min(probs) < 0 or not np.isclose(np.sum(probs), 1.0, atol=1e-2):
         exp_p = np.exp(probs - np.max(probs))
         probs = exp_p / np.sum(exp_p)
@@ -152,37 +135,32 @@ def _predict_single(pil_img: Image.Image, mode: str = "balanced"):
     elapsed_ms = (time.perf_counter() - t0) * 1000.0
 
     top_raw, top_prob = ranked[0]
-    top_info = _lookup_knowledge(top_raw)
-
-    ranking = [
-        {"name": _lookup_knowledge(lbl)["name"], "prob": float(p)}
-        for lbl, p in ranked[:5]
-    ]
+    top_clean = _clean_label(top_raw)
+    capped_conf = min(float(top_prob), MAX_CONFIDENCE)
 
     similar = []
     for raw_lbl, p in ranked[1:4]:
-        if float(p) < 0.05:
+        capped_p = min(float(p), MAX_CONFIDENCE)
+        if capped_p < 0.05:
             continue
-        info = _lookup_knowledge(raw_lbl)
+        clean_lbl = _clean_label(raw_lbl)
+        if _is_healthy_label(clean_lbl):
+            continue
         similar.append({
-            "name": info["name"],
-            "prob": float(p),
-            "sym": info["sym"],
-            "note": info["note"],
+            "name": clean_lbl,
+            "raw_label": raw_lbl,
+            "prob": capped_p,
         })
 
     return {
         "ok": True,
-        "name": top_info["name"],
+        "name": top_clean,
         "raw_label": top_raw,
-        "agent": top_info["agent"],
-        "conf": float(top_prob),
-        "uncertain": float(top_prob) < MIN_CONFIDENCE,
+        "is_healthy": _is_healthy_label(top_clean),
+        "conf": capped_conf,
+        "uncertain": capped_conf < MIN_CONFIDENCE,
         "ms": round(elapsed_ms, 1),
         "views": len(views),
-        "cached": False,
-        "sym": top_info["sym"],
-        "ranking": ranking,
         "similar": similar,
     }
 

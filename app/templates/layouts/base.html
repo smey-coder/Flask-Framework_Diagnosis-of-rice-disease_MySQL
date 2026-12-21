@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="{{ session.get('lang', 'en') }}">
 <head>
@@ -655,7 +654,7 @@
                 </p>
             </div>
 
-                        {# Paste this row inside the footer, right after your existing <div class="row g-4 mb-4"> ... </div> #}
+            {# Paste this row inside the footer, right after your existing <div class="row g-4 mb-4"> ... </div> #}
             
             <!-- Map of Cambodia -->
             <div class="row mb-4">
@@ -735,6 +734,9 @@
 </script>
 
 {% block extra_js %}{% endblock %}
+
+<!-- Mini AI Assistant Widget -->
+{% include "partials/ai_chatbot_widget.html" %}
 
 </body>
 </html>

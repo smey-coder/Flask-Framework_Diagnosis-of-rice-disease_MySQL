@@ -1,3 +1,4 @@
+{% set is_km = is_km if is_km is defined else (session.get('lang') == 'km') %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/diagnosis_page/result.css') }}" />
 
 <style>
@@ -19,7 +20,7 @@
     border-radius: 16px;
     padding: 14px 16px;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
     box-shadow: 0 2px 10px rgba(29, 43, 34, 0.04);
   }
   .dg-method-card:hover {
@@ -41,7 +42,7 @@
     place-items: center;
     font-size: 1.35rem;
     flex: none;
-    transition: all 0.2s ease;
+    transition: background 0.2s ease, color 0.2s ease;
   }
   .dg-method-card.active .dg-method-ico {
     background: var(--g, #2f7d4f);
@@ -56,14 +57,14 @@
     font-weight: 700;
     font-size: 0.98rem;
     color: var(--ink, #1d2b22);
-    line-height: 1.3;
+    line-height: 1.4;
   }
   .dg-method-card.active .dg-method-title { color: var(--g-dark, #1f5c39); }
   .dg-method-sub {
     font-size: 0.82rem;
     color: var(--gray, #6b7a70);
     margin-top: 2px;
-    line-height: 1.4;
+    line-height: 1.48;
   }
   .dg-method-badge {
     font-size: 0.68rem;
@@ -115,6 +116,7 @@
     font-size: 1.04rem;
     font-weight: 700;
     color: var(--g-dark, #1f5c39);
+    line-height: 1.4;
   }
   .sai-heading i { font-size: 1.2rem; color: var(--g, #2f7d4f); }
 
@@ -122,6 +124,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
+    flex-wrap: wrap;
   }
   .sai-status-pill {
     display: inline-flex;
@@ -134,12 +137,15 @@
     background: #fffbeb;
     border: 1px solid #fde68a;
     color: #92400e;
+    max-width: 100%;
+    overflow-wrap: anywhere;
   }
   .sai-status-pill .sai-dot {
     width: 8px;
     height: 8px;
     border-radius: 50%;
     background: #f59e0b;
+    flex: none;
     animation: saiPulse 1.2s infinite;
   }
   .sai-status-pill.ok {
@@ -148,11 +154,16 @@
     color: var(--g-dark, #1f5c39);
   }
   .sai-status-pill.ok .sai-dot { background: var(--g, #2f7d4f); animation: none; }
-  .sai-status-pill.err { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
+  .sai-status-pill.err {
+    background: #fef2f2;
+    border-color: #fecaca;
+    color: #991b1b;
+    border-radius: 12px;
+  }
   .sai-status-pill.err .sai-dot { background: #dc2626; animation: none; }
   @keyframes saiPulse { 50% { opacity: 0.3; transform: scale(0.75); } }
 
-  .sai-help-btn {
+  .sai-icon-btn {
     width: 32px;
     height: 32px;
     border-radius: 50%;
@@ -163,12 +174,15 @@
     place-items: center;
     cursor: pointer;
     font-size: 0.95rem;
-    transition: 0.2s;
+    transition: background 0.2s ease, border-color 0.2s ease;
+    flex: none;
   }
-  .sai-help-btn:hover {
+  .sai-icon-btn:hover {
     background: var(--g-soft, #e8f4ec);
     border-color: var(--g, #2f7d4f);
   }
+  .sai-icon-btn.retry { display: none; color: #991b1b; border-color: #fecaca; background: #fef2f2; }
+  .sai-icon-btn.retry.show { display: grid; }
 
   /* Drop & Tap Zone */
   .sai-drop {
@@ -177,7 +191,7 @@
     padding: 24px 16px;
     text-align: center;
     background: #f9fcf9;
-    transition: all 0.2s ease;
+    transition: border-color 0.2s ease, background 0.2s ease;
   }
   .sai-drop.over { border-color: var(--g, #2f7d4f); background: var(--g-soft, #e8f4ec); }
   .sai-drop-icon {
@@ -191,8 +205,8 @@
     place-items: center;
     font-size: 1.6rem;
   }
-  .sai-drop-title { font-size: 1.02rem; font-weight: 700; color: var(--ink, #1d2b22); }
-  .sai-drop-sub { font-size: 0.84rem; color: var(--gray, #6b7a70); margin-top: 3px; }
+  .sai-drop-title { font-size: 1.02rem; font-weight: 700; color: var(--ink, #1d2b22); line-height: 1.45; }
+  .sai-drop-sub { font-size: 0.84rem; color: var(--gray, #6b7a70); margin-top: 3px; line-height: 1.5; }
 
   .sai-big-actions {
     display: grid;
@@ -212,7 +226,7 @@
     font-weight: 700;
     cursor: pointer;
     border: 2px solid transparent;
-    transition: all 0.2s ease;
+    transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
   }
   .sai-big-btn i { font-size: 1.15rem; }
   .sai-big-btn.primary {
@@ -229,6 +243,22 @@
   .sai-big-btn.secondary:hover { background: var(--g-soft, #e8f4ec); border-color: var(--g, #2f7d4f); }
   .sai-big-btn:active { transform: scale(0.98); }
 
+  /* Inline Notice */
+  .sai-notice {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+    padding: 9px 13px;
+    border-radius: 10px;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #991b1b;
+    font-size: 0.84rem;
+    line-height: 1.45;
+  }
+  .sai-notice.show { display: flex; }
+
   .sai-footer-bar {
     display: flex;
     align-items: center;
@@ -239,8 +269,17 @@
     padding-top: 12px;
     border-top: 1px solid var(--line, #e3ebe5);
   }
-  .sai-tip { display: flex; align-items: center; gap: 7px; font-size: 0.82rem; color: var(--gray, #6b7a70); margin: 0; }
-  .sai-tip i { color: var(--g, #2f7d4f); font-size: 0.95rem; }
+  .sai-tip {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 0.82rem;
+    color: var(--gray, #6b7a70);
+    margin: 0;
+    line-height: 1.5;
+  }
+  .sai-tip i { color: var(--g, #2f7d4f); font-size: 0.95rem; flex: none; }
+  .sai-adv { position: relative; }
   .sai-adv summary {
     list-style: none;
     cursor: pointer;
@@ -250,18 +289,20 @@
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    padding: 4px 10px;
+    padding: 5px 11px;
     border-radius: 8px;
     background: #f4f8f5;
     border: 1px solid var(--line, #e3ebe5);
+    user-select: none;
   }
   .sai-adv summary::-webkit-details-marker { display: none; }
+  .sai-adv[open] summary { border-color: var(--g, #2f7d4f); color: var(--g-dark, #1f5c39); }
   .sai-modes { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
   .sai-mode-btn {
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    padding: 5px 11px;
+    padding: 6px 11px;
     border-radius: 8px;
     font-size: 0.8rem;
     font-weight: 600;
@@ -269,6 +310,7 @@
     background: #ffffff;
     color: var(--gray, #6b7a70);
     border: 1px solid var(--line, #e3ebe5);
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
   }
   .sai-mode-btn.on { background: var(--g, #2f7d4f); color: #ffffff; border-color: var(--g, #2f7d4f); }
 
@@ -283,6 +325,7 @@
     border: 1px solid #e3ebe5;
     margin-bottom: 10px;
   }
+  .sai-guide-step:last-child { margin-bottom: 0; }
   .sai-guide-num {
     width: 34px;
     height: 34px;
@@ -300,15 +343,24 @@
     font-size: 0.95rem;
     color: var(--ink, #1d2b22);
     margin-bottom: 2px;
+    line-height: 1.4;
   }
   .sai-guide-desc {
     font-size: 0.84rem;
     color: var(--gray, #6b7a70);
     margin: 0;
-    line-height: 1.45;
+    line-height: 1.55;
   }
 
-  /* Scanning Stage & Result Cards */
+  /* ================= SCANNING STAGE & RESULT CARDS ================= */
+  .sai-scan-group {
+    animation: saiFadeUp 0.28s ease both;
+  }
+  @keyframes saiFadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
   .sai-scan-stage {
     position: relative;
     border-radius: 12px;
@@ -326,10 +378,16 @@
     box-shadow: 0 0 16px 4px rgba(47, 125, 79, 0.9);
   }
   .sai-scan-status {
-    position: absolute; left: 0; right: 0; bottom: 10px; text-align: center; z-index: 5;
-    font-weight: 600; font-size: 0.82rem; color: #fff;
+    position: absolute; left: 8px; right: 8px; bottom: 10px; text-align: center; z-index: 5;
+    font-weight: 600; font-size: 0.8rem; color: #fff;
   }
-  .sai-scan-status span { background: rgba(15, 28, 19, 0.82); padding: 4px 12px; border-radius: 999px; }
+  .sai-scan-status span {
+    display: inline-block;
+    background: rgba(15, 28, 19, 0.84);
+    padding: 4px 12px;
+    border-radius: 999px;
+    line-height: 1.45;
+  }
 
   .sai-sk {
     height: 14px; border-radius: 7px; margin: 12px 0;
@@ -338,14 +396,21 @@
   }
   @keyframes saiSk { to { background-position: -200% 0; } }
 
+  .sai-unmatched-note {
+    margin-top: 10px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    background: #f8faf9;
+    border: 1px dashed #cbd9cf;
+    font-size: 0.82rem;
+    color: var(--gray, #6b7a70);
+    line-height: 1.5;
+  }
+
   .sai-sim-badge {
     position: absolute; top: -12px; left: 20px; display: inline-flex; align-items: center; gap: 5px;
     padding: 3px 12px; border-radius: 999px; font-size: 0.76rem; font-weight: 700;
     background: #fef3c7; color: #92400e; border: 1px solid #fde68a;
-  }
-  .sai-diff-note {
-    margin-top: 8px; padding: 8px 12px; border-radius: 10px; background: #f4f8f5;
-    border-left: 3px solid var(--g, #2f7d4f); font-size: 0.85rem; color: #2f3f34;
   }
   .sai-sim-divider {
     display: flex; align-items: center; gap: 10px; margin: 18px 0 10px;
@@ -362,10 +427,27 @@
     display: inline-flex; align-items: center; gap: 6px; padding: 6px 13px; border-radius: 9px;
     font-size: 0.84rem; font-weight: 600; background: #fef2f2; color: #b91c1c;
     border: 1px solid #fecaca; cursor: pointer;
+    transition: background 0.15s ease;
   }
   .sai-clear-btn:hover { background: #fee2e2; }
 
-  /* Live Camera Modal */
+  /* Ensure empty/fallback image placeholder matches nicely */
+  .dr .dr-img.empty {
+    display: grid;
+    place-items: center;
+    background: #f4f8f5;
+    color: var(--gray, #6b7a70);
+    border: 1px dashed var(--line, #e3ebe5);
+    min-height: 120px;
+    font-size: 0.82rem;
+    text-align: center;
+    border-radius: 12px;
+  }
+  .dr .dr-img.empty i { display: block; font-size: 1.6rem; margin-bottom: 4px; opacity: 0.6; }
+  .dr .dr-name { overflow-wrap: anywhere; line-height: 1.4; }
+  .dr .dr-advice { line-height: 1.55; }
+
+  /* ================= LIVE CAMERA MODAL ================= */
   .sai-modal {
     position: fixed; inset: 0; z-index: 9999; background: rgba(12, 22, 15, 0.92);
     display: none; align-items: center; justify-content: center; padding: 14px; backdrop-filter: blur(6px);
@@ -385,14 +467,20 @@
   }
   .sai-cam-view { position: relative; background: #000; aspect-ratio: 4 / 3; overflow: hidden; }
   .sai-cam-view video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .sai-cam-view video.mirror { transform: scaleX(-1); }
   .sai-cam-frame {
     position: absolute; inset: 14%; border: 2px dashed rgba(110, 231, 183, 0.8);
     border-radius: 14px; pointer-events: none;
   }
+  .sai-cam-hint {
+    position: absolute; left: 0; right: 0; bottom: 10px; text-align: center;
+    font-size: 0.78rem; color: #fff; pointer-events: none;
+  }
+  .sai-cam-hint span { background: rgba(15, 28, 19, 0.72); padding: 3px 10px; border-radius: 999px; }
   .sai-cam-controls { padding: 15px; display: flex; align-items: center; justify-content: center; gap: 16px; }
   .sai-shutter {
     width: 64px; height: 64px; border-radius: 50%; border: 4px solid #fff;
-    background: var(--g, #2f7d4f); cursor: pointer;
+    background: var(--g, #2f7d4f); cursor: pointer; transition: transform 0.12s ease;
   }
   .sai-shutter:active { transform: scale(0.9); }
   .sai-cam-ctrl {
@@ -401,16 +489,14 @@
     font-size: 0.85rem; font-weight: 600;
   }
 
-  /* ================= MOBILE-FIRST OPTIMIZATION (NO EXCESSIVE SCROLL) ================= */
+  /* ================= MOBILE-FIRST OPTIMIZATION ================= */
   @media (max-width: 760px) {
-    /* Hide decorative slideshow on phone so action buttons appear immediately */
     .dg .dg-carousel { display: none !important; }
     .dg .dg-hero { padding: 14px 16px !important; margin-bottom: 10px !important; border-radius: 14px !important; }
     .dg .dg-hero h3 { font-size: 1.08rem !important; margin-bottom: 2px !important; }
     .dg .dg-hero p { font-size: 0.8rem !important; margin: 0 !important; }
     .dg .dg-steps { display: none !important; }
 
-    /* Keep 2 mode buttons side-by-side in 1 clean row on mobile */
     .dg-method-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 8px;
@@ -437,10 +523,14 @@
     .sai-big-btn { padding: 13px; font-size: 0.95rem; }
     .sai-cam-view { aspect-ratio: 3 / 4; }
   }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sai-status-pill .sai-dot, .sai-sk, .sai-scan-group { animation: none !important; }
+  }
 </style>
 
 <!-- Live Camera Modal -->
-<div id="saiCamModal" class="sai-modal">
+<div id="saiCamModal" class="sai-modal" role="dialog" aria-modal="true" aria-label="{{ 'ថតរូបស្លឹកស្រូវផ្ទាល់' if is_km else 'Live Rice Camera' }}">
   <div class="sai-cam-box">
     <div class="sai-cam-head">
       <span><i class="bi bi-camera-fill me-2"></i>{{ 'ថតរូបស្លឹកស្រូវផ្ទាល់' if is_km else 'Live Rice Camera' }}</span>
@@ -449,10 +539,11 @@
     <div class="sai-cam-view">
       <video id="saiCamVideo" autoplay playsinline muted></video>
       <div class="sai-cam-frame"></div>
+      <div class="sai-cam-hint"><span>{{ 'ដាក់ស្លឹកស្រូវមានជំងឺឱ្យចំក្នុងប្រអប់' if is_km else 'Center the diseased leaf inside the frame' }}</span></div>
     </div>
     <div class="sai-cam-controls">
       <button id="saiCamSwitch" type="button" class="sai-cam-ctrl"><i class="bi bi-arrow-repeat"></i> {{ 'ប្ដូរកាមេរ៉ា' if is_km else 'Flip' }}</button>
-      <button id="saiCamSnap" type="button" class="sai-shutter" title="{{ 'ថតរូប' if is_km else 'Capture' }}"></button>
+      <button id="saiCamSnap" type="button" class="sai-shutter" aria-label="{{ 'ថតរូប' if is_km else 'Capture' }}"></button>
       <button id="saiCamNative" type="button" class="sai-cam-ctrl"><i class="bi bi-image"></i> {{ 'ពីទូរស័ព្ទ' if is_km else 'Gallery' }}</button>
     </div>
   </div>
@@ -474,19 +565,6 @@
   </div>
 </div>
 
-<!-- Fallback Detail Modal (only if a disease is not yet in MySQL) -->
-<div class="modal fade" id="saiDetailModal" tabindex="-1" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered modal-lg">
-    <div class="modal-content border-0 shadow rounded-4">
-      <div class="modal-header bg-success text-white rounded-top-4">
-        <h5 class="modal-title fw-bold" id="saiDetailTitle"></h5>
-        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <div class="modal-body p-4" id="saiDetailBody"></div>
-    </div>
-  </div>
-</div>
-
 <!-- AI Image Scan Tab Content -->
 <div id="tabScanAI" style="display: none;" class="mb-4">
   <div class="sai-panel">
@@ -496,11 +574,14 @@
         <span>{{ 'ស្កេនជំងឺស្រូវតាមរូបភាព' if is_km else 'AI Photo Scan' }}</span>
       </h5>
       <div class="sai-top-right">
-        <span id="saiPill" class="sai-status-pill">
+        <span id="saiPill" class="sai-status-pill" aria-live="polite">
           <span class="sai-dot"></span>
           <span id="saiPillTxt">{{ 'កំពុងត្រៀម AI...' if is_km else 'Preparing AI...' }}</span>
         </span>
-        <button type="button" class="sai-help-btn" id="saiShowScanGuide" title="{{ 'របៀបប្រើប្រាស់' if is_km else 'How to use' }}">
+        <button type="button" class="sai-icon-btn retry" id="saiRetryBtn" title="{{ 'ភ្ជាប់ឡើងវិញ' if is_km else 'Retry connection' }}" aria-label="Retry">
+          <i class="bi bi-arrow-clockwise"></i>
+        </button>
+        <button type="button" class="sai-icon-btn" id="saiShowScanGuide" title="{{ 'របៀបប្រើប្រាស់' if is_km else 'How to use' }}" aria-label="Help">
           <i class="bi bi-question-lg"></i>
         </button>
       </div>
@@ -509,7 +590,7 @@
     <div id="saiDrop" class="sai-drop">
       <div class="sai-drop-icon"><i class="bi bi-camera-fill"></i></div>
       <div class="sai-drop-title">{{ 'ថតរូប ឬជ្រើសរើសរូបស្លឹកស្រូវ' if is_km else 'Take or Choose a Rice Leaf Photo' }}</div>
-      <div class="sai-drop-sub">{{ 'ប្រព័ន្ធ AI នឹងវិភាគជំងឺ និងណែនាំវិធីព្យាបាលភ្លាមៗ' if is_km else 'AI will identify the disease and suggest treatments instantly' }}</div>
+      <div class="sai-drop-sub">{{ 'ប្រព័ន្ធ AI នឹងវិភាគជំងឺ ហើយផ្គូផ្គងរោគសញ្ញា និងវិធីព្យាបាលពីប្រព័ន្ធដោយស្វ័យប្រវត្តិ' if is_km else 'AI scans the leaf and matches symptoms & treatments directly from the database' }}</div>
 
       <div class="sai-big-actions">
         <button id="saiCam" type="button" class="sai-big-btn primary">
@@ -521,6 +602,11 @@
           <span>{{ 'ជ្រើសរើសរូបភាព' if is_km else 'Choose Photo' }}</span>
         </button>
       </div>
+
+      <div id="saiNotice" class="sai-notice" role="alert">
+        <i class="bi bi-exclamation-circle-fill flex-shrink-0"></i>
+        <span id="saiNoticeTxt"></span>
+      </div>
     </div>
 
     <div class="sai-footer-bar">
@@ -529,7 +615,7 @@
         <span>{{ 'គន្លឹះ៖ ថតឱ្យជិតស្លឹកស្រូវ មានពន្លឺច្បាស់ល្អ និងកុំឱ្យញ័រដៃ។' if is_km else 'Tip: Take a close, clear photo in good lighting.' }}</span>
       </p>
       <div class="sai-adv">
-        <details>
+        <details id="saiSpeedDetails">
           <summary><i class="bi bi-sliders"></i> {{ 'ល្បឿនវិភាគ' if is_km else 'Speed' }}</summary>
           <div class="sai-modes" id="saiModes">
             <button type="button" class="sai-mode-btn" data-m="fast"><i class="bi bi-lightning-charge-fill"></i> {{ 'លឿន' if is_km else 'Fast' }}</button>
@@ -555,7 +641,7 @@
     </button>
   </div>
 
-  <!-- Results List -->
+  <!-- Results List (Uses result.css layout) -->
   <div class="dr">
     <div id="saiResults" class="dr-list"></div>
   </div>
@@ -566,9 +652,12 @@
   const $ = id => document.getElementById(id);
   const IS_KM = {{ 'true' if is_km else 'false' }};
   const STORAGE_MODE_KEY = 'dg_active_mode';
-  const STORAGE_RES_KEY = 'sai_saved_results';
+  const STORAGE_RES_KEY = 'sai_saved_results_v3';
   const GUIDE_SCAN_KEY = 'ricecare_seen_guide_scan_v1';
   const GUIDE_SYM_KEY = 'ricecare_seen_guide_symptom_v1';
+  const MAX_CONF_RATIO = 0.90;
+  const MAX_SAVED_SCANS = 5;
+  const DIAGNOSE_TIMEOUT_MS = 60000;
 
   const TXT = {
     best_match: {{ lang.diagnosis.best_match | tojson }},
@@ -591,11 +680,54 @@
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const MSGS = IS_KM
-    ? ['កំពុងស្កេនស្លឹកស្រូវ...', 'កំពុងវិភាគរោគសញ្ញា...', 'កំពុងផ្ទៀងផ្ទាត់ទិន្នន័យជំងឺ...']
-    : ['Scanning leaf...', 'Analyzing symptoms...', 'Matching disease database...'];
+    ? ['កំពុងស្កេនស្លឹកស្រូវ...', 'កំពុងវិភាគរោគសញ្ញាក្នុង MySQL...', 'កំពុងគណនាច្បាប់ និងវិធីព្យាបាល...']
+    : ['Scanning leaf...', 'Matching symptoms in MySQL...', 'Computing rules & treatments...'];
 
-  let READY = false, ERR = null, MODE = 'balanced', camStream = null, facing = 'environment', polling = false;
+  let READY = false;
+  let ERR = null;
+  let MODE = 'balanced';
+  let camStream = null;
+  let facing = 'environment';
+  let polling = false;
+  let pollTimer = null;
+  let pollDelay = 900;
+  let clearToken = 0;
+  let dragDepth = 0;
+  let noticeTimer = null;
   let savedScans = [];
+  const activeControllers = new Set();
+  const blobUrls = new Set();
+
+  function trackBlob(url) {
+    if (url && url.startsWith('blob:')) blobUrls.add(url);
+    return url;
+  }
+  function releaseBlob(url) {
+    if (url && blobUrls.has(url)) {
+      URL.revokeObjectURL(url);
+      blobUrls.delete(url);
+    }
+  }
+  function releaseAllBlobs() {
+    blobUrls.forEach(u => URL.revokeObjectURL(u));
+    blobUrls.clear();
+  }
+
+  function showNotice(msg) {
+    const box = $('saiNotice');
+    const txt = $('saiNoticeTxt');
+    if (!box || !txt) return;
+    txt.textContent = msg;
+    box.classList.add('show');
+    clearTimeout(noticeTimer);
+    noticeTimer = setTimeout(() => box.classList.remove('show'), 4500);
+  }
+
+  function isImageFile(file) {
+    if (!file) return false;
+    if (file.type && file.type.startsWith('image/')) return true;
+    return /\.(jpe?g|png|webp|bmp|gif|heic|heif)$/i.test(file.name || '');
+  }
 
   // ================= AUTOMATED FIRST-TIME GUIDE (ONCE ONLY) =================
   function showOnboardingGuide(mode, forceShow) {
@@ -607,17 +739,18 @@
     const titleEl = $('saiGuideTitle');
     const bodyEl = $('saiGuideBody');
     const okBtn = $('saiGuideOkBtn');
+    if (!titleEl || !bodyEl || !okBtn) return;
 
     if (mode === 'scan') {
       titleEl.innerHTML = `<i class="bi bi-camera-fill me-2"></i>${IS_KM ? 'ណែនាំរបៀបស្កេនរូបភាពដោយ AI' : 'How to Use AI Photo Scan'}`;
       const steps = IS_KM ? [
         ['1', 'ថត ឬជ្រើសរូបស្លឹកស្រូវ', 'ចុច «ថតរូបផ្ទាល់» ឬ «ជ្រើសរើសរូបភាព» ដោយផ្ដោតឱ្យជិត និងច្បាស់លើកន្លែងមានជំងឺ។'],
-        ['2', 'រង់ចាំ AI វិភាគដោយស្វ័យប្រវត្តិ', 'ប្រព័ន្ធនឹងវិភាគរូបភាពក្នុងរយៈពេលប៉ុន្មានវិនាទី និងលោតចុះទៅលទ្ធផលភ្លាមៗ។'],
-        ['3', 'មើលវិធីព្យាបាល និងការបង្ការ', 'ចុចលើប៊ូតុង «ការពន្យល់» «ការព្យាបាល» ឬ «ការបង្ការ» ដើម្បីអនុវត្តតាម។']
+        ['2', 'AI វិភាគ និងផ្គូផ្គងទិន្នន័យ MySQL', 'ប្រព័ន្ធនឹងគណនាភាគរយ និងទាញរោគសញ្ញាពិតពីប្រព័ន្ធ រួចរំកិលចុះទៅលទ្ធផលស្វ័យប្រវត្តិ។'],
+        ['3', 'មើលការពន្យល់ ការព្យាបាល និងបង្ការ', 'ចុចប៊ូតុងទាំង ៣ ដើម្បីចូលមើលច្បាប់វិនិច្ឆ័យ វិធីព្យាបាល និងការបង្ការលម្អិត។']
       ] : [
         ['1', 'Take or Choose a Leaf Photo', 'Tap "Take Photo" or "Choose Photo" and focus clearly on the diseased spot.'],
-        ['2', 'Automatic AI Analysis', 'The system scans your photo in seconds and scrolls straight to the result.'],
-        ['3', 'View Treatment & Prevention', 'Tap Explanation, Treatments, or Prevention to see full care guidance.']
+        ['2', 'AI Analysis & MySQL Matching', 'The system estimates confidence, matches real database symptoms, and scrolls to results.'],
+        ['3', 'View Explanation & Care', 'Use Explanation, Treatments, or Prevention to open full system guidance.']
       ];
       bodyEl.innerHTML = steps.map(([n, t, d]) => `
         <div class="sai-guide-step">
@@ -644,7 +777,6 @@
       okBtn.textContent = IS_KM ? 'យល់ហើយ ចាប់ផ្ដើមជ្រើសរើស' : 'Got It, Select Symptoms';
     }
 
-    // Mark as seen immediately so it never annoys the user again
     try { localStorage.setItem(key, '1'); } catch (e) {}
 
     if (window.bootstrap && bootstrap.Modal) {
@@ -657,6 +789,8 @@
   // ================= TAB SWITCHING + PERSISTENCE =================
   window.switchDiagMode = function (mode, skipSave) {
     const isScan = (mode === 'scan');
+    if (!isScan) stopCam();
+
     const tabScan = $('tabScanAI');
     const tabSym = $('tabSymptom');
     if (tabScan) tabScan.style.display = isScan ? 'block' : 'none';
@@ -675,78 +809,172 @@
           history.replaceState(null, '', isScan ? '#scan' : '#symptom');
         }
       } catch (e) {}
-      // Auto trigger first-time guide for the selected mode (only once ever)
       showOnboardingGuide(mode, false);
     }
     if (isScan) window.startScanAIStatus();
   };
 
-  try { MODE = localStorage.getItem('scanai_mode') || 'balanced'; } catch (e) {}
+  // ================= SPEED MODE =================
+  try {
+    const savedMode = localStorage.getItem('scanai_mode');
+    if (savedMode === 'fast' || savedMode === 'balanced' || savedMode === 'accurate') {
+      MODE = savedMode;
+    }
+  } catch (e) {}
+
   function showMode() {
-    document.querySelectorAll('#saiModes button').forEach(b => b.classList.toggle('on', b.dataset.m === MODE));
+    document.querySelectorAll('#saiModes button').forEach(b => {
+      b.classList.toggle('on', b.dataset.m === MODE);
+    });
   }
   showMode();
   document.querySelectorAll('#saiModes button').forEach(b => {
     b.onclick = () => {
-      MODE = b.dataset.m; showMode();
+      MODE = b.dataset.m;
+      showMode();
       try { localStorage.setItem('scanai_mode', MODE); } catch (e) {}
+      const d = $('saiSpeedDetails');
+      if (d) d.open = false;
     };
   });
 
-  function setPill(cls, txt) {
-    $('saiPill').className = 'sai-status-pill ' + cls;
-    $('saiPillTxt').textContent = txt;
+  // ================= AI STATUS POLLING WITH RETRY =================
+  function setPill(cls, txt, tooltip) {
+    const pill = $('saiPill');
+    const pillTxt = $('saiPillTxt');
+    const retry = $('saiRetryBtn');
+    if (pill) {
+      pill.className = 'sai-status-pill' + (cls ? ' ' + cls : '');
+      pill.title = tooltip || '';
+    }
+    if (pillTxt) pillTxt.textContent = txt;
+    if (retry) retry.classList.toggle('show', cls === 'err');
+  }
+
+  function schedulePoll(ms) {
+    clearTimeout(pollTimer);
+    pollTimer = setTimeout(pollStatus, ms);
   }
 
   async function pollStatus() {
     try {
-      const s = await (await fetch('/scan/api/status')).json();
-      if (s.error) { ERR = s.error; setPill('err', (IS_KM ? 'មានបញ្ហា: ' : 'Error: ') + s.error); return; }
-      if (s.ready) { READY = true; setPill('ok', IS_KM ? 'AI រួចរាល់' : 'AI Ready'); return; }
+      const res = await fetch('/scan/api/status', { cache: 'no-store' });
+      if (res.redirected) {
+        ERR = IS_KM ? 'សម័យចូលប្រើបានផុតកំណត់ សូមចូលគណនីឡើងវិញ។' : 'Session expired. Please sign in again.';
+        polling = false;
+        setPill('err', ERR);
+        return;
+      }
+      const ct = res.headers.get('content-type') || '';
+      if (!ct.includes('application/json')) {
+        throw new Error('HTTP ' + res.status);
+      }
+      const s = await res.json();
+      if (s.error) {
+        ERR = s.error;
+        READY = false;
+        polling = false;
+        setPill('err', (IS_KM ? 'មានបញ្ហា: ' : 'Error: ') + s.error);
+        return;
+      }
+      if (s.ready) {
+        READY = true;
+        ERR = null;
+        polling = false;
+        pollDelay = 900;
+        const tip = [s.device, s.classes ? s.classes + ' classes' : ''].filter(Boolean).join(' • ');
+        setPill('ok', IS_KM ? 'AI រួចរាល់' : 'AI Ready', tip);
+        return;
+      }
+      ERR = null;
       setPill('', IS_KM ? 'កំពុងត្រៀម AI...' : 'Preparing AI...');
+      schedulePoll(pollDelay);
+      pollDelay = Math.min(pollDelay + 400, 3000);
     } catch (e) {
       setPill('', IS_KM ? 'កំពុងភ្ជាប់...' : 'Connecting...');
+      schedulePoll(pollDelay);
+      pollDelay = Math.min(pollDelay + 500, 4000);
     }
-    setTimeout(pollStatus, 800);
   }
 
   window.startScanAIStatus = function () {
-    if (!polling) { polling = true; pollStatus(); }
+    if (!READY && !polling) {
+      ERR = null;
+      polling = true;
+      pollDelay = 900;
+      setPill('', IS_KM ? 'កំពុងត្រៀម AI...' : 'Preparing AI...');
+      pollStatus();
+    }
   };
 
-  async function waitReady() {
+  $('saiRetryBtn').onclick = () => {
+    READY = false;
+    ERR = null;
+    polling = false;
     window.startScanAIStatus();
-    while (!READY) { if (ERR) throw new Error(ERR); await sleep(250); }
+  };
+
+  async function waitReady(myToken) {
+    window.startScanAIStatus();
+    while (!READY) {
+      if (myToken !== clearToken) throw new DOMException('Cancelled', 'AbortError');
+      if (ERR) throw new Error(ERR);
+      await sleep(250);
+    }
   }
 
   // ================= LIVE CAMERA =================
   function stopCam() {
-    if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; }
-    $('saiCamVideo').srcObject = null;
-    $('saiCamModal').classList.remove('open');
+    if (camStream) {
+      camStream.getTracks().forEach(t => t.stop());
+      camStream = null;
+    }
+    const v = $('saiCamVideo');
+    if (v) v.srcObject = null;
+    const modal = $('saiCamModal');
+    if (modal) modal.classList.remove('open');
   }
 
   async function openCam() {
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { $('saiCamFile').click(); return; }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      $('saiCamFile').click();
+      return;
+    }
     try {
-      if (camStream) camStream.getTracks().forEach(t => t.stop());
+      if (camStream) {
+        camStream.getTracks().forEach(t => t.stop());
+        camStream = null;
+      }
       camStream = await navigator.mediaDevices.getUserMedia({
         video: { facingMode: { ideal: facing }, width: { ideal: 1280 }, height: { ideal: 960 } },
         audio: false
       });
-      $('saiCamVideo').srcObject = camStream;
+      const v = $('saiCamVideo');
+      v.srcObject = camStream;
+      v.classList.toggle('mirror', facing === 'user');
       $('saiCamModal').classList.add('open');
-    } catch (e) { $('saiCamFile').click(); }
+    } catch (e) {
+      $('saiCamFile').click();
+    }
   }
 
   $('saiCam').onclick = e => { e.stopPropagation(); openCam(); };
   $('saiCamClose').onclick = stopCam;
   $('saiCamModal').onclick = e => { if (e.target === $('saiCamModal')) stopCam(); };
-  $('saiCamSwitch').onclick = () => { facing = facing === 'environment' ? 'user' : 'environment'; openCam(); };
-  $('saiCamNative').onclick = () => { stopCam(); $('saiCamFile').click(); };
+  $('saiCamSwitch').onclick = () => {
+    facing = facing === 'environment' ? 'user' : 'environment';
+    openCam();
+  };
+  $('saiCamNative').onclick = () => {
+    stopCam();
+    $('saiCamFile').click();
+  };
   $('saiCamSnap').onclick = () => {
-    const v = $('saiCamVideo'); if (!v.videoWidth) return;
-    const c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight;
+    const v = $('saiCamVideo');
+    if (!v || v.readyState < 2 || !v.videoWidth) return;
+    const c = document.createElement('canvas');
+    c.width = v.videoWidth;
+    c.height = v.videoHeight;
     c.getContext('2d').drawImage(v, 0, 0);
     c.toBlob(blob => {
       if (!blob) return;
@@ -755,75 +983,197 @@
     }, 'image/jpeg', 0.92);
   };
 
-  // ================= UPLOAD & DRAG/DROP =================
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && $('saiCamModal').classList.contains('open')) stopCam();
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stopCam();
+  });
+  window.addEventListener('pagehide', stopCam);
+
+  // ================= UPLOAD, DRAG/DROP & CLEAR =================
   $('saiPick').onclick = e => { e.stopPropagation(); $('saiFile').click(); };
+  $('saiFile').onchange = e => { handle(e.target.files); e.target.value = ''; };
+  $('saiCamFile').onchange = e => { handle(e.target.files); e.target.value = ''; };
+
   $('saiClear').onclick = () => {
+    clearToken++;
+    activeControllers.forEach(ac => ac.abort());
+    activeControllers.clear();
+    releaseAllBlobs();
     $('saiResults').innerHTML = '';
     savedScans = [];
     try { sessionStorage.removeItem(STORAGE_RES_KEY); } catch (e) {}
     updateBar();
   };
-  $('saiFile').onchange = e => { handle(e.target.files); e.target.value = ''; };
-  $('saiCamFile').onchange = e => { handle(e.target.files); e.target.value = ''; };
-  ['dragover', 'dragenter'].forEach(ev => $('saiDrop').addEventListener(ev, e => { e.preventDefault(); $('saiDrop').classList.add('over'); }));
-  ['dragleave', 'drop'].forEach(ev => $('saiDrop').addEventListener(ev, e => { e.preventDefault(); $('saiDrop').classList.remove('over'); }));
-  $('saiDrop').addEventListener('drop', e => handle(e.dataTransfer.files));
+
+  const dropEl = $('saiDrop');
+  dropEl.addEventListener('dragenter', e => {
+    e.preventDefault();
+    dragDepth++;
+    dropEl.classList.add('over');
+  });
+  dropEl.addEventListener('dragover', e => { e.preventDefault(); });
+  dropEl.addEventListener('dragleave', e => {
+    e.preventDefault();
+    dragDepth = Math.max(0, dragDepth - 1);
+    if (dragDepth === 0) dropEl.classList.remove('over');
+  });
+  dropEl.addEventListener('drop', e => {
+    e.preventDefault();
+    dragDepth = 0;
+    dropEl.classList.remove('over');
+    if (e.dataTransfer && e.dataTransfer.files) handle(e.dataTransfer.files);
+  });
 
   function updateBar() {
-    const n = $('saiResults').querySelectorAll('article.dr-card').length;
+    const n = $('saiResults').querySelectorAll('article.dr-card:not(.sai-err-card)').length;
     $('saiCount').textContent = n;
-    $('saiResBar').classList.toggle('show', n > 0);
+    $('saiResBar').classList.toggle('show', $('saiResults').children.length > 0);
+  }
+
+  // ================= IMAGE DECODE, RESIZE & SAFE STORAGE =================
+  async function decodeImage(file) {
+    if (typeof createImageBitmap === 'function') {
+      try {
+        const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
+        return {
+          source: bmp,
+          width: bmp.width,
+          height: bmp.height,
+          close: () => { if (bmp.close) bmp.close(); }
+        };
+      } catch (e) {}
+    }
+    return new Promise((resolve, reject) => {
+      const objUrl = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        resolve({
+          source: img,
+          width: img.naturalWidth || img.width,
+          height: img.naturalHeight || img.height,
+          close: () => URL.revokeObjectURL(objUrl)
+        });
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(objUrl);
+        reject(new Error('decode failed'));
+      };
+      img.src = objUrl;
+    });
   }
 
   async function shrink(file, max = 1024) {
+    let decoded = null;
     try {
-      const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
-      const s = Math.min(1, max / Math.max(bmp.width, bmp.height));
-      if (s === 1 && file.size < 500000) return file;
-      const c = document.createElement('canvas'); c.width = Math.round(bmp.width * s); c.height = Math.round(bmp.height * s);
-      const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
-      ctx.drawImage(bmp, 0, 0, c.width, c.height);
-      const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.92));
-      return blob ? new File([blob], file.name.replace(/\.\w+$/, '') + '.jpg', { type: 'image/jpeg' }) : file;
-    } catch (e) { return file; }
+      decoded = await decodeImage(file);
+      const s = Math.min(1, max / Math.max(decoded.width, decoded.height));
+      if (s === 1 && file.size < 450000 && file.type === 'image/jpeg') return file;
+      const c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(decoded.width * s));
+      c.height = Math.max(1, Math.round(decoded.height * s));
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0, 0, c.width, c.height);
+      ctx.drawImage(decoded.source, 0, 0, c.width, c.height);
+      const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.90));
+      return blob
+        ? new File([blob], (file.name || 'leaf').replace(/\.\w+$/, '') + '.jpg', { type: 'image/jpeg' })
+        : file;
+    } catch (e) {
+      return file;
+    } finally {
+      if (decoded) decoded.close();
+    }
   }
 
-  async function makeThumbDataUrl(file, max = 320) {
+  async function makeThumbDataUrl(file, max = 300) {
+    let decoded = null;
     try {
-      const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
-      const s = Math.min(1, max / Math.max(bmp.width, bmp.height));
-      const c = document.createElement('canvas'); c.width = Math.round(bmp.width * s); c.height = Math.round(bmp.height * s);
-      const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
-      ctx.drawImage(bmp, 0, 0, c.width, c.height);
-      return c.toDataURL('image/jpeg', 0.78);
-    } catch (e) { return ''; }
+      decoded = await decodeImage(file);
+      const s = Math.min(1, max / Math.max(decoded.width, decoded.height));
+      const c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(decoded.width * s));
+      c.height = Math.max(1, Math.round(decoded.height * s));
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0, 0, c.width, c.height);
+      ctx.drawImage(decoded.source, 0, 0, c.width, c.height);
+      return c.toDataURL('image/jpeg', 0.72);
+    } catch (e) {
+      return '';
+    } finally {
+      if (decoded) decoded.close();
+    }
   }
 
   function saveState() {
-    try { sessionStorage.setItem(STORAGE_RES_KEY, JSON.stringify(savedScans.slice(0, 5))); } catch (e) {}
+    savedScans = savedScans.slice(0, MAX_SAVED_SCANS);
+    const attempts = [
+      () => savedScans,
+      () => savedScans.slice(0, 2),
+      () => savedScans.slice(0, 1),
+      () => savedScans.slice(0, 1).map(item => ({
+        result: item.result,
+        imgUrl: (item.result && item.result.db_image) || ''
+      }))
+    ];
+    for (const build of attempts) {
+      try {
+        sessionStorage.setItem(STORAGE_RES_KEY, JSON.stringify(build()));
+        return;
+      } catch (e) {}
+    }
   }
 
-  function startScan(stage) {
-    const t0 = performance.now(); let p = 0, stop = false;
+  function startScan(stage, myToken) {
+    const t0 = performance.now();
+    let p = 0;
+    let stop = false;
     const tick = now => {
-      if (stop) return;
+      if (stop || myToken !== clearToken || !stage.isConnected) return;
       p = 92 * (1 - Math.exp(-(now - t0) / 1100));
       stage.style.setProperty('--p', p.toFixed(2));
       requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);
     return async () => {
-      const wait = 700 - (performance.now() - t0);
+      const wait = 550 - (performance.now() - t0);
       if (wait > 0) await sleep(wait);
-      stop = true; stage.style.setProperty('--p', '100'); await sleep(160);
+      stop = true;
+      if (myToken === clearToken && stage.isConnected) {
+        stage.style.setProperty('--p', '100');
+        await sleep(140);
+      }
     };
   }
 
+  // ================= MAIN SCAN HANDLER =================
   async function handle(fileList) {
-    const files = [...fileList].filter(f => f.type.startsWith('image/'));
+    const rawFiles = [...(fileList || [])];
+    const files = rawFiles.filter(isImageFile);
+    if (files.length === 0) {
+      if (rawFiles.length > 0) {
+        showNotice(IS_KM ? 'សូមជ្រើសរើសតែឯកសាររូបភាព (JPG, PNG, WEBP...) ប៉ុណ្ណោះ។' : 'Please select image files only (JPG, PNG, WEBP...).');
+      }
+      return;
+    }
+
+    const myToken = clearToken;
+
     for (const f of files) {
-      const url = URL.createObjectURL(f);
+      if (myToken !== clearToken) break;
+
+      const blobUrl = trackBlob(URL.createObjectURL(f));
       const thumbUrl = await makeThumbDataUrl(f);
+      if (myToken !== clearToken) {
+        releaseBlob(blobUrl);
+        break;
+      }
+
+      const previewSrc = thumbUrl || blobUrl;
+      if (thumbUrl) releaseBlob(blobUrl);
 
       const groupWrap = document.createElement('div');
       groupWrap.className = 'sai-scan-group';
@@ -832,9 +1182,10 @@
       card.className = 'dr-card conf-mid';
       card.innerHTML = `
         <div class="sai-scan-stage">
-          <img class="base" src="${url}"><img class="sharp" src="${url}">
+          <img class="base" src="${esc(previewSrc)}" alt="">
+          <img class="sharp" src="${esc(previewSrc)}" alt="">
           <div class="sai-scanline"></div>
-          <div class="sai-scan-status"><span>${READY ? MSGS[0] : (IS_KM ? 'កំពុងរង់ចាំ AI...' : 'Waiting for AI...')}</span></div>
+          <div class="sai-scan-status"><span>${READY ? esc(MSGS[0]) : (IS_KM ? 'កំពុងរង់ចាំ AI...' : 'Waiting for AI...')}</span></div>
         </div>
         <div>
           <div class="sai-sk" style="width:55%;height:26px"></div>
@@ -853,34 +1204,85 @@
 
       const stage = card.querySelector('.sai-scan-stage');
       const st = card.querySelector('.sai-scan-status span');
+      const controller = new AbortController();
+      activeControllers.add(controller);
       let timer = null;
+      let timeoutId = null;
+
       try {
-        await waitReady();
-        let mi = 0; st.textContent = MSGS[0];
-        timer = setInterval(() => { mi = (mi + 1) % MSGS.length; st.textContent = MSGS[mi]; }, 700);
-        const finish = startScan(stage);
-        const small = await shrink(f);
-        const fd = new FormData(); fd.append('images', small, small.name); fd.append('mode', MODE);
-        const res = await fetch('/scan/api/diagnose', { method: 'POST', body: fd });
+        await waitReady(myToken);
+        let mi = 0;
+        st.textContent = MSGS[0];
+        timer = setInterval(() => {
+          mi = (mi + 1) % MSGS.length;
+          st.textContent = MSGS[mi];
+        }, 700);
+
+        const finish = startScan(stage, myToken);
+        const small = await shrink(f, 1024);
+        if (myToken !== clearToken) throw new DOMException('Cancelled', 'AbortError');
+
+        const fd = new FormData();
+        fd.append('images', small, small.name || 'leaf.jpg');
+        fd.append('mode', MODE);
+
+        timeoutId = setTimeout(() => controller.abort(), DIAGNOSE_TIMEOUT_MS);
+        const res = await fetch('/scan/api/diagnose', {
+          method: 'POST',
+          body: fd,
+          signal: controller.signal
+        });
+        clearTimeout(timeoutId);
+
+        if (res.redirected) {
+          throw new Error(IS_KM ? 'សម័យចូលប្រើបានផុតកំណត់ សូមចូលគណនីឡើងវិញ។' : 'Session expired. Please sign in again.');
+        }
+
+        const ct = res.headers.get('content-type') || '';
+        if (!ct.includes('application/json')) {
+          throw new Error((IS_KM ? 'ម៉ាស៊ីនបម្រើមានបញ្ហា (HTTP ' : 'Server error (HTTP ') + res.status + ')');
+        }
+
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || ('HTTP ' + res.status));
-        clearInterval(timer); await finish();
 
-        const item = data.results[0];
-        renderScanGroup(groupWrap, item, thumbUrl || url, true);
+        clearInterval(timer);
+        await finish();
+        if (myToken !== clearToken) break;
+
+        const item = Array.isArray(data.results) ? data.results[0] : null;
+        renderScanGroup(groupWrap, item, previewSrc, true);
         if (item && item.ok) {
-          savedScans.unshift({ result: item, imgUrl: thumbUrl || item.db_image || '' });
+          savedScans.unshift({
+            result: item,
+            imgUrl: thumbUrl || item.db_image || ''
+          });
           saveState();
         }
       } catch (err) {
         clearInterval(timer);
-        card.innerHTML = `<div class="dr-advice advice-low" style="grid-column:1/-1"><i class="bi bi-exclamation-triangle-fill"></i><div>${esc(err.message)}</div></div>`;
+        clearTimeout(timeoutId);
+        if (myToken !== clearToken) {
+          releaseBlob(blobUrl);
+          break;
+        }
+        const msg = err.name === 'AbortError'
+          ? (IS_KM ? 'ការវិភាគប្រើពេលយូរពេក សូមសាកល្បងម្ដងទៀត។' : 'Scan timed out. Please try again.')
+          : (err.message || (IS_KM ? 'មានបញ្ហាក្នុងការវិភាគរូបភាព។' : 'Unable to analyze image.'));
+        groupWrap.innerHTML = `<article class="dr-card conf-low sai-err-card"><div class="dr-advice advice-low" style="grid-column:1/-1"><i class="bi bi-exclamation-triangle-fill"></i><div>${esc(msg)}</div></div></article>`;
+        updateBar();
+      } finally {
+        clearInterval(timer);
+        clearTimeout(timeoutId);
+        activeControllers.delete(controller);
       }
     }
   }
 
+  // ================= RESULT CARD BUILDERS =================
   function severityBadge(sev) {
     const s = sev || '';
+    if (!s) return '';
     if (s.includes('Very high') || s.includes('ខ្ពស់ណាស់')) {
       return `<span class="dr-pill sev-vhigh"><i class="bi bi-exclamation-octagon-fill"></i>${esc(s)}</span>`;
     }
@@ -890,42 +1292,94 @@
     if (s.includes('Medium') || s.includes('មធ្យម')) {
       return `<span class="dr-pill sev-medium"><i class="bi bi-exclamation-triangle-fill"></i>${esc(s)}</span>`;
     }
-    return `<span class="dr-pill sev-low"><i class="bi bi-check-circle-fill"></i>${esc(s || 'AI Scan')}</span>`;
+    return `<span class="dr-pill sev-low"><i class="bi bi-check-circle-fill"></i>${esc(s)}</span>`;
+  }
+
+  function makeImageBlock(displayImg, titleMain) {
+    if (!displayImg) {
+      return `<div class="dr-img empty"><div><i class="bi bi-image"></i>${esc(TXT.no_image)}</div></div>`;
+    }
+    return `<button type="button" class="dr-img" data-bs-toggle="modal" data-bs-target="#imageModal"
+              data-img-src="${esc(displayImg)}" data-img-title="${esc(titleMain)}">
+              <img src="${esc(displayImg)}" alt="${esc(titleMain)}" loading="lazy" />
+              <span class="zoom"><i class="bi bi-arrows-fullscreen"></i></span>
+            </button>`;
+  }
+
+  function attachImageErrorFallback(card) {
+    const img = card.querySelector('.dr-img img');
+    if (!img) return;
+    img.addEventListener('error', () => {
+      const btn = img.closest('.dr-img');
+      if (!btn) return;
+      const empty = document.createElement('div');
+      empty.className = 'dr-img empty';
+      empty.innerHTML = `<div><i class="bi bi-image"></i>${esc(TXT.no_image)}</div>`;
+      btn.replaceWith(empty);
+    }, { once: true });
+  }
+
+  function animateRing(card) {
+    requestAnimationFrame(() => {
+      const ring = card.querySelector('.dr-ring');
+      if (ring && ring.dataset.pct) ring.style.setProperty('--pct', ring.dataset.pct);
+    });
   }
 
   function buildDiseaseCard(r, imgUrl, isBest) {
     const card = document.createElement('article');
-    const certainty = Number(r.conf || 0);
+    const certainty = Math.min(Math.max(Number(r.conf || 0), 0), MAX_CONF_RATIO);
     const pct = (certainty * 100).toFixed(1);
     const level = (!r.uncertain && certainty >= 0.70) ? 'high' : (!r.uncertain && certainty >= 0.40) ? 'mid' : 'low';
     const confLbl = level === 'high' ? TXT.high_conf : level === 'mid' ? TXT.mid_conf : TXT.low_conf;
-    const titleMain = IS_KM ? (r.name_kh || r.name) : (r.name_eng || r.name_kh || r.name);
-    const titleSub = IS_KM ? (r.name_eng || r.agent || '') : (r.name_kh || r.agent || '');
+    const displayImg = imgUrl || r.db_image || '';
 
-    card.className = `dr-card conf-${level}`;
     if (!isBest) card.style.marginTop = '14px';
 
+    // Healthy Rice Card
+    if (r.is_healthy) {
+      const healthyTitle = IS_KM ? 'ស្រូវមានសុខភាពល្អ' : 'Healthy Rice';
+      card.className = 'dr-card conf-high';
+      card.innerHTML = `
+        <span class="dr-best"><i class="bi bi-check-circle-fill"></i> ${healthyTitle}</span>
+        ${makeImageBlock(displayImg, healthyTitle)}
+        <div>
+          <h4 class="dr-name">${healthyTitle}</h4>
+          <div class="dr-name-en">${IS_KM ? 'Healthy Rice' : 'ស្រូវមានសុខភាពល្អ'}</div>
+          <span class="dr-pill sev-low"><i class="bi bi-shield-check"></i> ${IS_KM ? 'គ្មានជំងឺ' : 'No Disease'}</span>
+          <div class="dr-advice advice-high">
+            <i class="bi bi-check-circle-fill"></i>
+            <div>
+              <div class="fw-semibold">${IS_KM
+                ? 'ដើម និងស្លឹកស្រូវរបស់អ្នកមើលទៅមានសុខភាពល្អ មិនត្រូវការប្រើថ្នាំព្យាបាលទេ។ សូមបន្តតាមដានទឹក និងជីជាប្រចាំ។'
+                : 'Your rice appears healthy and requires no treatment. Continue regular water and nutrient monitoring.'}</div>
+            </div>
+          </div>
+        </div>
+        <div class="dr-score">
+          <div class="dr-ring" data-pct="${pct}"><span>${pct}%</span></div>
+          <div class="lbl">${esc(confLbl)}</div>
+        </div>`;
+      attachImageErrorFallback(card);
+      animateRing(card);
+      return card;
+    }
+
+    const titleMain = IS_KM ? (r.name_kh || r.name) : (r.name_eng || r.name_kh || r.name);
+    const titleSub = IS_KM ? (r.name_eng || '') : (r.name_kh || '');
     const topBadge = isBest
       ? `<span class="dr-best"><i class="bi bi-trophy-fill"></i> ${esc(TXT.best_match)}</span>`
       : `<span class="sai-sim-badge"><i class="bi bi-layers-half"></i> ${IS_KM ? 'ជំងឺដែលអាចស្រដៀង' : 'Possible Similar Disease'}</span>`;
 
-    const displayImg = imgUrl || r.db_image || '';
-    const imgHtml = displayImg
-      ? `<button type="button" class="dr-img" data-bs-toggle="modal" data-bs-target="#imageModal"
-                 data-img-src="${displayImg}" data-img-title="${esc(titleMain)}">
-           <img src="${displayImg}" alt="${esc(titleMain)}" loading="lazy" />
-           <span class="zoom"><i class="bi bi-arrows-fullscreen"></i></span>
-         </button>`
-      : `<div class="dr-img empty"><div><i class="bi bi-image"></i>${esc(TXT.no_image)}</div></div>`;
+    card.className = `dr-card conf-${level}`;
 
-    const diffHtml = r.note
-      ? `<div class="sai-diff-note"><i class="bi bi-signpost-split me-1 text-success"></i><b>${IS_KM ? 'របៀបបែងចែក៖' : 'How to distinguish:'}</b> ${esc(r.note)}</div>`
-      : '';
-
+    // Advice box (same as result.html)
     let adviceHtml = '';
     if (isBest && r.uncertain) {
       adviceHtml = `<div class="dr-advice advice-low"><i class="bi bi-question-circle-fill"></i><div>
-        <div class="fw-semibold">${IS_KM ? 'រូបភាពមិនទាន់ច្បាស់ ឬកម្រិតជឿទុកចិត្តទាប — សូមថតរូបជិតៗ និងច្បាស់ជាងនេះ ឬពិគ្រោះជាមួយអ្នកជំនាញ។' : 'Low confidence — please retake a closer photo or consult an agricultural expert.'}</div>
+        <div class="fw-semibold">${IS_KM
+          ? 'កម្រិតជឿទុកចិត្តទាប — សូមថតរូបជិតៗ និងច្បាស់ជាងនេះ ឬផ្ទៀងផ្ទាត់រោគសញ្ញាបន្ថែម។'
+          : 'Low confidence — please retake a closer, clearer photo or verify additional symptoms.'}</div>
       </div></div>`;
     } else if (r.recommendation && r.recommendation.message) {
       const ico = level === 'high' ? 'bi-check-circle-fill' : level === 'mid' ? 'bi-exclamation-triangle-fill' : 'bi-question-circle-fill';
@@ -935,6 +1389,7 @@
       </div></div>`;
     }
 
+    // Treatment preview (same as result.html)
     let treatHtml = '';
     if (r.recommended_treatment && r.recommended_treatment.method) {
       const t = r.recommended_treatment;
@@ -949,33 +1404,33 @@
       </div>`;
     }
 
-    let actionsHtml = '<div class="dr-actions">';
-    actionsHtml += r.explain_url
-      ? `<a href="${r.explain_url}" class="dr-btn primary"><i class="bi bi-info-circle"></i> ${esc(TXT.explanation)}</a>`
-      : `<button type="button" class="dr-btn primary sai-fb-btn" data-tab="explain"><i class="bi bi-info-circle"></i> ${esc(TXT.explanation)}</button>`;
-
-    actionsHtml += r.treatment_url
-      ? `<a href="${r.treatment_url}" class="dr-btn"><i class="bi bi-capsule"></i> ${esc(TXT.treatments)}</a>`
-      : `<button type="button" class="dr-btn sai-fb-btn" data-tab="treatment"><i class="bi bi-capsule"></i> ${esc(TXT.treatments)}</button>`;
-
-    actionsHtml += r.prevention_url
-      ? `<a href="${r.prevention_url}" class="dr-btn"><i class="bi bi-shield-check"></i> ${esc(TXT.prevention)}</a>`
-      : `<button type="button" class="dr-btn sai-fb-btn" data-tab="prevention"><i class="bi bi-shield-check"></i> ${esc(TXT.prevention)}</button>`;
-    actionsHtml += '</div>';
-
-    const symHtml = (r.sym && r.sym.length)
-      ? `<div class="mt-2 small text-muted"><b>${IS_KM ? 'រោគសញ្ញាសំគាល់៖' : 'Key signs:'}</b> ${r.sym.map(esc).join(' • ')}</div>`
-      : '';
+    // Action buttons strictly linking to real MySQL pages
+    let actionsHtml = '';
+    if (r.explain_url || r.treatment_url || r.prevention_url) {
+      actionsHtml = '<div class="dr-actions">';
+      if (r.explain_url) {
+        actionsHtml += `<a href="${esc(r.explain_url)}" class="dr-btn primary"><i class="bi bi-info-circle"></i> ${esc(TXT.explanation)}</a>`;
+      }
+      if (r.treatment_url) {
+        actionsHtml += `<a href="${esc(r.treatment_url)}" class="dr-btn"><i class="bi bi-capsule"></i> ${esc(TXT.treatments)}</a>`;
+      }
+      if (r.prevention_url) {
+        actionsHtml += `<a href="${esc(r.prevention_url)}" class="dr-btn"><i class="bi bi-shield-check"></i> ${esc(TXT.prevention)}</a>`;
+      }
+      actionsHtml += '</div>';
+    } else {
+      actionsHtml = `<div class="sai-unmatched-note"><i class="bi bi-database-exclamation me-1"></i>${IS_KM
+        ? 'ជំងឺនេះមិនទាន់ត្រូវបានបញ្ចូលក្នុងតារាង tbl_diseases នៃ MySQL នៅឡើយទេ។'
+        : 'This disease is not yet registered in the MySQL tbl_diseases table.'}</div>`;
+    }
 
     card.innerHTML = `
       ${topBadge}
-      ${imgHtml}
+      ${makeImageBlock(displayImg, titleMain)}
       <div>
         <h4 class="dr-name">${esc(titleMain)}</h4>
         ${titleSub ? `<div class="dr-name-en">${esc(titleSub)}</div>` : ''}
         ${severityBadge(r.severity_level)}
-        ${diffHtml}
-        ${symHtml}
         ${adviceHtml}
         ${treatHtml}
         ${actionsHtml}
@@ -987,44 +1442,15 @@
         <div class="lbl">${esc(confLbl)}</div>
       </div>`;
 
-    requestAnimationFrame(() => {
-      const ring = card.querySelector('.dr-ring');
-      if (ring) ring.style.setProperty('--pct', ring.dataset.pct);
-    });
-
-    card.querySelectorAll('.sai-fb-btn').forEach(btn => {
-      btn.onclick = () => {
-        const tab = btn.dataset.tab;
-        const titleEl = $('saiDetailTitle');
-        const bodyEl = $('saiDetailBody');
-        if (tab === 'explain') {
-          titleEl.innerHTML = `<i class="bi bi-info-circle me-2"></i>${esc(TXT.explanation)} — ${esc(titleMain)}`;
-          const syms = (r.sym || []).map(s => `<li>${esc(s)}</li>`).join('');
-          bodyEl.innerHTML = `
-            ${r.agent ? `<p class="mb-2"><b>${IS_KM ? 'មូលហេតុបង្ក៖' : 'Cause:'}</b> ${esc(r.agent)}</p>` : ''}
-            ${r.note ? `<p class="mb-2"><b>${IS_KM ? 'របៀបបែងចែក៖' : 'Distinction:'}</b> ${esc(r.note)}</p>` : ''}
-            <h6 class="fw-bold text-success mt-3">${IS_KM ? 'រោគសញ្ញាសំខាន់ៗ' : 'Key Symptoms'}</h6>
-            <ul>${syms || '<li>-</li>'}</ul>`;
-        } else if (tab === 'treatment') {
-          titleEl.innerHTML = `<i class="bi bi-capsule me-2"></i>${esc(TXT.treatments)} — ${esc(titleMain)}`;
-          const items = (r.fallback_treatment || []).map(t => `<li class="mb-2">${esc(t)}</li>`).join('');
-          bodyEl.innerHTML = `<ul class="mb-0">${items}</ul>`;
-        } else {
-          titleEl.innerHTML = `<i class="bi bi-shield-check me-2"></i>${esc(TXT.prevention)} — ${esc(titleMain)}`;
-          const items = (r.fallback_prevention || []).map(p => `<li class="mb-2">${esc(p)}</li>`).join('');
-          bodyEl.innerHTML = `<ul class="mb-0">${items}</ul>`;
-        }
-        bootstrap.Modal.getOrCreateInstance($('saiDetailModal')).show();
-      };
-    });
-
+    attachImageErrorFallback(card);
+    animateRing(card);
     return card;
   }
 
   function renderScanGroup(groupWrap, r, userImgUrl, shouldScroll) {
     groupWrap.innerHTML = '';
     if (!r || !r.ok) {
-      groupWrap.innerHTML = `<article class="dr-card conf-low"><div class="dr-advice advice-low" style="grid-column:1/-1"><i class="bi bi-exclamation-triangle-fill"></i><div>${esc(r && r.error || 'Error')}</div></div></article>`;
+      groupWrap.innerHTML = `<article class="dr-card conf-low sai-err-card"><div class="dr-advice advice-low" style="grid-column:1/-1"><i class="bi bi-exclamation-triangle-fill"></i><div>${esc((r && r.error) || 'Error')}</div></div></article>`;
       updateBar();
       return;
     }
@@ -1032,7 +1458,7 @@
     const primaryCard = buildDiseaseCard(r, userImgUrl, true);
     groupWrap.appendChild(primaryCard);
 
-    const sims = r.similar_cards || [];
+    const sims = Array.isArray(r.similar_cards) ? r.similar_cards : [];
     if (sims.length > 0) {
       const divider = document.createElement('div');
       divider.className = 'sai-sim-divider';
@@ -1057,30 +1483,32 @@
     try {
       activeMode = (window.location.hash === '#scan')
         ? 'scan'
-        : (sessionStorage.getItem(STORAGE_MODE_KEY) || 'symptom');
+        : (window.location.hash === '#symptom'
+            ? 'symptom'
+            : (sessionStorage.getItem(STORAGE_MODE_KEY) || 'symptom'));
     } catch (e) {}
 
     window.switchDiagMode(activeMode, true);
-
-    // Show first-time guide automatically for whichever tab opens first (only once ever)
     setTimeout(() => showOnboardingGuide(activeMode, false), 350);
 
-    // Restore previous scan results when coming back
     try {
       const raw = sessionStorage.getItem(STORAGE_RES_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed) && parsed.length > 0) {
-          savedScans = parsed;
-          parsed.forEach(entry => {
+          savedScans = parsed.slice(0, MAX_SAVED_SCANS);
+          savedScans.forEach(entry => {
+            if (!entry || !entry.result) return;
             const groupWrap = document.createElement('div');
             groupWrap.className = 'sai-scan-group';
             $('saiResults').appendChild(groupWrap);
-            renderScanGroup(groupWrap, entry.result, entry.imgUrl, false);
+            renderScanGroup(groupWrap, entry.result, entry.imgUrl || '', false);
           });
         }
       }
-    } catch (e) {}
+    } catch (e) {
+      try { sessionStorage.removeItem(STORAGE_RES_KEY); } catch (_) {}
+    }
   });
 })();
 </script>
