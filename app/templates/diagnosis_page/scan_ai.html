@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="csrf-token" content="{{ csrf_token() }}">
 <title>AI Image Scan | RiceCare AI</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Khmer:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -243,6 +244,18 @@ body{
   border:1px solid #f5c2c0; color:var(--danger-text); border-radius:12px;
   padding:10px 14px; margin-bottom:12px; font-size:.88rem; font-weight:600;
 }
+
+/* Healthy rice result */
+.healthy-result{
+  display:flex; align-items:flex-start; gap:10px;
+  background:#eaf8ef; border:1px solid #b7e4c7; color:#21613a;
+  border-radius:12px; padding:12px 14px; margin-bottom:12px;
+  font-size:.9rem; font-weight:600;
+}
+.healthy-result .healthy-icon{
+  width:26px; height:26px; flex:none; display:grid; place-items:center;
+  border-radius:50%; background:#c9f0d5; font-weight:700;
+}
 h4{margin:16px 0 6px; font-size:.95rem; color:var(--primary-dark)}
 ul{margin:4px 0 0; padding-left:20px; color:#2f3f34; font-size:.92rem}
 li{margin:3px 0}
@@ -421,11 +434,19 @@ document.querySelectorAll('#modes button').forEach(b => b.onclick = () => {
 function setPill(cls, txt) { $('pill').className = 'pill ' + cls; $('pilltxt').textContent = txt; }
 async function pollStatus() {
   try {
-    const s = await (await fetch('/scan/api/status')).json();
+    const res = await fetch('/scan/api/status');
+    const text = await res.text();
+    let s;
+    try {
+      s = JSON.parse(text);
+    } catch (e) {
+      throw new Error(`Server returned non-JSON status (HTTP ${res.status})${text ? ': ' + text.slice(0, 120).replace(/\s+/g, ' ') : ''}`);
+    }
+    if (!res.ok) throw new Error(s.error || (`HTTP ${res.status}`));
     if (s.error) { ERR = s.error; setPill('err', 'កំហុស: ' + s.error); return; }
     if (s.ready) { READY = true; setPill('ok', `AI រួចរាល់ • ${s.device} • ជំងឺ ${s.classes}`); return; }
     setPill('', 'កំពុងត្រៀមខួរក្បាល AI... (លើកដំបូងយូរបន្តិច)');
-  } catch (e) { setPill('', 'កំពុងភ្ជាប់ Server...'); }
+  } catch (e) { setPill('', 'កំពុងភ្ជាប់ Server...'); console.error(e); }
   setTimeout(pollStatus, 700);
 }
 pollStatus();
@@ -562,8 +583,20 @@ async function handle(fileList) {
       const finish = startScan(stage);
       const small = await shrink(f);
       const fd = new FormData(); fd.append('images', small, small.name); fd.append('mode', MODE);
-      const res = await fetch('/scan/api/diagnose', {method: 'POST', body: fd});
-      const data = await res.json();
+      const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content || '';
+      const res = await fetch('/scan/api/diagnose', {
+        method: 'POST',
+        body: fd,
+        headers: {'X-CSRFToken': csrfToken}
+      });
+      const text = await res.text();
+      let data;
+      try {
+        data = JSON.parse(text);
+      } catch (e) {
+        const preview = text ? text.slice(0, 160).replace(/\s+/g, ' ') : '(empty response)';
+        throw new Error(`Server returned non-JSON response (HTTP ${res.status}): ${preview}`);
+      }
       if (!res.ok) throw new Error(data.error || ('HTTP ' + res.status));
       clearInterval(timer);
       await finish();
@@ -587,14 +620,29 @@ function countUp(el, to, ms) {
 }
 
 function render(body, r, fname) {
-  if (!r || !r.ok) { body.innerHTML = `<div class="warn">វិភាគមិនបាន: ${esc(r && r.error)}</div>`; return; }
-  const pct = r.conf * 100;
-  const color = r.uncertain ? '#d92d20' : pct >= 80 ? '#1f9d63' : '#d97706';
-  const secs = (r.ms / 1000).toFixed(2);
+  if (!r || !r.ok) {
+    body.innerHTML = `<div class="warn">វិភាគមិនបាន: ${esc(r && r.error)}</div>`;
+    return;
+  }
+
+  const pct = Math.max(0, Math.min(100, Number(r.conf || 0) * 100));
+  const isHealthy = Boolean(r.is_healthy);
+  const color = isHealthy ? '#1f9d63' : (r.uncertain ? '#d92d20' : pct >= 80 ? '#1f9d63' : '#d97706');
+  const secs = (Number(r.ms || 0) / 1000).toFixed(2);
+  const ranking = Array.isArray(r.ranking) ? r.ranking : [];
+  const similar = Array.isArray(r.similar) ? r.similar : [];
+  const symptoms = Array.isArray(r.sym) ? r.sym : [];
   let h = '';
-  if (r.uncertain) {
+
+  if (isHealthy) {
+    h += `<div class="healthy-result">
+      <span class="healthy-icon">✓</span>
+      <span>${esc(r.message || 'មិនឃើញសញ្ញាជំងឺលើរូបភាពដែលបានផ្ញើ។ សូមបន្តតាមដានសុខភាពស្រូវជាប្រចាំ។')}</span>
+    </div>`;
+  } else if (r.uncertain) {
     h += `<div class="warn">លទ្ធផលមិនទាន់ច្បាស់ ឬអាចជាជំងឺដែលមិនទាន់បានបង្រៀន — សូមថតរូបជិតៗ និងច្បាស់ជាងនេះ</div>`;
   }
+
   h += `<div class="top">
     <div class="gauge">
       <svg width="96" height="96" viewBox="0 0 100 100">
@@ -604,32 +652,58 @@ function render(body, r, fname) {
       <b class="num">0%</b>
     </div>
     <div>
-      <div class="title">${esc(r.name)}</div>
-      ${r.agent ? `<div class="agent">ភ្នាក់ងារបង្ក: ${esc(r.agent)}</div>` : ''}
-      <span class="chip">${r.cached ? 'ពី Cache' : secs + ' វិនាទី'} • ${r.views} ទិដ្ឋភាព</span>
+      <div class="title">${esc(r.name || (isHealthy ? 'ស្រូវល្អ (Healthy Rice)' : 'មិនស្គាល់ជំងឺ'))}</div>
+      ${(!isHealthy && r.agent) ? `<div class="agent">ភ្នាក់ងារបង្ក: ${esc(r.agent)}</div>` : ''}
+      <span class="chip">${r.cached ? 'ពី Cache' : secs + ' វិនាទី'} • ${Number(r.views || 0)} ទិដ្ឋភាព</span>
+      ${isHealthy ? `<span class="chip">ស្ថានភាព៖ ស្រូវមានសុខភាពល្អ</span>` : ''}
     </div>
   </div>`;
-  if (r.sym.length) {
-    h += `<h4>រោគសញ្ញាសំខាន់ៗ</h4><ul>${r.sym.map(s => `<li>${esc(s)}</li>`).join('')}</ul>`;
+
+  if (symptoms.length) {
+    h += `<h4>${isHealthy ? 'លក្ខណៈសម្គាល់ស្រូវល្អ' : 'រោគសញ្ញាសំខាន់ៗ'}</h4>
+      <ul>${symptoms.map(s => `<li>${esc(s)}</li>`).join('')}</ul>`;
   }
-  h += `<h4>កម្រិតលទ្ធភាព</h4>` + r.ranking.map(x =>
-    `<div class="bar">
-      <div class="lab"><span>${esc(x.name)}</span><span>${(x.prob*100).toFixed(1)}%</span></div>
-      <div class="track"><div class="fill" data-w="${(x.prob*100).toFixed(1)}"></div></div>
-    </div>`).join('');
-  r.similar.filter(s => s.prob >= 0.05).forEach(s => {
-    h += `<details><summary>ជំងឺស្រដៀង: ${esc(s.name)} (${(s.prob*100).toFixed(0)}%)</summary>`;
-    if (s.note) h += `<p><b>របៀបបែងចែក:</b> ${esc(s.note)}</p>`;
-    if (s.sym.length) h += `<b>រោគសញ្ញារបស់វា:</b><ul>${s.sym.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
-    h += `</details>`;
-  });
+
+  if (ranking.length) {
+    h += `<h4>កម្រិតលទ្ធភាព</h4>` + ranking.map(x => {
+      const probability = Math.max(0, Math.min(100, Number(x.prob || 0) * 100));
+      return `<div class="bar">
+        <div class="lab"><span>${esc(x.name)}</span><span>${probability.toFixed(1)}%</span></div>
+        <div class="track"><div class="fill" data-w="${probability.toFixed(1)}"></div></div>
+      </div>`;
+    }).join('');
+  }
+
+  // Healthy class should not be presented as a disease or as a treatment candidate.
+  if (!isHealthy) {
+    similar.filter(s => Number(s.prob || 0) >= 0.05).forEach(s => {
+      h += `<details><summary>ជំងឺស្រដៀង: ${esc(s.name)} (${(Number(s.prob || 0)*100).toFixed(0)}%)</summary>`;
+      if (s.note) h += `<p><b>របៀបបែងចែក:</b> ${esc(s.note)}</p>`;
+      if (Array.isArray(s.sym) && s.sym.length) {
+        h += `<b>រោគសញ្ញារបស់វា:</b><ul>${s.sym.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
+      }
+      h += `</details>`;
+    });
+  }
+
   body.innerHTML = h;
   requestAnimationFrame(() => requestAnimationFrame(() => {
-    body.querySelector('.fg').style.strokeDashoffset = 276.46 * (1 - r.conf);
-    countUp(body.querySelector('.num'), pct, 950);
-    body.querySelectorAll('.fill').forEach((el, k) => setTimeout(() => el.style.width = el.dataset.w + '%', 200 + k * 90));
+    const gauge = body.querySelector('.fg');
+    if (gauge) gauge.style.strokeDashoffset = 276.46 * (1 - pct / 100);
+    const number = body.querySelector('.num');
+    if (number) countUp(number, pct, 950);
+    body.querySelectorAll('.fill').forEach((el, k) =>
+      setTimeout(() => el.style.width = el.dataset.w + '%', 200 + k * 90)
+    );
   }));
-  rows.push({file: fname, name: r.name, conf: pct.toFixed(1), uncertain: r.uncertain ? 'បាទ' : 'ទេ', secs});
+
+  rows.push({
+    file: fname,
+    name: r.name || (isHealthy ? 'ស្រូវល្អ (Healthy Rice)' : 'មិនស្គាល់'),
+    conf: pct.toFixed(1),
+    uncertain: r.uncertain ? 'បាទ' : 'ទេ',
+    secs
+  });
   summary();
 }
 
