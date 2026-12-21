@@ -1,6 +1,9 @@
 # How run
 1. python -m flask --app run:app run --host=192.168.1.23 --port=5000
-2. ./.venv_Diagnosis_rice_disease/Scripts/python.exe -m flask --app run:app run --host=192.168.100.39 --port=5000
+
+
+# wifi office at chalatex 2004
+2../.venv_Diagnosis_rice_disease/Scripts/python.exe -m flask --app run:app run --host=192.168.1.19 --port=5000
 
 IP Wifi For company 2004: 192.168.1.23
 

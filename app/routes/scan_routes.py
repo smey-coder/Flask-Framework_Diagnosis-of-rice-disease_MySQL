@@ -3,9 +3,7 @@ Scan blueprint: AI photo scan -> ជំងឺក្នុង DB -> history / ក
 ជំនួស file route ចាស់ដែលមាន scan_bp
 """
 import unicodedata
-
-from flask import (Blueprint, render_template, request, jsonify, session,
-                   url_for, redirect, flash, current_app)
+from flask import (Blueprint, render_template, request, jsonify, session,url_for, redirect, flash, current_app)
 from flask_login import login_required, current_user
 from extensions import db, csrf
 from app.models.diseases import DiseaseTable
@@ -38,7 +36,7 @@ HEALTHY_MESSAGE = "មិនឃើញសញ្ញាជំងឺ។ ប្រស
 
 # ======================================================================
 # ផ្គូផ្គង key (ពី service/knowledge) -> ជំងឺក្នុង DB
-#   any = ពាក្យមួយណាក៏បាន   not = ពាក្យដែលត្រូវបដិសេធ
+# any = ពាក្យមួយណាក៏បាន   not = ពាក្យដែលត្រូវបដិសេធ
 # ទំនើបជាងនេះ៖ បន្ថែមជួរ model_class_name ក្នុង tbl_diseases (ផ្គូផ្គងត្រង់)
 # ======================================================================
 DB_MATCH = {
