@@ -9,7 +9,7 @@ from PIL import Image, ImageOps
 
 BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 MODEL_DIR = os.path.join(BASE_DIR, "ai_models")
-MODEL_PATH = os.path.join(MODEL_DIR, "rice_disease_model.onnx")
+MODEL_PATH = os.path.join(MODEL_DIR, "rice_disease_model_v02.onnx")
 CLASS_NAMES_PATH = os.path.join(MODEL_DIR, "class_names.json")
 
 MIN_CONFIDENCE = 0.40

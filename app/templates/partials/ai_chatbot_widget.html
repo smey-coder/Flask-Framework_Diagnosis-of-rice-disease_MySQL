@@ -1,5 +1,5 @@
 {% set rc_is_km = (session.get('lang', 'en') == 'km') %}
-<!-- Floating Mini AI Assistant Widget (Powered by tbl_chatbot) -->
+<!-- Floating Draggable AI Assistant Widget (Powered by tbl_chatbot) -->
 <style>
   :root {
     --rc-primary: #15803d;
@@ -11,19 +11,23 @@
     --rc-muted: #607367;
   }
 
+  /* ទីតាំងដើម៖ នៅពីលើប៊ូតុង Scroll-to-top (^) */
   .rc-bot-wrap {
     position: fixed;
     right: 22px;
-    bottom: 22px;
+    bottom: 88px;
     z-index: 1080;
     font-family: inherit;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
   }
 
-  /* ================= CUSTOM GREEN CHAT FAB ================= */
+  /* ================= CUSTOM GREEN CHAT FAB (DRAGGABLE) ================= */
   .rc-bot-fab {
     position: relative;
-    width: 60px;
-    height: 60px;
+    width: 58px;
+    height: 58px;
     padding: 0;
     border-radius: 50%;
     border: 0;
@@ -31,18 +35,24 @@
     color: #ffffff;
     display: grid;
     place-items: center;
-    cursor: pointer;
+    cursor: grab;
     box-shadow: 0 10px 26px rgba(15, 118, 52, 0.36);
-    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease;
     animation: rcFabFloat 3.2s ease-in-out infinite;
     overflow: visible;
+    touch-action: none;
   }
-  .rc-bot-fab.is-open { animation: none; }
-  .rc-bot-fab:hover {
+  .rc-bot-fab.is-open,
+  .rc-bot-fab.is-dragging { animation: none; }
+  .rc-bot-fab.is-dragging {
+    cursor: grabbing;
+    transform: scale(1.08);
+    box-shadow: 0 16px 36px rgba(15, 118, 52, 0.5);
+  }
+  .rc-bot-fab:hover:not(.is-dragging) {
     transform: translateY(-3px) scale(1.06);
     box-shadow: 0 14px 32px rgba(15, 118, 52, 0.45);
   }
-  .rc-bot-fab:active { transform: scale(0.94); }
 
   /* 3 Radiating Green Lines on the Left */
   .rc-fab-rays {
@@ -66,7 +76,8 @@
   .rc-fab-rays span:nth-child(1) { top: 4px; width: 12px; transform: rotate(24deg); animation-delay: 0s; }
   .rc-fab-rays span:nth-child(2) { top: 16px; width: 14px; animation-delay: 0.18s; }
   .rc-fab-rays span:nth-child(3) { bottom: 4px; width: 12px; transform: rotate(-24deg); animation-delay: 0.36s; }
-  .rc-bot-fab.is-open .rc-fab-rays { opacity: 0; }
+  .rc-bot-fab.is-open .rc-fab-rays,
+  .rc-bot-fab.is-dragging .rc-fab-rays { opacity: 0; }
 
   /* Red Notification Badge "1" */
   .rc-fab-badge {
@@ -86,9 +97,10 @@
     box-shadow: 0 3px 8px rgba(239, 35, 60, 0.45);
     border: 2px solid #ffffff;
     transition: transform 0.2s ease, opacity 0.2s ease;
+    pointer-events: none;
   }
   .rc-fab-badge.hidden { transform: scale(0); opacity: 0; }
-  .rc-fab-svg { width: 34px; height: 34px; display: block; }
+  .rc-fab-svg { width: 32px; height: 32px; display: block; pointer-events: none; }
 
   @keyframes rcFabFloat {
     0%, 100% { transform: translateY(0); }
@@ -99,15 +111,14 @@
     50% { opacity: 1; }
   }
 
-  /* ================= CHAT WINDOW ================= */
+  /* ================= CHAT WINDOW (SMART FIXED POSITIONING) ================= */
   .rc-bot-box {
-    position: absolute;
-    right: 0;
-    bottom: 74px;
+    position: fixed;
+    z-index: 1085;
     width: 376px;
     max-width: calc(100vw - 24px);
     height: 525px;
-    max-height: calc(100vh - 115px);
+    max-height: calc(100vh - 96px);
     background: #ffffff;
     border: 1px solid #d7e5dc;
     border-radius: 20px;
@@ -118,9 +129,9 @@
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
-    transform: translateY(16px) scale(0.95);
-    transform-origin: bottom right;
-    transition: opacity 0.22s ease, transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.22s ease;
+    transform: translateY(12px) scale(0.95);
+    transition: opacity 0.2s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.2s ease;
+    font-family: inherit;
   }
   .rc-bot-box.open {
     opacity: 1;
@@ -373,57 +384,57 @@
   }
 
   @media (max-width: 576px) {
-    .rc-bot-wrap { right: 14px; bottom: 16px; }
-    .rc-bot-fab { width: 54px; height: 54px; }
-    .rc-bot-box { width: calc(100vw - 24px); height: 74vh; bottom: 66px; }
+    .rc-bot-wrap { right: 14px; bottom: 82px; }
+    .rc-bot-fab { width: 52px; height: 52px; }
+    .rc-bot-box { width: calc(100vw - 24px); height: 72vh; }
   }
 </style>
 
-<div class="rc-bot-wrap" id="rcBotWrap">
-  <!-- Chat Window -->
-  <div class="rc-bot-box" id="rcBotBox" role="dialog" aria-label="AI Assistant">
-    <div class="rc-bot-head">
-      <div class="rc-bot-head-info">
-        <div class="rc-bot-avatar"><i class="bi bi-robot"></i></div>
-        <div>
-          <div class="rc-bot-title">
-            <span>{{ 'ជំនួយការណែនាំ' if rc_is_km else 'Guide Assistant' }}</span>
-            <span class="rc-bot-badge">AI</span>
-          </div>
-          <div class="rc-bot-sub">{{ 'ណែនាំការប្រើប្រាស់កម្មវិធី' if rc_is_km else 'System Usage Guide' }}</div>
+<!-- Chat Window -->
+<div class="rc-bot-box" id="rcBotBox" role="dialog" aria-label="AI Assistant">
+  <div class="rc-bot-head">
+    <div class="rc-bot-head-info">
+      <div class="rc-bot-avatar"><i class="bi bi-robot"></i></div>
+      <div>
+        <div class="rc-bot-title">
+          <span>{{ 'ជំនួយការណែនាំ' if rc_is_km else 'Guide Assistant' }}</span>
+          <span class="rc-bot-badge">AI</span>
         </div>
-      </div>
-      <div class="rc-bot-head-btns">
-        <button type="button" class="rc-bot-hbtn" id="rcBotReset" title="{{ 'ចាប់ផ្តើមថ្មី' if rc_is_km else 'Reset' }}">
-          <i class="bi bi-arrow-clockwise"></i>
-        </button>
-        <button type="button" class="rc-bot-hbtn" id="rcBotClose" title="{{ 'បិទ' if rc_is_km else 'Close' }}">
-          <i class="bi bi-x-lg"></i>
-        </button>
+        <div class="rc-bot-sub">{{ 'ណែនាំការប្រើប្រាស់កម្មវិធី' if rc_is_km else 'System Usage Guide' }}</div>
       </div>
     </div>
-
-    <div class="rc-bot-body" id="rcBotBody"></div>
-
-    <!-- Dynamic Quick Questions from tbl_chatbot -->
-    <div class="rc-quick-wrap" id="rcQuickWrap"></div>
-
-    <!-- Input Box -->
-    <form class="rc-bot-foot" id="rcBotForm" autocomplete="off">
-      <input
-        type="text"
-        class="rc-bot-input"
-        id="rcBotInput"
-        placeholder="{{ 'វាយសំណួរ (ឧ. បង្កើតគណនី, ភាសា)...' if rc_is_km else 'Type a question (e.g. register, language)...' }}"
-      />
-      <button type="submit" class="rc-bot-send" aria-label="Send">
-        <i class="bi bi-send-fill"></i>
+    <div class="rc-bot-head-btns">
+      <button type="button" class="rc-bot-hbtn" id="rcBotReset" title="{{ 'ចាប់ផ្តើមថ្មី' if rc_is_km else 'Reset' }}">
+        <i class="bi bi-arrow-clockwise"></i>
       </button>
-    </form>
+      <button type="button" class="rc-bot-hbtn" id="rcBotClose" title="{{ 'បិទ' if rc_is_km else 'Close' }}">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
   </div>
 
-  <!-- Custom Floating Green Chat Button with 3 Left Rays & Red Badge "1" -->
-  <button type="button" class="rc-bot-fab" id="rcBotFab" aria-expanded="false" aria-label="Open AI Assistant">
+  <div class="rc-bot-body" id="rcBotBody"></div>
+
+  <!-- Dynamic Quick Questions from tbl_chatbot -->
+  <div class="rc-quick-wrap" id="rcQuickWrap"></div>
+
+  <!-- Input Box -->
+  <form class="rc-bot-foot" id="rcBotForm" autocomplete="off">
+    <input
+      type="text"
+      class="rc-bot-input"
+      id="rcBotInput"
+      placeholder="{{ 'វាយសំណួរ (ឧ. បង្កើតគណនី, ភាសា)...' if rc_is_km else 'Type a question (e.g. register, language)...' }}"
+    />
+    <button type="submit" class="rc-bot-send" aria-label="Send">
+      <i class="bi bi-send-fill"></i>
+    </button>
+  </form>
+</div>
+
+<!-- Draggable Floating Green Chat Button -->
+<div class="rc-bot-wrap" id="rcBotWrap">
+  <button type="button" class="rc-bot-fab" id="rcBotFab" aria-expanded="false" aria-label="Open AI Assistant" title="{{ 'ចុចបើក ឬអូសប្ដូរទីតាំង' if rc_is_km else 'Click to open or drag to move' }}">
     <span class="rc-fab-rays" aria-hidden="true"><span></span><span></span><span></span></span>
     <svg class="rc-fab-svg" viewBox="0 0 36 36" fill="none" aria-hidden="true">
       <path d="M18 6C10.8 6 5 10.9 5 17C5 19.9 6.3 22.5 8.5 24.5L7.1 29.3C6.9 29.9 7.5 30.4 8.1 30.1L13.4 27.6C14.8 27.9 16.4 28.1 18 28.1C25.2 28.1 31 23.2 31 17C31 10.9 25.2 6 18 6Z" fill="#FFFFFF"/>
@@ -439,10 +450,12 @@
 (function () {
   const IS_KM = {{ 'true' if rc_is_km else 'false' }};
   const LANG = IS_KM ? "km" : "en";
+  const POS_KEY = "rc_chatbot_fab_pos_v1";
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => (
     { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]
   ));
 
+  const wrap = document.getElementById("rcBotWrap");
   const box = document.getElementById("rcBotBox");
   const fab = document.getElementById("rcBotFab");
   const badge = document.getElementById("rcFabBadge");
@@ -457,6 +470,130 @@
   let loaded = false;
   let replyTimer = null;
 
+  const clamp = (val, min, max) => Math.max(min, Math.min(max, val));
+
+  // ================= DRAG & DROP + POSITION MEMORY =================
+  function applyFabPosition(left, top) {
+    const fw = wrap.offsetWidth || 58;
+    const fh = wrap.offsetHeight || 58;
+    const x = clamp(left, 10, window.innerWidth - fw - 10);
+    const y = clamp(top, 10, window.innerHeight - fh - 10);
+    wrap.style.left = x + "px";
+    wrap.style.top = y + "px";
+    wrap.style.right = "auto";
+    wrap.style.bottom = "auto";
+    return { left: x, top: y };
+  }
+
+  function restoreFabPosition() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(POS_KEY) || "null");
+      if (saved && typeof saved.left === "number" && typeof saved.top === "number") {
+        applyFabPosition(saved.left, saved.top);
+      }
+    } catch (e) {}
+  }
+
+  // គណនាទីតាំងប្រអប់ឆាតឱ្យបើកចំជិត Icon និងមិនធ្លាក់ក្រៅអេក្រង់
+  function positionChatBox() {
+    const fabRect = fab.getBoundingClientRect();
+    const boxW = Math.min(376, window.innerWidth - 24);
+    const boxH = Math.min(525, window.innerHeight - 96);
+    const gap = 12;
+
+    // ផ្ដេក (ឆ្វេង / ស្ដាំ)
+    let left;
+    if (fabRect.left + fabRect.width / 2 > window.innerWidth / 2) {
+      left = fabRect.right - boxW;
+    } else {
+      left = fabRect.left;
+    }
+    left = clamp(left, 12, window.innerWidth - boxW - 12);
+
+    // បញ្ឈរ (លើ / ក្រោម)
+    let top;
+    if (fabRect.top - gap >= boxH) {
+      top = fabRect.top - boxH - gap;
+    } else if (window.innerHeight - fabRect.bottom - gap >= boxH) {
+      top = fabRect.bottom + gap;
+    } else {
+      top = clamp(fabRect.top - boxH / 2, 12, window.innerHeight - boxH - 12);
+    }
+
+    box.style.left = left + "px";
+    box.style.top = top + "px";
+  }
+
+  let isDragging = false;
+  let didDrag = false;
+  let suppressClick = false;
+  let startX = 0;
+  let startY = 0;
+  let origLeft = 0;
+  let origTop = 0;
+
+  fab.addEventListener("pointerdown", (e) => {
+    if (e.button !== 0 && e.pointerType === "mouse") return;
+    isDragging = true;
+    didDrag = false;
+    const rect = wrap.getBoundingClientRect();
+    startX = e.clientX;
+    startY = e.clientY;
+    origLeft = rect.left;
+    origTop = rect.top;
+    fab.setPointerCapture(e.pointerId);
+  });
+
+  fab.addEventListener("pointermove", (e) => {
+    if (!isDragging) return;
+    const dx = e.clientX - startX;
+    const dy = e.clientY - startY;
+
+    if (!didDrag && Math.hypot(dx, dy) > 6) {
+      didDrag = true;
+      fab.classList.add("is-dragging");
+    }
+
+    if (didDrag) {
+      applyFabPosition(origLeft + dx, origTop + dy);
+      if (box.classList.contains("open")) {
+        positionChatBox();
+      }
+    }
+  });
+
+  function endDrag(e) {
+    if (!isDragging) return;
+    isDragging = false;
+    fab.classList.remove("is-dragging");
+    try { fab.releasePointerCapture(e.pointerId); } catch (_) {}
+
+    if (didDrag) {
+      suppressClick = true;
+      const rect = wrap.getBoundingClientRect();
+      try {
+        localStorage.setItem(POS_KEY, JSON.stringify({ left: rect.left, top: rect.top }));
+      } catch (_) {}
+      setTimeout(() => { suppressClick = false; }, 60);
+    }
+  }
+
+  fab.addEventListener("pointerup", endDrag);
+  fab.addEventListener("pointercancel", endDrag);
+
+  window.addEventListener("resize", () => {
+    if (wrap.style.left) {
+      const rect = wrap.getBoundingClientRect();
+      applyFabPosition(rect.left, rect.top);
+    }
+    if (box.classList.contains("open")) {
+      positionChatBox();
+    }
+  });
+
+  restoreFabPosition();
+
+  // ================= CHATBOT LOGIC (DB DRIVEN) =================
   const FALLBACK_ITEM = IS_KM
     ? {
         icon: "bi-chat-square-dots-fill",
@@ -544,7 +681,6 @@
     return row;
   }
 
-  // Smart scoring matcher: exact match > keyword match > title match
   function findBestAnswer(query) {
     const q = (query || "").trim().toLowerCase();
     if (!q && items.length) return items[0];
@@ -604,6 +740,7 @@
   }
 
   async function setOpen(open) {
+    if (open) positionChatBox();
     box.classList.toggle("open", open);
     fab.classList.toggle("is-open", open);
     fab.setAttribute("aria-expanded", open ? "true" : "false");
@@ -614,7 +751,10 @@
     }
   }
 
-  fab.addEventListener("click", () => setOpen(!box.classList.contains("open")));
+  fab.addEventListener("click", () => {
+    if (suppressClick) return;
+    setOpen(!box.classList.contains("open"));
+  });
   closeBtn.addEventListener("click", () => setOpen(false));
   resetBtn.addEventListener("click", () => initChat(true));
   document.addEventListener("keydown", (e) => {
