@@ -1,0 +1,31 @@
+{% extends "layouts/admin_layout/admin.html" %}
+{% block title %}Edit Chatbot FAQ | Admin{% endblock %}
+{% block page_title %}Edit Chatbot FAQ{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-2">
+  <div class="d-flex align-items-center justify-content-between mb-3">
+    <h4 class="fw-bold text-primary mb-0">
+      <i class="bi bi-pencil-square me-2"></i>កែសម្រួលសំណួរ-ចម្លើយ Chatbot
+      <span class="badge bg-light text-dark border ms-1">{{ item.intent_key }}</span>
+    </h4>
+    <a href="{{ url_for('chatbot.admin_list') }}" class="btn btn-outline-secondary btn-sm rounded-3">
+      <i class="bi bi-arrow-left me-1"></i> ត្រឡប់ក្រោយ
+    </a>
+  </div>
+
+  <div class="card border-0 shadow-sm rounded-4">
+    <form method="POST" action="{{ url_for('chatbot.edit', item_id=item.id) }}">
+      <div class="card-body p-4">
+        {% include "Chat_bot_page/_form.html" %}
+      </div>
+      <div class="card-footer bg-white border-top px-4 py-3 d-flex justify-content-end gap-2">
+        <a href="{{ url_for('chatbot.admin_list') }}" class="btn btn-light border px-3">បោះបង់</a>
+        <button type="submit" class="btn btn-primary px-4 fw-semibold">
+          <i class="bi bi-save me-1"></i> រក្សាទុកការកែប្រែ
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

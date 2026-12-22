@@ -1,0 +1,149 @@
+{{ form.hidden_tag() }}
+
+<div class="row g-3 mb-3">
+  <div class="col-md-4">
+    <label class="form-label fw-semibold">Intent Key (អង់គ្លេសគ្មានដកឃ្លា) <span class="text-danger">*</span></label>
+    {{ form.intent_key(class="form-control", placeholder="ឧ. register, login, contact") }}
+    {% for err in form.intent_key.errors %}
+    <div class="text-danger small mt-1">{{ err }}</div>
+    {% endfor %}
+  </div>
+
+  <div class="col-md-4">
+    <label class="form-label fw-semibold">Bootstrap Icon</label>
+    <div class="input-group">
+      <span class="input-group-text bg-success-subtle text-success">
+        <i class="bi {{ form.icon.data or 'bi-chat-dots-fill' }}" id="cb_icon_preview"></i>
+      </span>
+      {{ form.icon(class="form-control", id="cb_icon", placeholder="bi-chat-dots-fill") }}
+    </div>
+    <div class="d-flex flex-wrap gap-1 mt-2">
+      {% for ic in ['bi-stars', 'bi-person-plus-fill', 'bi-shield-lock-fill', 'bi-translate', 'bi-lightbulb-fill', 'bi-grid-fill', 'bi-camera-fill', 'bi-question-circle-fill'] %}
+      <button type="button" class="btn btn-light btn-sm border py-0 px-2 cb-icon-pick" data-icon="{{ ic }}" title="{{ ic }}">
+        <i class="bi {{ ic }}"></i>
+      </button>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="col-md-2">
+    <label class="form-label fw-semibold">លំដាប់បង្ហាញ</label>
+    {{ form.display_order(class="form-control", type="number", min="0") }}
+  </div>
+
+  <div class="col-md-2 d-flex flex-column justify-content-center gap-2 pt-3">
+    <div class="form-check form-switch">
+      {{ form.show_in_quick(class="form-check-input", id="cb_quick") }}
+      <label class="form-check-label small" for="cb_quick">ប៊ូតុងស្រាប់</label>
+    </div>
+    <div class="form-check form-switch">
+      {{ form.is_active(class="form-check-input", id="cb_active") }}
+      <label class="form-check-label small" for="cb_active">ដំណើរការ</label>
+    </div>
+  </div>
+</div>
+
+<hr class="my-3">
+
+<div class="row g-4">
+  <!-- KHMER COLUMN -->
+  <div class="col-md-6 border-end">
+    <h6 class="fw-bold text-success mb-3">
+      <i class="bi bi-translate me-1"></i> ភាសាខ្មែរ (Khmer)
+    </h6>
+
+    <div class="mb-3">
+      <label class="form-label small fw-semibold">ចំណងជើង (ខ្មែរ) <span class="text-danger">*</span></label>
+      {{ form.title_kh(class="form-control", placeholder="ឧ. របៀបបង្កើតគណនី") }}
+      {% for err in form.title_kh.errors %}
+      <div class="text-danger small mt-1">{{ err }}</div>
+      {% endfor %}
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label small fw-semibold">ឈ្មោះលើប៊ូតុងស្រាប់ (ខ្លី)</label>
+      {{ form.quick_label_kh(class="form-control", placeholder="ឧ. បង្កើតគណនី") }}
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label small fw-semibold">ពាក្យគន្លឹះ (ផ្ដាច់ដោយសញ្ញា , )</label>
+      {{ form.keywords_kh(class="form-control", placeholder="បង្កើតគណនី,គណនី,ចុះឈ្មោះ") }}
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label small fw-semibold">សេចក្ដីផ្ដើម</label>
+      {{ form.intro_kh(class="form-control", rows="2") }}
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label small fw-semibold">ជំហាន / ចំណុច (១ បន្ទាត់ = ១ ជំហាន)</label>
+      {{ form.steps_kh(class="form-control", rows="4", placeholder="ជំហានទី ១&#10;ជំហានទី ២") }}
+    </div>
+
+    <div>
+      <label class="form-label small fw-semibold">ចំណាំខាងក្រោម</label>
+      {{ form.note_kh(class="form-control", rows="2") }}
+    </div>
+  </div>
+
+  <!-- ENGLISH COLUMN -->
+  <div class="col-md-6">
+    <h6 class="fw-bold text-primary mb-3">
+      <i class="bi bi-globe me-1"></i> ភាសាអង់គ្លេស (English)
+    </h6>
+
+    <div class="mb-3">
+      <label class="form-label small fw-semibold">Title (English) <span class="text-danger">*</span></label>
+      {{ form.title_en(class="form-control", placeholder="e.g. How to Create an Account") }}
+      {% for err in form.title_en.errors %}
+      <div class="text-danger small mt-1">{{ err }}</div>
+      {% endfor %}
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label small fw-semibold">Quick Button Label (Short)</label>
+      {{ form.quick_label_en(class="form-control", placeholder="e.g. Register") }}
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label small fw-semibold">Keywords (comma separated)</label>
+      {{ form.keywords_en(class="form-control", placeholder="register,sign up,account") }}
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label small fw-semibold">Intro</label>
+      {{ form.intro_en(class="form-control", rows="2") }}
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label small fw-semibold">Steps / Items (1 line = 1 step)</label>
+      {{ form.steps_en(class="form-control", rows="4", placeholder="Step 1&#10;Step 2") }}
+    </div>
+
+    <div>
+      <label class="form-label small fw-semibold">Footer Note</label>
+      {{ form.note_en(class="form-control", rows="2") }}
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const iconInput = document.getElementById("cb_icon");
+  const iconPreview = document.getElementById("cb_icon_preview");
+  if (!iconInput || !iconPreview) return;
+
+  function syncIcon() {
+    const val = (iconInput.value || "bi-chat-dots-fill").trim();
+    iconPreview.className = "bi " + val;
+  }
+
+  iconInput.addEventListener("input", syncIcon);
+  document.querySelectorAll(".cb-icon-pick").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      iconInput.value = btn.dataset.icon;
+      syncIcon();
+    });
+  });
+});
+</script>

@@ -1,0 +1,156 @@
+{% extends "layouts/admin_layout/admin.html" %}
+{% block title %}AI Chatbot Management | Admin{% endblock %}
+{% block page_title %}AI Chatbot Management{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-2">
+  <!-- Header -->
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <div>
+      <h4 class="fw-bold text-success mb-1">
+        <i class="bi bi-chat-dots-fill me-2"></i>គ្រប់គ្រងសំណួរ-ចម្លើយ AI Chatbot (KH / EN)
+      </h4>
+      <p class="text-muted small mb-0">
+        គ្រប់គ្រងទិន្នន័យក្នុងតារាង <code>tbl_chatbot</code> សម្រាប់ជំនួយការ AI លើវេបសាយ
+      </p>
+    </div>
+    <a href="{{ url_for('chatbot.create') }}" class="btn btn-success rounded-3 px-3 fw-semibold shadow-sm">
+      <i class="bi bi-plus-lg me-1"></i> បង្កើតសំណួរថ្មី
+    </a>
+  </div>
+
+  <!-- Summary Cards -->
+  <div class="row g-3 mb-3">
+    <div class="col-sm-4">
+      <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-body d-flex align-items-center gap-3 py-3">
+          <div class="rounded-3 bg-success-subtle text-success d-grid" style="width:46px;height:46px;place-items:center;font-size:1.3rem;">
+            <i class="bi bi-database-fill"></i>
+          </div>
+          <div>
+            <div class="small text-muted">សំណួរសរុប (Total)</div>
+            <div class="fs-5 fw-bold text-dark">{{ total_count }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-4">
+      <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-body d-flex align-items-center gap-3 py-3">
+          <div class="rounded-3 bg-primary-subtle text-primary d-grid" style="width:46px;height:46px;place-items:center;font-size:1.3rem;">
+            <i class="bi bi-check-circle-fill"></i>
+          </div>
+          <div>
+            <div class="small text-muted">កំពុងដំណើរការ (Active)</div>
+            <div class="fs-5 fw-bold text-dark">{{ active_count }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-4">
+      <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-body d-flex align-items-center gap-3 py-3">
+          <div class="rounded-3 bg-info-subtle text-info d-grid" style="width:46px;height:46px;place-items:center;font-size:1.3rem;">
+            <i class="bi bi-lightning-charge-fill"></i>
+          </div>
+          <div>
+            <div class="small text-muted">ប៊ូតុងស្រាប់ (Quick Chips)</div>
+            <div class="fs-5 fw-bold text-dark">{{ quick_count }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Search & Filter -->
+  <form method="GET" class="card border-0 shadow-sm rounded-4 mb-3">
+    <div class="card-body py-2 px-3 d-flex flex-wrap gap-2 align-items-center">
+      <div class="input-group" style="max-width: 360px;">
+        <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
+        <input type="text" name="q" value="{{ q }}" class="form-control border-start-0" placeholder="ស្វែងរកតាមចំណងជើង ឬពាក្យគន្លឹះ...">
+      </div>
+      <select name="status" class="form-select" style="max-width: 170px;">
+        <option value="" {{ 'selected' if not status }}>ស្ថានភាពទាំងអស់</option>
+        <option value="active" {{ 'selected' if status == 'active' }}>ដំណើរការ</option>
+        <option value="inactive" {{ 'selected' if status == 'inactive' }}>បានបិទ</option>
+      </select>
+      <button type="submit" class="btn btn-outline-success btn-sm px-3">ស្វែងរក</button>
+      {% if q or status %}
+      <a href="{{ url_for('chatbot.admin_list') }}" class="btn btn-light btn-sm">សម្អាត</a>
+      {% endif %}
+    </div>
+  </form>
+
+  <!-- Data Table -->
+  <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th style="width:60px;">លំដាប់</th>
+            <th>Intent / Icon</th>
+            <th>ចំណងជើង (ខ្មែរ)</th>
+            <th>Title (English)</th>
+            <th>ប៊ូតុងស្រាប់</th>
+            <th>ស្ថានភាព</th>
+            <th class="text-end" style="width:170px;">សកម្មភាព</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in items %}
+          <tr>
+            <td class="fw-semibold text-muted">{{ item.display_order }}</td>
+            <td>
+              <span class="badge bg-success-subtle text-success border border-success-subtle me-1">
+                <i class="bi {{ item.icon }}"></i>
+              </span>
+              <code>{{ item.intent_key }}</code>
+            </td>
+            <td>
+              <div class="fw-semibold">{{ item.title_kh }}</div>
+              <div class="small text-muted text-truncate" style="max-width:210px;">{{ item.keywords_kh }}</div>
+            </td>
+            <td>
+              <div class="fw-semibold">{{ item.title_en }}</div>
+              <div class="small text-muted text-truncate" style="max-width:210px;">{{ item.keywords_en }}</div>
+            </td>
+            <td>
+              {% if item.show_in_quick %}
+              <span class="badge bg-info-subtle text-info border border-info-subtle">
+                {{ item.quick_label_kh or item.title_kh }}
+              </span>
+              {% else %}
+              <span class="text-muted small">—</span>
+              {% endif %}
+            </td>
+            <td>
+              <form method="POST" action="{{ url_for('chatbot.toggle', item_id=item.id) }}" class="d-inline">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-sm rounded-pill {{ 'btn-success' if item.is_active else 'btn-outline-secondary' }}">
+                  {{ 'ដំណើរការ' if item.is_active else 'បានបិទ' }}
+                </button>
+              </form>
+            </td>
+            <td class="text-end">
+              <a href="{{ url_for('chatbot.detail', item_id=item.id) }}" class="btn btn-sm btn-outline-info me-1" title="មើលលម្អិត">
+                <i class="bi bi-eye"></i>
+              </a>
+              <a href="{{ url_for('chatbot.edit', item_id=item.id) }}" class="btn btn-sm btn-outline-primary me-1" title="កែសម្រួល">
+                <i class="bi bi-pencil-square"></i>
+              </a>
+              <a href="{{ url_for('chatbot.delete', item_id=item.id) }}" class="btn btn-sm btn-outline-danger" title="លុប">
+                <i class="bi bi-trash3"></i>
+              </a>
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="7" class="text-center py-4 text-muted">រកមិនឃើញទិន្នន័យសំណួរ-ចម្លើយទេ។</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

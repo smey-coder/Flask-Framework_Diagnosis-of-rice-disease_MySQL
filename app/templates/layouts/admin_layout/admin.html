@@ -57,28 +57,6 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
     {% block extra_css %}{% endblock %}
   </head>
-  <!-- form message confirm logout -->
-  <!-- <div class="modal fade" id="logoutModal" tabindex="-1">
-    <div class="modal-dialog modal-dialog-centered">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title">Confirm Logout</h5>
-          <button class="btn-close" data-bs-dismiss="modal"></button>
-        </div>
-
-        <div class="modal-body">Are you sure you want to logout?</div>
-
-        <div class="modal-footer">
-          <button class="btn btn-secondary" data-bs-dismiss="modal">
-            Cancel
-          </button>
-          <a href="{{ url_for('auth.logout') }}" class="btn btn-danger"
-            >Logout</a
-          >
-        </div>
-      </div>
-    </div>
-  </div> -->
   <!-- ================= LOGOUT CONFIRMATION MODAL ================= -->
   <div
     class="modal fade"
@@ -497,6 +475,28 @@
 
             {% endif %}
 
+            <!-- ================= AI CHATBOT ================= -->
+            {% if current_user.is_authenticated and (current_user.has_role('Admin') or current_user.has_role('Expert')) %}
+
+            <li class="nav-item">
+              <a
+                href="{{ url_for('chatbot.admin_list') }}"
+                class="sidebar-link {% if request.endpoint == 'chatbot.admin_list' %} active {% endif %}"
+              >
+                <span class="sidebar-icon">
+                  <i class="bi bi-chat-dots-fill"></i>
+                </span>
+
+                <span class="sidebar-label">
+                  {{ 'ជំនួយការ AI Chatbot' if session.get('lang') == 'km' else 'AI Chatbot' }}
+                </span>
+
+                <span class="menu-badge"> AI </span>
+              </a>
+            </li>
+
+            {% endif %}
+
             <!-- ================= REPORTS SECTION ================= -->
             <li class="sidebar-section">
               <span>
@@ -631,7 +631,6 @@
 
           <!-- Right Section: Controls -->
           <div class="d-flex align-items-center gap-3">
-            <!-- Language Switch -->
             <!-- Language Switch with Flag Images -->
             <div class="dropdown">
               <button

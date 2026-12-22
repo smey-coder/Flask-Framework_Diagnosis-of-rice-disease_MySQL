@@ -1,0 +1,30 @@
+{% extends "layouts/admin_layout/admin.html" %}
+{% block title %}Create Chatbot FAQ | Admin{% endblock %}
+{% block page_title %}Create Chatbot FAQ{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-2">
+  <div class="d-flex align-items-center justify-content-between mb-3">
+    <h4 class="fw-bold text-success mb-0">
+      <i class="bi bi-plus-circle-fill me-2"></i>បង្កើតសំណួរ-ចម្លើយ Chatbot ថ្មី
+    </h4>
+    <a href="{{ url_for('chatbot.admin_list') }}" class="btn btn-outline-secondary btn-sm rounded-3">
+      <i class="bi bi-arrow-left me-1"></i> ត្រឡប់ក្រោយ
+    </a>
+  </div>
+
+  <div class="card border-0 shadow-sm rounded-4">
+    <form method="POST" action="{{ url_for('chatbot.create') }}">
+      <div class="card-body p-4">
+        {% include "Chat_bot_page/_form.html" %}
+      </div>
+      <div class="card-footer bg-white border-top px-4 py-3 d-flex justify-content-end gap-2">
+        <a href="{{ url_for('chatbot.admin_list') }}" class="btn btn-light border px-3">បោះបង់</a>
+        <button type="submit" class="btn btn-success px-4 fw-semibold">
+          <i class="bi bi-check2-circle me-1"></i> រក្សាទុក
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

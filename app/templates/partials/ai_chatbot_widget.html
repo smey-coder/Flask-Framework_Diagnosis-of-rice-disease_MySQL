@@ -1,9 +1,10 @@
-<!-- Floating Mini AI Assistant Widget (Standard Icons + Smooth Animations) -->
+{% set rc_is_km = (session.get('lang', 'en') == 'km') %}
+<!-- Floating Mini AI Assistant Widget (Powered by tbl_chatbot) -->
 <style>
   :root {
-    --rc-primary: #356e49;
-    --rc-primary-dark: #244f34;
-    --rc-primary-light: #47875d;
+    --rc-primary: #15803d;
+    --rc-primary-dark: #166534;
+    --rc-primary-light: #22a055;
     --rc-soft: #edf6f0;
     --rc-soft-border: #cfe3d6;
     --rc-ink: #1d2b22;
@@ -18,95 +19,95 @@
     font-family: inherit;
   }
 
-  /* ================= FLOATING ACTION BUTTON + PULSE ANIMATION ================= */
+  /* ================= CUSTOM GREEN CHAT FAB ================= */
   .rc-bot-fab {
     position: relative;
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    height: 52px;
-    padding: 0 20px 0 10px;
-    border-radius: 999px;
-    border: 1px solid rgba(255, 255, 255, 0.22);
-    background: linear-gradient(135deg, var(--rc-primary-light), var(--rc-primary-dark));
-    color: #ffffff;
-    font-weight: 700;
-    font-size: 0.92rem;
-    letter-spacing: 0.01em;
-    cursor: pointer;
-    box-shadow: 0 10px 26px rgba(36, 79, 52, 0.34);
-    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
-    animation: rcFabFloat 3.4s ease-in-out infinite;
-  }
-  .rc-bot-fab::before {
-    content: "";
-    position: absolute;
-    inset: -4px;
-    border-radius: 999px;
-    border: 2px solid rgba(53, 110, 73, 0.45);
-    opacity: 0;
-    pointer-events: none;
-    animation: rcPulseRing 2.6s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
-  }
-  .rc-bot-fab.is-open {
-    animation: none;
-  }
-  .rc-bot-fab.is-open::before {
-    animation: none;
-    opacity: 0;
-  }
-  .rc-bot-fab:hover {
-    transform: translateY(-3px) scale(1.02);
-    box-shadow: 0 14px 32px rgba(36, 79, 52, 0.42);
-  }
-  .rc-bot-fab:active {
-    transform: scale(0.97);
-  }
-  .rc-bot-fab-ico {
-    width: 34px;
-    height: 34px;
+    width: 60px;
+    height: 60px;
+    padding: 0;
     border-radius: 50%;
-    background: rgba(255, 255, 255, 0.18);
+    border: 0;
+    background: linear-gradient(145deg, #1b9448, #0f7634);
+    color: #ffffff;
     display: grid;
     place-items: center;
-    font-size: 1.1rem;
-    transition: transform 0.28s ease;
+    cursor: pointer;
+    box-shadow: 0 10px 26px rgba(15, 118, 52, 0.36);
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+    animation: rcFabFloat 3.2s ease-in-out infinite;
+    overflow: visible;
   }
-  .rc-bot-fab:hover .rc-bot-fab-ico {
-    transform: rotate(-8deg) scale(1.08);
+  .rc-bot-fab.is-open { animation: none; }
+  .rc-bot-fab:hover {
+    transform: translateY(-3px) scale(1.06);
+    box-shadow: 0 14px 32px rgba(15, 118, 52, 0.45);
   }
-  .rc-bot-status-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: #86efac;
-    box-shadow: 0 0 0 3px rgba(134, 239, 172, 0.28);
-    animation: rcDotBlink 2s ease-in-out infinite;
+  .rc-bot-fab:active { transform: scale(0.94); }
+
+  /* 3 Radiating Green Lines on the Left */
+  .rc-fab-rays {
+    position: absolute;
+    left: -18px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 15px;
+    height: 36px;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
   }
+  .rc-fab-rays span {
+    position: absolute;
+    left: 0;
+    height: 3px;
+    border-radius: 999px;
+    background: #15803d;
+    animation: rcRayPulse 2.2s ease-in-out infinite;
+  }
+  .rc-fab-rays span:nth-child(1) { top: 4px; width: 12px; transform: rotate(24deg); animation-delay: 0s; }
+  .rc-fab-rays span:nth-child(2) { top: 16px; width: 14px; animation-delay: 0.18s; }
+  .rc-fab-rays span:nth-child(3) { bottom: 4px; width: 12px; transform: rotate(-24deg); animation-delay: 0.36s; }
+  .rc-bot-fab.is-open .rc-fab-rays { opacity: 0; }
+
+  /* Red Notification Badge "1" */
+  .rc-fab-badge {
+    position: absolute;
+    top: -3px;
+    right: -3px;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: #ef233c;
+    color: #ffffff;
+    font-size: 0.74rem;
+    font-weight: 800;
+    line-height: 18px;
+    text-align: center;
+    box-shadow: 0 3px 8px rgba(239, 35, 60, 0.45);
+    border: 2px solid #ffffff;
+    transition: transform 0.2s ease, opacity 0.2s ease;
+  }
+  .rc-fab-badge.hidden { transform: scale(0); opacity: 0; }
+  .rc-fab-svg { width: 34px; height: 34px; display: block; }
 
   @keyframes rcFabFloat {
     0%, 100% { transform: translateY(0); }
     50% { transform: translateY(-4px); }
   }
-  @keyframes rcPulseRing {
-    0% { transform: scale(0.96); opacity: 0.7; }
-    70% { transform: scale(1.12); opacity: 0; }
-    100% { transform: scale(1.12); opacity: 0; }
-  }
-  @keyframes rcDotBlink {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.45; }
+  @keyframes rcRayPulse {
+    0%, 100% { opacity: 0.4; }
+    50% { opacity: 1; }
   }
 
-  /* ================= CHAT WINDOW + SMOOTH OPEN/CLOSE ================= */
+  /* ================= CHAT WINDOW ================= */
   .rc-bot-box {
     position: absolute;
     right: 0;
-    bottom: 66px;
+    bottom: 74px;
     width: 376px;
     max-width: calc(100vw - 24px);
-    height: 540px;
-    max-height: calc(100vh - 110px);
+    height: 525px;
+    max-height: calc(100vh - 115px);
     background: #ffffff;
     border: 1px solid #d7e5dc;
     border-radius: 20px;
@@ -117,12 +118,9 @@
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
-    transform: translateY(18px) scale(0.95);
+    transform: translateY(16px) scale(0.95);
     transform-origin: bottom right;
-    transition:
-      opacity 0.24s ease,
-      transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-      visibility 0.24s ease;
+    transition: opacity 0.22s ease, transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.22s ease;
   }
   .rc-bot-box.open {
     opacity: 1;
@@ -131,93 +129,61 @@
     transform: translateY(0) scale(1);
   }
 
-  /* Header */
+  /* Slim Header */
   .rc-bot-head {
-    position: relative;
-    background: linear-gradient(135deg, var(--rc-primary-light), var(--rc-primary-dark));
+    background: linear-gradient(135deg, #22924e, #166534);
     color: #ffffff;
-    padding: 14px 16px;
+    padding: 10px 13px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
-    overflow: hidden;
+    gap: 8px;
   }
-  .rc-bot-head::after {
-    content: "";
-    position: absolute;
-    top: -32px;
-    right: -24px;
-    width: 110px;
-    height: 110px;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.08);
-    pointer-events: none;
-  }
-  .rc-bot-head-info {
-    display: flex;
-    align-items: center;
-    gap: 11px;
-    position: relative;
-    z-index: 1;
-  }
+  .rc-bot-head-info { display: flex; align-items: center; gap: 9px; }
   .rc-bot-avatar {
-    width: 40px;
-    height: 40px;
-    border-radius: 13px;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
     background: rgba(255, 255, 255, 0.18);
     border: 1px solid rgba(255, 255, 255, 0.25);
     display: grid;
     place-items: center;
-    font-size: 1.25rem;
+    font-size: 1.05rem;
     flex: none;
   }
   .rc-bot-title {
     font-weight: 700;
-    font-size: 0.96rem;
-    line-height: 1.35;
+    font-size: 0.88rem;
+    line-height: 1.3;
     display: flex;
     align-items: center;
     gap: 6px;
   }
   .rc-bot-badge {
-    font-size: 0.65rem;
+    font-size: 0.62rem;
     font-weight: 700;
-    padding: 2px 7px;
+    padding: 1px 6px;
     border-radius: 999px;
     background: rgba(134, 239, 172, 0.22);
     border: 1px solid rgba(134, 239, 172, 0.45);
     color: #dcfce7;
   }
-  .rc-bot-sub {
-    font-size: 0.74rem;
-    opacity: 0.9;
-    margin-top: 1px;
-  }
-  .rc-bot-head-btns {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    position: relative;
-    z-index: 1;
-  }
+  .rc-bot-sub { font-size: 0.7rem; opacity: 0.88; margin-top: 1px; }
+  .rc-bot-head-btns { display: flex; align-items: center; gap: 5px; }
   .rc-bot-hbtn {
-    width: 32px;
-    height: 32px;
-    border-radius: 10px;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
     border: 0;
-    background: rgba(255, 255, 255, 0.15);
+    background: rgba(255, 255, 255, 0.16);
     color: #ffffff;
     cursor: pointer;
     display: grid;
     place-items: center;
-    font-size: 0.92rem;
-    transition: background 0.18s ease, transform 0.18s ease;
+    font-size: 0.85rem;
+    transition: background 0.18s ease;
   }
-  .rc-bot-hbtn:hover {
-    background: rgba(255, 255, 255, 0.28);
-    transform: scale(1.05);
-  }
+  .rc-bot-hbtn:hover { background: rgba(255, 255, 255, 0.28); }
 
   /* Messages Area */
   .rc-bot-body {
@@ -230,23 +196,17 @@
     gap: 11px;
     scroll-behavior: smooth;
   }
-  .rc-bot-body::-webkit-scrollbar { width: 5px; }
-  .rc-bot-body::-webkit-scrollbar-thumb { background: #c9ddd0; border-radius: 999px; }
-
   .rc-msg-row {
     display: flex;
     align-items: flex-end;
     gap: 8px;
-    animation: rcMsgIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: rcMsgIn 0.24s ease both;
   }
-  .rc-msg-row.user {
-    justify-content: flex-end;
-  }
+  .rc-msg-row.user { justify-content: flex-end; }
   @keyframes rcMsgIn {
-    from { opacity: 0; transform: translateY(10px) scale(0.98); }
-    to { opacity: 1; transform: translateY(0) scale(1); }
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
   }
-
   .rc-msg-mini-ava {
     width: 28px;
     height: 28px;
@@ -259,7 +219,6 @@
     font-size: 0.85rem;
     flex: none;
   }
-
   .rc-msg {
     max-width: 85%;
     padding: 11px 14px;
@@ -273,33 +232,23 @@
     color: var(--rc-ink);
     border: 1px solid #e0ece4;
     border-bottom-left-radius: 5px;
-    box-shadow: 0 2px 8px rgba(29, 43, 34, 0.04);
   }
   .rc-msg.user {
-    background: linear-gradient(135deg, var(--rc-primary-light), var(--rc-primary));
+    background: linear-gradient(135deg, #22924e, #15803d);
     color: #ffffff;
     border-bottom-right-radius: 5px;
-    box-shadow: 0 4px 12px rgba(53, 110, 73, 0.24);
   }
 
-  /* Rich Structured Bot Content */
   .rc-ans-head {
     display: flex;
     align-items: center;
     gap: 7px;
     font-weight: 700;
-    font-size: 0.89rem;
+    font-size: 0.88rem;
     color: var(--rc-primary-dark);
     margin-bottom: 6px;
   }
-  .rc-ans-head i {
-    color: var(--rc-primary);
-    font-size: 0.98rem;
-  }
-  .rc-ans-intro {
-    margin: 0 0 8px;
-    color: var(--rc-ink);
-  }
+  .rc-ans-intro { margin: 0 0 8px; }
   .rc-step-list {
     list-style: none;
     padding: 0;
@@ -308,11 +257,7 @@
     flex-direction: column;
     gap: 6px;
   }
-  .rc-step-list li {
-    display: flex;
-    align-items: flex-start;
-    gap: 8px;
-  }
+  .rc-step-list li { display: flex; align-items: flex-start; gap: 8px; }
   .rc-step-num {
     width: 20px;
     height: 20px;
@@ -327,25 +272,6 @@
     place-items: center;
     flex: none;
   }
-  .rc-bullet-list {
-    list-style: none;
-    padding: 0;
-    margin: 6px 0 8px;
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-  }
-  .rc-bullet-list li {
-    display: flex;
-    align-items: flex-start;
-    gap: 7px;
-  }
-  .rc-bullet-list li i {
-    color: var(--rc-primary);
-    margin-top: 4px;
-    font-size: 0.82rem;
-    flex: none;
-  }
   .rc-ans-note {
     display: flex;
     align-items: flex-start;
@@ -355,54 +281,18 @@
     background: var(--rc-soft);
     border-left: 3px solid var(--rc-primary);
     color: var(--rc-primary-dark);
-    font-size: 0.81rem;
+    font-size: 0.8rem;
     margin-top: 6px;
   }
-  .rc-ans-note i {
-    margin-top: 3px;
-    flex: none;
-  }
-  .rc-next-wrap {
-    margin-top: 9px;
-    padding-top: 8px;
-    border-top: 1px dashed #dfebe3;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-  .rc-next-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 4px 10px;
-    border-radius: 999px;
-    border: 1px solid var(--rc-soft-border);
-    background: #f8fcf9;
-    color: var(--rc-primary-dark);
-    font-size: 0.77rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.15s ease;
-  }
-  .rc-next-btn:hover {
-    background: var(--rc-primary);
-    border-color: var(--rc-primary);
-    color: #ffffff;
-    transform: translateY(-1px);
-  }
+  .rc-ans-note i { margin-top: 3px; flex: none; }
 
   /* Typing Indicator */
-  .rc-typing {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 4px 2px;
-  }
+  .rc-typing { display: inline-flex; align-items: center; gap: 5px; padding: 4px 2px; }
   .rc-typing span {
     width: 7px;
     height: 7px;
     border-radius: 50%;
-    background: var(--rc-primary-light);
+    background: #22924e;
     animation: rcTypingBounce 1.1s infinite ease-in-out;
   }
   .rc-typing span:nth-child(2) { animation-delay: 0.16s; }
@@ -437,14 +327,12 @@
     font-weight: 600;
     cursor: pointer;
     white-space: nowrap;
-    transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.15s ease;
+    transition: background 0.18s ease, color 0.18s ease;
   }
-  .rc-quick-btn i { font-size: 0.84rem; }
   .rc-quick-btn:hover {
     background: var(--rc-primary);
     color: #ffffff;
     border-color: var(--rc-primary);
-    transform: translateY(-1px);
   }
 
   /* Input Footer */
@@ -462,70 +350,54 @@
     border-radius: 12px;
     padding: 9px 13px;
     font-size: 0.85rem;
-    color: var(--rc-ink);
     outline: none;
     background: #f8fbf9;
-    transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
   }
   .rc-bot-input:focus {
     border-color: var(--rc-primary);
     background: #ffffff;
-    box-shadow: 0 0 0 3px rgba(53, 110, 73, 0.12);
+    box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.12);
   }
   .rc-bot-send {
     width: 40px;
     height: 40px;
     border-radius: 12px;
     border: 0;
-    background: linear-gradient(135deg, var(--rc-primary-light), var(--rc-primary));
+    background: linear-gradient(135deg, #22924e, #15803d);
     color: #ffffff;
     cursor: pointer;
     display: grid;
     place-items: center;
     font-size: 0.98rem;
     flex: none;
-    transition: transform 0.18s ease, box-shadow 0.18s ease;
   }
-  .rc-bot-send:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 6px 14px rgba(53, 110, 73, 0.3);
-  }
-  .rc-bot-send:active { transform: scale(0.94); }
 
   @media (max-width: 576px) {
-    .rc-bot-wrap { right: 12px; bottom: 14px; }
-    .rc-bot-fab { height: 48px; padding: 0 15px 0 9px; font-size: 0.86rem; }
-    .rc-bot-box { width: calc(100vw - 24px); height: 74vh; bottom: 58px; }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .rc-bot-fab, .rc-bot-fab::before, .rc-bot-status-dot, .rc-msg-row, .rc-typing span {
-      animation: none !important;
-    }
+    .rc-bot-wrap { right: 14px; bottom: 16px; }
+    .rc-bot-fab { width: 54px; height: 54px; }
+    .rc-bot-box { width: calc(100vw - 24px); height: 74vh; bottom: 66px; }
   }
 </style>
 
 <div class="rc-bot-wrap" id="rcBotWrap">
   <!-- Chat Window -->
-  <div class="rc-bot-box" id="rcBotBox" role="dialog" aria-label="ជំនួយការ AI កសិកម្ម">
+  <div class="rc-bot-box" id="rcBotBox" role="dialog" aria-label="AI Assistant">
     <div class="rc-bot-head">
       <div class="rc-bot-head-info">
-        <div class="rc-bot-avatar">
-          <i class="bi bi-robot"></i>
-        </div>
+        <div class="rc-bot-avatar"><i class="bi bi-robot"></i></div>
         <div>
           <div class="rc-bot-title">
-            <span>ជំនួយការណែនាំ</span>
+            <span>{{ 'ជំនួយការណែនាំ' if rc_is_km else 'Guide Assistant' }}</span>
             <span class="rc-bot-badge">AI</span>
           </div>
-          <div class="rc-bot-sub">សួរសំណួរ ឬចុចលើសំណួរស្រាប់ខាងក្រោម</div>
+          <div class="rc-bot-sub">{{ 'ណែនាំការប្រើប្រាស់កម្មវិធី' if rc_is_km else 'System Usage Guide' }}</div>
         </div>
       </div>
       <div class="rc-bot-head-btns">
-        <button type="button" class="rc-bot-hbtn" id="rcBotReset" title="ចាប់ផ្តើមសន្ទនាថ្មី" aria-label="Reset">
+        <button type="button" class="rc-bot-hbtn" id="rcBotReset" title="{{ 'ចាប់ផ្តើមថ្មី' if rc_is_km else 'Reset' }}">
           <i class="bi bi-arrow-clockwise"></i>
         </button>
-        <button type="button" class="rc-bot-hbtn" id="rcBotClose" title="បិទ" aria-label="Close">
+        <button type="button" class="rc-bot-hbtn" id="rcBotClose" title="{{ 'បិទ' if rc_is_km else 'Close' }}">
           <i class="bi bi-x-lg"></i>
         </button>
       </div>
@@ -533,27 +405,8 @@
 
     <div class="rc-bot-body" id="rcBotBody"></div>
 
-    <!-- Pre-defined Quick Questions (Standard Bootstrap Icons) -->
-    <div class="rc-quick-wrap" id="rcQuickWrap">
-      <button type="button" class="rc-quick-btn" data-q="ចាប់ផ្តើម">
-        <i class="bi bi-stars"></i> ចាប់ផ្តើម
-      </button>
-      <button type="button" class="rc-quick-btn" data-q="បង្កើតគណនី">
-        <i class="bi bi-person-plus"></i> បង្កើតគណនី
-      </button>
-      <button type="button" class="rc-quick-btn" data-q="ចូលប្រើ">
-        <i class="bi bi-box-arrow-in-right"></i> ចូលប្រើ
-      </button>
-      <button type="button" class="rc-quick-btn" data-q="ភាសា">
-        <i class="bi bi-translate"></i> ប្តូរភាសាខ្មែរ
-      </button>
-      <button type="button" class="rc-quick-btn" data-q="របៀបប្រើ">
-        <i class="bi bi-lightbulb"></i> របៀបប្រើ
-      </button>
-      <button type="button" class="rc-quick-btn" data-q="មុខងារ">
-        <i class="bi bi-grid"></i> មុខងារ
-      </button>
-    </div>
+    <!-- Dynamic Quick Questions from tbl_chatbot -->
+    <div class="rc-quick-wrap" id="rcQuickWrap"></div>
 
     <!-- Input Box -->
     <form class="rc-bot-foot" id="rcBotForm" autocomplete="off">
@@ -561,180 +414,94 @@
         type="text"
         class="rc-bot-input"
         id="rcBotInput"
-        placeholder="វាយសំណួរ (ឧ. បង្កើតគណនី, ភាសា)..."
+        placeholder="{{ 'វាយសំណួរ (ឧ. បង្កើតគណនី, ភាសា)...' if rc_is_km else 'Type a question (e.g. register, language)...' }}"
       />
-      <button type="submit" class="rc-bot-send" aria-label="ផ្ញើ">
+      <button type="submit" class="rc-bot-send" aria-label="Send">
         <i class="bi bi-send-fill"></i>
       </button>
     </form>
   </div>
 
-  <!-- Floating Toggle Button -->
-  <button type="button" class="rc-bot-fab" id="rcBotFab" aria-expanded="false">
-    <span class="rc-bot-fab-ico"><i class="bi bi-robot"></i></span>
-    <span>ចុចទីនេះ</span>
-    <span class="rc-bot-status-dot"></span>
+  <!-- Custom Floating Green Chat Button with 3 Left Rays & Red Badge "1" -->
+  <button type="button" class="rc-bot-fab" id="rcBotFab" aria-expanded="false" aria-label="Open AI Assistant">
+    <span class="rc-fab-rays" aria-hidden="true"><span></span><span></span><span></span></span>
+    <svg class="rc-fab-svg" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+      <path d="M18 6C10.8 6 5 10.9 5 17C5 19.9 6.3 22.5 8.5 24.5L7.1 29.3C6.9 29.9 7.5 30.4 8.1 30.1L13.4 27.6C14.8 27.9 16.4 28.1 18 28.1C25.2 28.1 31 23.2 31 17C31 10.9 25.2 6 18 6Z" fill="#FFFFFF"/>
+      <circle cx="13" cy="17" r="2.1" fill="#15803d"/>
+      <circle cx="18" cy="17" r="2.1" fill="#15803d"/>
+      <circle cx="23" cy="17" r="2.1" fill="#15803d"/>
+    </svg>
+    <span class="rc-fab-badge" id="rcFabBadge">1</span>
   </button>
 </div>
 
 <script>
 (function () {
+  const IS_KM = {{ 'true' if rc_is_km else 'false' }};
+  const LANG = IS_KM ? "km" : "en";
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => (
     { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]
   ));
 
-  const FAQ_DATA = [
-    // ===== ជំហានទី 1៖ ការចូលមកដំបូង =====
-    {
-      keywords: ["ចាប់ផ្តើម", "start", "begin", "ណែនាំ", "guide", "help", "ជំនួយ", "ថ្មី"],
-      icon: "bi-stars",
-      title: "សូមស្វាគមន៍មកកាន់អ្នកជំនាញស្រូវ",
-      intro: "ខ្ញុំជាជំនួយការកសិកម្មរបស់អ្នក។ ដើម្បីចាប់ផ្តើមប្រើកម្មវិធី អ្នកត្រូវឆ្លងកាត់ 3 ជំហាន៖",
-      steps: [
-        "បង្កើតគណនី (ឈ្មោះ + លេខសម្ងាត់)",
-        "ចូលប្រើប្រាស់",
-        "ស្គាល់មុខងារសំខាន់ៗ",
-      ],
-      noteIcon: "bi-question-circle-fill",
-      note: "តើអ្នកចង់ឱ្យខ្ញុំណែនាំពី «របៀបបង្កើតគណនី» ទេ? ចុចប៊ូតុងខាងក្រោម ឬវាយ «បង្កើតគណនី»។",
-      next: [
-        { label: "របៀបបង្កើតគណនី", query: "បង្កើតគណនី", icon: "bi-person-plus" },
-        { label: "ប្តូរភាសាទៅខ្មែរ", query: "ភាសា", icon: "bi-translate" },
-      ],
-    },
-
-    // ===== ជំហានទី 2៖ បង្កើតគណនី =====
-    {
-      keywords: ["បង្កើតគណនី", "គណនី", "account", "register", "sign up", "signup", "ចុះឈ្មោះ"],
-      icon: "bi-person-plus-fill",
-      title: "របៀបបង្កើតគណនី",
-      steps: [
-        "ចុចប៊ូតុង «ចុះឈ្មោះ» ឬ «Sign Up» នៅផ្នែកខាងលើ",
-        "បំពេញឈ្មោះរបស់អ្នក (ឧ. សុខ ដារា)",
-        "បង្កើតលេខសម្ងាត់ (យ៉ាងតិច 6 តួ ដូចជា 123456)",
-        "បញ្ជាក់លេខសម្ងាត់ម្តងទៀត",
-        "ចុច «បង្កើតគណនី»",
-      ],
-      noteIcon: "bi-check-circle-fill",
-      note: "បន្ទាប់ពីបង្កើតរួច អ្នកអាចចូលប្រើបានភ្លាម។ តើអ្នកចង់ដឹងពី «របៀបចូលប្រើ» ទេ?",
-      next: [
-        { label: "របៀបចូលប្រើ", query: "ចូលប្រើ", icon: "bi-box-arrow-in-right" },
-      ],
-    },
-
-    // ===== ជំហានទី 3៖ ចូលប្រើ =====
-    {
-      keywords: ["ចូលប្រើ", "login", "log in", "sign in", "ចូល"],
-      icon: "bi-shield-lock-fill",
-      title: "របៀបចូលប្រើ",
-      steps: [
-        "ចុចប៊ូតុង «ចូល» ឬ «Login»",
-        "បំពេញឈ្មោះ និងលេខសម្ងាត់ដែលអ្នកបានបង្កើត",
-        "ចុច «ចូល»",
-      ],
-      bulletsTitle: "បន្ទាប់ពីចូលរួច អ្នកនឹងឃើញមុខងារសំខាន់ៗដូចជា៖",
-      bullets: [
-        "About Rice — អំពីស្រូវ",
-        "Rice Varieties — ពូជស្រូវ",
-        "Cultivation — ការដាំដុះ",
-        "Rice Diseases — ជំងឺស្រូវ",
-      ],
-      noteIcon: "bi-info-circle-fill",
-      note: "តើអ្នកចង់ឱ្យខ្ញុំណែនាំពីមុខងារទាំងនេះទេ? ចុចប៊ូតុងខាងក្រោម ឬវាយ «មុខងារ»។",
-      next: [
-        { label: "មើលមុខងារទាំងអស់", query: "មុខងារ", icon: "bi-grid" },
-      ],
-    },
-
-    // ===== ប្តូរភាសា =====
-    {
-      keywords: ["ភាសា", "language", "ខ្មែរ", "khmer", "ប្តូរភាសា", "change language"],
-      icon: "bi-translate",
-      title: "របៀបប្តូរភាសាទៅខ្មែរ",
-      steps: [
-        "មើលផ្នែកខាងលើនៃអេក្រង់ (Header)",
-        "រកប៊ូតុងភាសា ដែលមានសញ្ញាទង់ជាតិ ឬ «EN / ខ្មែរ»",
-        "ចុចលើ «ខ្មែរ» ឬ «Khmer»",
-        "អេក្រង់នឹងបង្ហាញជាភាសាខ្មែរភ្លាមៗ",
-      ],
-      noteIcon: "bi-check-circle-fill",
-      note: "បន្ទាប់ពីប្តូរភាសារួច អ្នកនឹងងាយស្រួលអាន និងប្រើប្រាស់ជាងមុន។",
-      next: [
-        { label: "របៀបបង្កើតគណនី", query: "បង្កើតគណនី", icon: "bi-person-plus" },
-        { label: "គន្លឹះរបៀបប្រើ", query: "របៀបប្រើ", icon: "bi-lightbulb" },
-      ],
-    },
-
-    // ===== របៀបប្រើប្រាស់ =====
-    {
-      keywords: ["របៀបប្រើ", "how to use", "ប្រើប្រាស់", "ណែនាំប្រើ", "ងាយៗ", "easy"],
-      icon: "bi-lightbulb-fill",
-      title: "គន្លឹះងាយៗសម្រាប់អ្នកប្រើថ្មី",
-      steps: [
-        "ចាប់ផ្តើមពី «About Rice» — ដើម្បីយល់ពីសារៈសំខាន់នៃស្រូវ",
-        "បន្ទាប់មក «Rice Varieties» — ដើម្បីស្គាល់ពូជស្រូវ",
-        "បន្ទាប់មក «Cultivation» — ដើម្បីរៀនដំណាក់កាលដាំដុះ",
-        "បន្ទាប់មក «Rice Diseases» — ដើម្បីស្គាល់ជំងឺស្រូវ",
-        "ចុងក្រោយ «Prevention» — ដើម្បីរៀនការការពារ",
-      ],
-      noteIcon: "bi-pin-angle-fill",
-      note: "គន្លឹះ៖ អ្នកអាចចុចម៉ឺនុយណាមួយពីផ្នែកខាងលើ ដើម្បីមើលព័ត៌មានលម្អិត។",
-      next: [
-        { label: "មុខងារទាំងអស់", query: "មុខងារ", icon: "bi-grid" },
-      ],
-    },
-
-    // ===== មុខងារទាំងអស់ =====
-    {
-      keywords: ["មុខងារ", "មុខងារទាំងអស់", "feature", "features", "menu"],
-      icon: "bi-grid-fill",
-      title: "មុខងារសំខាន់ៗក្នុងកម្មវិធី",
-      bullets: [
-        "About Rice (អំពីស្រូវ) — ចំណេះដឹងទូទៅអំពីដំណាំស្រូវ",
-        "Rice Varieties (ពូជស្រូវ) — ស្វែងយល់ពីប្រភេទពូជស្រូវ",
-        "Cultivation (ការដាំដុះ) — ដំណាក់កាល និងបច្ចេកទេសដាំដុះ",
-        "Rice Diseases (ជំងឺស្រូវ) — វិភាគជំងឺដោយស្កេនរូបភាព AI ឬជ្រើសរើសរោគសញ្ញា",
-        "Prevention (ការការពារ) — វិធីព្យាបាល និងបង្ការជំងឺស្រូវ",
-      ],
-      noteIcon: "bi-info-circle-fill",
-      note: "អ្នកអាចជ្រើសរើសប្រធានបទបន្ថែមពីប៊ូតុងខាងក្រោមបាន។",
-      next: [
-        { label: "របៀបប្រើប្រាស់", query: "របៀបប្រើ", icon: "bi-lightbulb" },
-        { label: "ប្តូរភាសា", query: "ភាសា", icon: "bi-translate" },
-      ],
-    },
-  ];
-
-  const FALLBACK_ITEM = {
-    icon: "bi-chat-square-dots-fill",
-    title: "មិនទាន់យល់សំណួរនេះច្បាស់ទេ",
-    intro: "សូមអភ័យទោស! អ្នកអាចចុចលើប៊ូតុងសំណួរស្រាប់ខាងក្រោម ឬវាយពាក្យគន្លឹះណាមួយដូចជា៖",
-    next: [
-      { label: "ចាប់ផ្តើម", query: "ចាប់ផ្តើម", icon: "bi-stars" },
-      { label: "បង្កើតគណនី", query: "បង្កើតគណនី", icon: "bi-person-plus" },
-      { label: "ចូលប្រើ", query: "ចូលប្រើ", icon: "bi-box-arrow-in-right" },
-      { label: "ប្តូរភាសា", query: "ភាសា", icon: "bi-translate" },
-      { label: "របៀបប្រើ", query: "របៀបប្រើ", icon: "bi-lightbulb" },
-    ],
-  };
-
   const box = document.getElementById("rcBotBox");
   const fab = document.getElementById("rcBotFab");
+  const badge = document.getElementById("rcFabBadge");
   const body = document.getElementById("rcBotBody");
+  const quickWrap = document.getElementById("rcQuickWrap");
   const form = document.getElementById("rcBotForm");
   const input = document.getElementById("rcBotInput");
   const closeBtn = document.getElementById("rcBotClose");
   const resetBtn = document.getElementById("rcBotReset");
 
+  let items = [];
+  let loaded = false;
   let replyTimer = null;
+
+  const FALLBACK_ITEM = IS_KM
+    ? {
+        icon: "bi-chat-square-dots-fill",
+        title: "មិនទាន់យល់សំណួរនេះច្បាស់ទេ",
+        intro: "សូមអភ័យទោស! អ្នកអាចចុចលើប៊ូតុងសំណួរស្រាប់ខាងក្រោម ដើម្បីមើលការណែនាំ។",
+        steps: [],
+        note: "",
+      }
+    : {
+        icon: "bi-chat-square-dots-fill",
+        title: "I didn't quite catch that",
+        intro: "Please tap one of the quick questions below or type a keyword like register, login, or language.",
+        steps: [],
+        note: "",
+      };
+
+  async function loadItemsFromDB(force) {
+    if (loaded && !force) return;
+    try {
+      const res = await fetch(`/api/chatbot?lang=${LANG}`, { cache: "no-store" });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const data = await res.json();
+      items = Array.isArray(data.items) ? data.items : [];
+      loaded = true;
+      renderQuickButtons();
+    } catch (e) {
+      items = [];
+    }
+  }
+
+  function renderQuickButtons() {
+    quickWrap.innerHTML = "";
+    items.filter((f) => f.show_in_quick).forEach((f) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "rc-quick-btn";
+      btn.innerHTML = `<i class="bi ${esc(f.icon)}"></i> ${esc(f.quick_label)}`;
+      btn.addEventListener("click", () => handleUserQuery(f.quick_label, f));
+      quickWrap.appendChild(btn);
+    });
+  }
 
   function renderBotHtml(item) {
     let html = `<div class="rc-ans-head"><i class="bi ${esc(item.icon || "bi-robot")}"></i><span>${esc(item.title)}</span></div>`;
-
-    if (item.intro) {
-      html += `<p class="rc-ans-intro">${esc(item.intro)}</p>`;
-    }
-
+    if (item.intro) html += `<p class="rc-ans-intro">${esc(item.intro)}</p>`;
     if (Array.isArray(item.steps) && item.steps.length) {
       html += `<ol class="rc-step-list">`;
       item.steps.forEach((step, idx) => {
@@ -742,31 +509,9 @@
       });
       html += `</ol>`;
     }
-
-    if (item.bulletsTitle) {
-      html += `<p class="rc-ans-intro mb-1 fw-semibold">${esc(item.bulletsTitle)}</p>`;
-    }
-
-    if (Array.isArray(item.bullets) && item.bullets.length) {
-      html += `<ul class="rc-bullet-list">`;
-      item.bullets.forEach((b) => {
-        html += `<li><i class="bi bi-check2-circle"></i><span>${esc(b)}</span></li>`;
-      });
-      html += `</ul>`;
-    }
-
     if (item.note) {
-      html += `<div class="rc-ans-note"><i class="bi ${esc(item.noteIcon || "bi-info-circle-fill")}"></i><span>${esc(item.note)}</span></div>`;
+      html += `<div class="rc-ans-note"><i class="bi bi-info-circle-fill"></i><span>${esc(item.note)}</span></div>`;
     }
-
-    if (Array.isArray(item.next) && item.next.length) {
-      html += `<div class="rc-next-wrap">`;
-      item.next.forEach((n) => {
-        html += `<button type="button" class="rc-next-btn" data-q="${esc(n.query)}"><i class="bi ${esc(n.icon || "bi-arrow-right-short")}"></i>${esc(n.label)}</button>`;
-      });
-      html += `</div>`;
-    }
-
     return html;
   }
 
@@ -784,9 +529,6 @@
     row.innerHTML = `
       <div class="rc-msg-mini-ava"><i class="bi bi-robot"></i></div>
       <div class="rc-msg bot">${renderBotHtml(item)}</div>`;
-    row.querySelectorAll(".rc-next-btn").forEach((btn) => {
-      btn.addEventListener("click", () => handleUserQuery(btn.dataset.q));
-    });
     body.appendChild(row);
     body.scrollTop = body.scrollHeight;
   }
@@ -802,18 +544,44 @@
     return row;
   }
 
-  function findAnswerItem(query) {
+  // Smart scoring matcher: exact match > keyword match > title match
+  function findBestAnswer(query) {
     const q = (query || "").trim().toLowerCase();
-    if (!q) return FAQ_DATA[0];
-    for (const item of FAQ_DATA) {
-      if (item.keywords.some((k) => q.includes(k.toLowerCase()))) {
-        return item;
+    if (!q && items.length) return items[0];
+
+    let bestItem = null;
+    let bestScore = 0;
+
+    for (const item of items) {
+      let score = 0;
+      const kws = Array.isArray(item.keywords) ? item.keywords : [];
+      const title = (item.title || "").toLowerCase();
+      const label = (item.quick_label || "").toLowerCase();
+
+      if (q === label || q === title || q === (item.intent_key || "").toLowerCase()) {
+        score = Math.max(score, 100);
+      }
+      for (const kw of kws) {
+        const k = kw.toLowerCase();
+        if (!k) continue;
+        if (q === k) score = Math.max(score, 95);
+        else if (q.includes(k)) score = Math.max(score, 75 + Math.min(k.length, 15));
+        else if (k.includes(q) && q.length >= 2) score = Math.max(score, 55);
+      }
+      if (title.includes(q) && q.length >= 2) {
+        score = Math.max(score, 50);
+      }
+
+      if (score > bestScore) {
+        bestScore = score;
+        bestItem = item;
       }
     }
-    return FALLBACK_ITEM;
+
+    return bestScore >= 50 ? bestItem : FALLBACK_ITEM;
   }
 
-  function handleUserQuery(text) {
+  function handleUserQuery(text, directItem) {
     const clean = (text || "").trim();
     if (!clean) return;
     clearTimeout(replyTimer);
@@ -821,33 +589,34 @@
 
     appendUserMsg(clean);
     const typingEl = showTyping();
-
     replyTimer = setTimeout(() => {
       typingEl.remove();
-      appendBotMsg(findAnswerItem(clean));
-    }, 420);
+      appendBotMsg(directItem || findBestAnswer(clean));
+    }, 340);
   }
 
-  function initChat() {
+  async function initChat(forceReload) {
     clearTimeout(replyTimer);
+    await loadItemsFromDB(forceReload);
     body.innerHTML = "";
-    appendBotMsg(FAQ_DATA[0]);
+    const welcome = items.find((f) => f.intent_key === "start") || items[0] || FALLBACK_ITEM;
+    appendBotMsg(welcome);
   }
 
-  function setOpen(open) {
+  async function setOpen(open) {
     box.classList.toggle("open", open);
     fab.classList.toggle("is-open", open);
     fab.setAttribute("aria-expanded", open ? "true" : "false");
-    if (open && body.children.length === 0) {
-      initChat();
+    if (open) {
+      if (badge) badge.classList.add("hidden");
+      if (body.children.length === 0) await initChat(false);
+      setTimeout(() => input.focus(), 160);
     }
-    if (open) setTimeout(() => input.focus(), 180);
   }
 
   fab.addEventListener("click", () => setOpen(!box.classList.contains("open")));
   closeBtn.addEventListener("click", () => setOpen(false));
-  resetBtn.addEventListener("click", initChat);
-
+  resetBtn.addEventListener("click", () => initChat(true));
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && box.classList.contains("open")) setOpen(false);
   });
@@ -857,10 +626,6 @@
     const val = input.value;
     input.value = "";
     handleUserQuery(val);
-  });
-
-  document.querySelectorAll("#rcQuickWrap .rc-quick-btn").forEach((btn) => {
-    btn.addEventListener("click", () => handleUserQuery(btn.dataset.q));
   });
 })();
 </script>

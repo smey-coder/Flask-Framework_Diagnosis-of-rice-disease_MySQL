@@ -1,0 +1,39 @@
+{% extends "layouts/admin_layout/admin.html" %}
+{% block title %}Delete Chatbot FAQ | Admin{% endblock %}
+{% block page_title %}Delete Chatbot FAQ{% endblock %}
+
+{% block content %}
+<div class="container py-4" style="max-width: 620px;">
+  <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+    <div class="card-header bg-danger text-white py-3">
+      <h5 class="mb-0 fw-bold">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>បញ្ជាក់ការលុបសំណួរ-ចម្លើយ Chatbot
+      </h5>
+    </div>
+    <div class="card-body p-4 text-center">
+      <div class="rounded-circle bg-danger-subtle text-danger d-inline-grid mb-3" style="width:64px;height:64px;place-items:center;font-size:1.8rem;">
+        <i class="bi bi-trash3-fill"></i>
+      </div>
+
+      <h5 class="fw-bold mb-2">តើអ្នកពិតជាចង់លុបទិន្នន័យនេះមែនទេ?</h5>
+      <p class="text-muted small mb-3">សកម្មភាពនេះមិនអាចត្រឡប់វិញបានទេ។</p>
+
+      <div class="bg-light border rounded-3 p-3 text-start mb-4">
+        <div class="mb-1"><span class="text-muted small">Intent Key:</span> <code>{{ item.intent_key }}</code></div>
+        <div class="mb-1"><span class="text-muted small">ចំណងជើង (ខ្មែរ):</span> <strong>{{ item.title_kh }}</strong></div>
+        <div><span class="text-muted small">Title (English):</span> <strong>{{ item.title_en }}</strong></div>
+      </div>
+
+      <form method="POST" action="{{ url_for('chatbot.delete', item_id=item.id) }}" class="d-flex justify-content-center gap-2">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <a href="{{ url_for('chatbot.admin_list') }}" class="btn btn-light border px-4">
+          <i class="bi bi-x-circle me-1"></i> បោះបង់
+        </a>
+        <button type="submit" class="btn btn-danger px-4 fw-semibold">
+          <i class="bi bi-trash3 me-1"></i> បញ្ជាក់ការលុប
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -107,6 +107,8 @@ def create_app(config_class: type[Config] = Config):
     from app.routes.public import public_bp
     # ScanAI
     from app.routes.scan_routes import scan_bp
+    # AI Chatbot
+    from app.routes.chatbot_routes import chatbot_bp
 
     app.register_blueprint(user_bp)
     app.register_blueprint(role_bp)
@@ -134,6 +136,7 @@ def create_app(config_class: type[Config] = Config):
     app.register_blueprint(growth_stage_bp)
     app.register_blueprint(rice_variety_bp)
     app.register_blueprint(scan_bp)
+    app.register_blueprint(chatbot_bp)
 
     # ================= CREATE TABLES =================
     # with app.app_context():
