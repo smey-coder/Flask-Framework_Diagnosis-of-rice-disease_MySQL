@@ -1237,7 +1237,7 @@ def diagnosis_result():
                 disease_id=disease_id,
                 certainty=certainty
             )
-            # ទាញយកវិធីបង្ការ (รวม General & Disease-Specific Preventions)
+            # ទាញយកវិធីបង្ការ General & Disease-Specific Preventions)
             preventions = DiagnosisService.prevention_disease(
                 disease_id=disease_id,
                 include_general=True
@@ -1251,7 +1251,7 @@ def diagnosis_result():
                     certainty=certainty
                 )
             )
-            recommended_treatment = recommendation.get("treatment")
+            recommended_treatments = recommendation.get("treatments", [])
             # ទាញយក Explanation Logs ដែលបានសម្អាតរួច (Sanitized Logs)
             explanation_logs = DiagnosisService.explain_disease(
                 disease_id=disease_id,
@@ -1269,7 +1269,7 @@ def diagnosis_result():
                 "rules": rule_trace.get(str(disease_id), []),
                 "explanation_logs": explanation_logs,            # ប្រើ logs ដែលបាន sanitize រួច
                 "explanation": getattr(disease, "explanation", ""),
-                "recommended_treatment": recommended_treatment,  # Active
+                "recommended_treatment": recommended_treatments,  # Active
                 "treatments": treatments,                        # Active
                 "preventions": preventions,                      # Active
                 "recommendation": recommendation
@@ -1512,8 +1512,6 @@ def diagnosis_explain(diagnosis_id):
 
 @user_bp.route("/diagnosis/treatment/<int:disease_id>",methods=["GET"])
 @login_required
-@role_required("User")
-@permission_required("RUN_DIAGNOSIS")
 def disease_treatment(disease_id):
     try:
         # =====================================================
@@ -1555,12 +1553,10 @@ def disease_treatment(disease_id):
     except Exception as e:
         logger.exception(f"Disease Treatment Error: {e}")
         flash("Unable to load treatment information.","danger")
-        return redirect(url_for("user.diagnosis_result"))
+        return redirect(url_for("user.dashboard"))
 
 @user_bp.route("/diagnosis/prevention/<int:disease_id>")
 @login_required
-@role_required("User")
-@permission_required("RUN_DIAGNOSIS")
 def disease_prevention(disease_id):
     try:
         # 1. ទាញយកព័ត៌មានជំងឺ ឬបង្ហាញ Error 404 បើរកមិនឃើញ
@@ -1584,7 +1580,7 @@ def disease_prevention(disease_id):
         # 4. ការពារ Error និងផ្ញើសារជូនដំណឹង
         current_app.logger.exception(f"Disease Prevention Error (disease_id={disease_id}): {e}")
         flash("Unable to load prevention information.", "danger")
-        return redirect(url_for("user.diagnosis_result"))
+        return redirect(url_for("user.dashboard"))
 
 # @user_bp.route("/diagnosisPrint/<int:disease_id>")
 # @login_required

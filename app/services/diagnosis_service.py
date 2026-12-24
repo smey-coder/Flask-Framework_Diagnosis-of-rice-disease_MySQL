@@ -9,6 +9,7 @@ from app.models.treatments import TreatmentTable
 from app.models.preventions import PreventionTable
 from app.services.audit_service import log_audit
 
+CHEMICAL_TYPES = {"chemical", "chemical control", "គីមី"}
 class DiagnosisService:
     """
     Expert system service using MYCIN certainty factor.
@@ -898,73 +899,194 @@ class DiagnosisService:
     #             )
     #         }
     #Version 2
+    #@staticmethod
+    # def get_treatment_recommendation(disease_id: int,certainty: float) -> dict:
+    #     # =====================================================
+    #     # GET BEST TREATMENT (បញ្ជូន certainty ទៅជាមួយដើម្បីត្រងតាម min_cf)
+    #     # =====================================================
+    #     treatment = DiagnosisService.recommend_treatment(disease_id,certainty)
+    #     # =====================================================
+    #     # NO TREATMENT AVAILABLE
+    #     # =====================================================
+    #     if not treatment:
+    #         return {
+    #             "status": "no_treatment",
+    #             "level": "none",
+    #             "message": (
+    #                 "បច្ចុប្បន្ន មិនមានការណែនាំអំពីវិធីព្យាបាល "
+    #                 "សម្រាប់ជំងឺនេះទេ ដោយផ្អែកលើកម្រិតភាពជឿជាក់ "
+    #                 "នៃលទ្ធផលវិភាគបច្ចុប្បន្ន។"
+    #             ),
+    #             "treatment": None,
+    #             "warning": None
+    #         }
+    #     # =====================================================
+    #     # HIGH CERTAINTY (>= 70%)
+    #     # =====================================================
+    #     if certainty >= 0.70:
+    #         return {
+    #             "status": "recommended",
+    #             "level": "high",
+    #             "message": (
+    #                 "ប្រព័ន្ធណែនាំឱ្យអនុវត្តវិធីព្យាបាលនេះ "
+    #                 "ដោយសារលទ្ធផលវិភាគជំងឺមានកម្រិតភាពជឿជាក់ខ្ពស់។"
+    #             ),
+    #             "treatment": treatment,
+    #             "warning": None
+    #         }
+    #     # =====================================================
+    #     # MEDIUM CERTAINTY (40% - 69%)
+    #     # =====================================================
+    #     elif certainty >= 0.40:
+
+    #         return {
+    #             "status": "verify",
+    #             "level": "medium",
+    #             "message": (
+    #                 "វិធីព្យាបាលនេះអាចសមស្របសម្រាប់ជំងឺដែលបានវិភាគ "
+    #                 "ប៉ុន្តែអ្នកគួរតែពិនិត្យផ្ទៀងផ្ទាត់រោគសញ្ញា "
+    #                 "និងលទ្ធផលវិភាគជាមុនសិន។"
+    #             ),
+    #             "treatment": treatment,
+    #             "warning": (
+    #                 "លទ្ធផលវិភាគមានកម្រិតភាពជឿជាក់មធ្យម។ "
+    #                 "សូមពិនិត្យរោគសញ្ញាឱ្យបានច្បាស់លាស់ "
+    #                 "និងសិក្សាការណែនាំអំពីសុវត្ថិភាពនៃការប្រើប្រាស់សារធាតុគីមី "
+    #                 "មុនពេលអនុវត្តវិធីព្យាបាល។"
+    #             )
+    #         }
+    #     # =====================================================
+    #     # LOW CERTAINTY (< 40%)
+    #     # =====================================================
+    #     else:
+    #         return {
+    #             "status": "insufficient",
+    #             "level": "low",
+    #             "message": (
+    #                 "លទ្ធផលវិភាគមានកម្រិតភាពជឿជាក់ទាបពេក "
+    #                 "ដូច្នេះប្រព័ន្ធមិនអាចណែនាំឱ្យប្រើប្រាស់ថ្នាំគីមី "
+    #                 "សម្រាប់ព្យាបាលជំងឺនេះដោយទំនុកចិត្តបានទេ។"
+    #             ),
+    #             # អាស្រ័យលើគោលនយោបាយប្រព័ន្ធ បើកម្រិតទាបពេក អាចបដិសេធមិនបង្ហាញថ្នាំគីមី ឬបង្ហាញត្រឹម Cultural ជំនួស
+    #             "treatment": None,
+    #             "warning": (
+    #                 "សូមជ្រើសរើសរោគសញ្ញាបន្ថែម ដើម្បីឱ្យប្រព័ន្ធអាចវិភាគបានកាន់តែច្បាស់លាស់ "
+    #                 "ឬពិគ្រោះជាមួយអ្នកជំនាញកសិកម្ម "
+    #                 "ដើម្បីទទួលបានការធ្វើរោគវិនិច្ឆ័យត្រឹមត្រូវ។"
+    #             )
+    #         }
+    #Version 3
     @staticmethod
-    def get_treatment_recommendation(disease_id: int,certainty: float) -> dict:
-        # =====================================================
-        # GET BEST TREATMENT (បញ្ជូន certainty ទៅជាមួយដើម្បីត្រងតាម min_cf)
-        # =====================================================
-        treatment = DiagnosisService.recommend_treatment(disease_id,certainty)
-        # =====================================================
-        # NO TREATMENT AVAILABLE
-        # =====================================================
-        if not treatment:
-            return {
-                "status": "no_treatment",
-                "level": "none",
-                "message": (
-                    "No treatment recommendation is "
-                    "available for this disease based on the current confidence level."
-                ),
-                "treatment": None,
-                "warning": None
-            }
-        # =====================================================
-        # HIGH CERTAINTY (>= 70%)
-        # =====================================================
-        if certainty >= 0.70:
-            return {
-                "status": "recommended",
-                "level": "high",
-                "message": (
-                    "This treatment is strongly recommended "
-                    "based on high diagnostic confidence."
-                ),
-                "treatment": treatment,
-                "warning": None
-            }
-        # =====================================================
-        # MEDIUM CERTAINTY (40% - 69%)
-        # =====================================================
-        elif certainty >= 0.40:
+    def _get(item, *keys, default=None):
+        """Read the first available field from a dict or a model object."""
+        for key in keys:
+            value = item.get(key) if isinstance(item, dict) else getattr(item, key, None)
+            if value is not None:
+                return value
+        return default
+
+    @staticmethod
+    def get_treatment_recommendation(disease_id: int, certainty: float) -> dict:
+        """Return at most one treatment. certainty: 0.0 to 1.0."""
+        try:
+            certainty = float(certainty)
+            if not 0.0 <= certainty <= 1.0:
+                raise ValueError("Certainty must be between 0.0 and 1.0")
+
+            # 1. Confidence level
+            if certainty >= 0.70:
+                level, status = "high", "recommended"
+                message = (
+                    "លទ្ធផលវិភាគមានកម្រិតភាពជឿជាក់ខ្ពស់។ "
+                    "សូមពិនិត្យការណែនាំអំពីវិធីគ្រប់គ្រងជំងឺ "
+                    "ដែលប្រព័ន្ធបានផ្តល់ជូន។"
+                )
+                warning = None
+            elif certainty >= 0.40:
+                level, status = "medium", "verify"
+                message = (
+                    "លទ្ធផលវិភាគមានកម្រិតភាពជឿជាក់មធ្យម។ "
+                    "សូមពិនិត្យរោគសញ្ញាបន្ថែម និងផ្ទៀងផ្ទាត់លទ្ធផល "
+                    "មុនពេលអនុវត្តការណែនាំ។"
+                )
+                warning = (
+                    "សូមផ្ទៀងផ្ទាត់រោគសញ្ញា និងការណែនាំអំពីសុវត្ថិភាព "
+                    "មុនពេលអនុវត្តវិធីគ្រប់គ្រងណាមួយ។"
+                )
+            else:
+                level, status = "low", "insufficient"
+                message = (
+                    "លទ្ធផលវិភាគមានកម្រិតភាពជឿជាក់ទាប។ "
+                    "មិនគួរចាត់ទុកថាជាការបញ្ជាក់ជំងឺច្បាស់លាស់ទេ។"
+                )
+                warning = (
+                    "សូមជ្រើសរើសរោគសញ្ញាបន្ថែម ឬពិគ្រោះជាមួយអ្នកជំនាញកសិកម្ម។ "
+                    "កុំប្រើថ្នាំគីមីដោយផ្អែកលើលទ្ធផល CF ទាបតែមួយមុខ។"
+                )
+
+            # 2. Active treatments for this disease
+            rows = TreatmentTable.query.filter_by(
+                disease_id=disease_id,
+                is_active=True
+            ).all()
+
+            # 3. Keep those the CF qualifies for
+            treatments = []
+            for t in rows:
+                min_cf = float(t.min_cf or 0.0)
+                if min_cf > 1:  # stored as a percentage, e.g. 40
+                    min_cf /= 100
+
+                if certainty < min_cf:
+                    continue
+
+                treatment_type = (t.treatment_type or "").strip().lower()
+                if certainty < 0.40 and treatment_type in CHEMICAL_TYPES:
+                    continue
+
+                treatments.append({
+                    "id": t.id,
+                    "method": t.method,
+                    "treatment_type": t.treatment_type,
+                    "description": t.description or "",
+                    "image": t.image or "",
+                    "active_ingredient": t.active_ingredient or "N/A",
+                    "phi_days": t.phi_days if t.phi_days is not None else "N/A",
+                    "safety_precautions": t.safety_precautions or "",
+                    "priority": t.priority,
+                    "min_cf": min_cf,
+                    "diagnosis_cf": certainty
+                })
+
+            # 4. One treatment: priority 1 first, then the highest min_cf
+            treatments.sort(key=lambda x: (x["priority"], -x["min_cf"], x["id"]))
+            treatments = treatments[:1]
+
+            if not treatments:
+                status = "no_treatment"
+                message = (
+                    "បច្ចុប្បន្ន មិនមានការណែនាំអំពីវិធីគ្រប់គ្រង "
+                    "ដែលបំពេញតាមលក្ខខណ្ឌកម្រិត CF សម្រាប់ជំងឺនេះទេ។"
+                )
 
             return {
-                "status": "verify",
-                "level": "medium",
-                "message": (
-                    "This treatment may be suitable, "
-                    "but the diagnosis should be verified."
-                ),
-                "treatment": treatment,
-                "warning": (
-                    "Diagnosis confidence is moderate. "
-                    "Please verify symptoms and check chemical safety guidelines before applying."
-                )
+                "status": status,
+                "level": level,
+                "message": message,
+                "diagnosis_cf": certainty,
+                "treatments": treatments,
+                "warning": warning
             }
-        # =====================================================
-        # LOW CERTAINTY (< 40%)
-        # =====================================================
-        else:
+
+        except Exception:
+            logger.exception(
+                "Treatment recommendation failed: disease_id=%s certainty=%r",
+                disease_id, certainty
+            )
             return {
-                "status": "insufficient",
-                "level": "low",
-                "message": (
-                    "The diagnosis confidence is too low "
-                    "to strongly recommend chemical treatments."
-                ),
-                # អាស្រ័យលើគោលនយោបាយប្រព័ន្ធ បើកម្រិតទាបពេក អាចបដិសេធមិនបង្ហាញថ្នាំគីមី ឬបង្ហាញត្រឹម Cultural ជំនួស
-                "treatment": None,
-                "warning": (
-                    "Please select additional symptoms "
-                    "or consult an agricultural expert for accurate diagnosis."
-                )
+                "status": "error",
+                "level": "none",
+                "message": "មានបញ្ហាក្នុងការទាញយកការណែនាំអំពីវិធីគ្រប់គ្រងជំងឺ។",
+                "treatments": [],
+                "warning": None
             }
