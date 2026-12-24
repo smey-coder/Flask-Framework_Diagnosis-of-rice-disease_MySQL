@@ -20,4 +20,5 @@ from .crop_monitoring_service import CropMonitoringService
 from .treatment_history_service import TreatmentHistoryService
 from .profile_service import ProfileService
 from .growth_stage_service import GrowthStageService
+from .scan_ai.scan_service import ScanService
 #from .audit_service import log_audit

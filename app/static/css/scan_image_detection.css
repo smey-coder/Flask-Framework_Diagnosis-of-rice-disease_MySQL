@@ -1,0 +1,818 @@
+/* ================= COMPACT, CLEAN & STANDARD HEADER/TABS ================= */
+.dg-method-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 14px 0 18px;
+}
+.dg-method-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+  background: #ffffff;
+  border: 2px solid var(--line, #e3ebe5);
+  border-radius: 16px;
+  padding: 14px 16px;
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease,
+    box-shadow 0.2s ease;
+  box-shadow: 0 2px 10px rgba(29, 43, 34, 0.04);
+}
+.dg-method-card:hover {
+  border-color: var(--g-line, #cfe3d6);
+  background: #f9fcf9;
+}
+.dg-method-card.active {
+  border-color: var(--g, #2f7d4f);
+  background: var(--g-soft, #e8f4ec);
+  box-shadow: 0 5px 16px rgba(47, 125, 79, 0.14);
+}
+.dg-method-ico {
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  background: var(--g-soft, #e8f4ec);
+  color: var(--g, #2f7d4f);
+  display: grid;
+  place-items: center;
+  font-size: 1.35rem;
+  flex: none;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+.dg-method-card.active .dg-method-ico {
+  background: var(--g, #2f7d4f);
+  color: #ffffff;
+}
+.dg-method-info {
+  flex: 1;
+  min-width: 0;
+}
+.dg-method-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-weight: 700;
+  font-size: 0.98rem;
+  color: var(--ink, #1d2b22);
+  line-height: 1.4;
+}
+.dg-method-card.active .dg-method-title {
+  color: var(--g-dark, #1f5c39);
+}
+.dg-method-sub {
+  font-size: 0.82rem;
+  color: var(--gray, #6b7a70);
+  margin-top: 2px;
+  line-height: 1.48;
+}
+.dg-method-badge {
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #dcfce7;
+  color: #166534;
+  border: 1px solid #bbf7d0;
+}
+.dg-method-check {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid #cbd9cf;
+  display: grid;
+  place-items: center;
+  color: transparent;
+  font-size: 0.85rem;
+  flex: none;
+}
+.dg-method-card.active .dg-method-check {
+  background: var(--g, #2f7d4f);
+  border-color: var(--g, #2f7d4f);
+  color: #ffffff;
+}
+
+/* ================= CLEAN AI SCAN PANEL ================= */
+.sai-panel {
+  background: #ffffff;
+  border: 1px solid var(--line, #e3ebe5);
+  border-radius: 18px;
+  padding: 20px;
+  box-shadow: 0 4px 18px rgba(29, 43, 34, 0.05);
+}
+.sai-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.sai-heading {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0;
+  font-size: 1.04rem;
+  font-weight: 700;
+  color: var(--g-dark, #1f5c39);
+  line-height: 1.4;
+}
+.sai-heading i {
+  font-size: 1.2rem;
+  color: var(--g, #2f7d4f);
+}
+
+.sai-top-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.sai-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  color: #92400e;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.sai-status-pill .sai-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #f59e0b;
+  flex: none;
+  animation: saiPulse 1.2s infinite;
+}
+.sai-status-pill.ok {
+  background: var(--g-soft, #e8f4ec);
+  border-color: var(--g-line, #cfe3d6);
+  color: var(--g-dark, #1f5c39);
+}
+.sai-status-pill.ok .sai-dot {
+  background: var(--g, #2f7d4f);
+  animation: none;
+}
+.sai-status-pill.err {
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: #991b1b;
+  border-radius: 12px;
+}
+.sai-status-pill.err .sai-dot {
+  background: #dc2626;
+  animation: none;
+}
+@keyframes saiPulse {
+  50% {
+    opacity: 0.3;
+    transform: scale(0.75);
+  }
+}
+
+.sai-icon-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid var(--line, #e3ebe5);
+  background: #f8fbf9;
+  color: var(--g-dark, #1f5c39);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  font-size: 0.95rem;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease;
+  flex: none;
+}
+.sai-icon-btn:hover {
+  background: var(--g-soft, #e8f4ec);
+  border-color: var(--g, #2f7d4f);
+}
+.sai-icon-btn.retry {
+  display: none;
+  color: #991b1b;
+  border-color: #fecaca;
+  background: #fef2f2;
+}
+.sai-icon-btn.retry.show {
+  display: grid;
+}
+
+/* Drop & Tap Zone */
+.sai-drop {
+  border: 2px dashed var(--g-line, #cfe3d6);
+  border-radius: 16px;
+  padding: 24px 16px;
+  text-align: center;
+  background: #f9fcf9;
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease;
+}
+.sai-drop.over {
+  border-color: var(--g, #2f7d4f);
+  background: var(--g-soft, #e8f4ec);
+}
+.sai-drop-icon {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 10px;
+  border-radius: 16px;
+  background: var(--g-soft, #e8f4ec);
+  color: var(--g, #2f7d4f);
+  display: grid;
+  place-items: center;
+  font-size: 1.6rem;
+}
+.sai-drop-title {
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--ink, #1d2b22);
+  line-height: 1.45;
+}
+.sai-drop-sub {
+  font-size: 0.84rem;
+  color: var(--gray, #6b7a70);
+  margin-top: 3px;
+  line-height: 1.5;
+}
+
+.sai-big-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  max-width: 480px;
+  margin: 18px auto 0;
+}
+.sai-big-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 13px 16px;
+  border-radius: 13px;
+  font-size: 0.96rem;
+  font-weight: 700;
+  cursor: pointer;
+  border: 2px solid transparent;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.15s ease;
+}
+.sai-big-btn i {
+  font-size: 1.15rem;
+}
+.sai-big-btn.primary {
+  background: var(--g, #2f7d4f);
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(47, 125, 79, 0.24);
+}
+.sai-big-btn.primary:hover {
+  background: var(--g-dark, #1f5c39);
+  transform: translateY(-1px);
+}
+.sai-big-btn.secondary {
+  background: #ffffff;
+  color: var(--g-dark, #1f5c39);
+  border-color: var(--g-line, #cfe3d6);
+}
+.sai-big-btn.secondary:hover {
+  background: var(--g-soft, #e8f4ec);
+  border-color: var(--g, #2f7d4f);
+}
+.sai-big-btn:active {
+  transform: scale(0.98);
+}
+
+/* Inline Notice */
+.sai-notice {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 9px 13px;
+  border-radius: 10px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #991b1b;
+  font-size: 0.84rem;
+  line-height: 1.45;
+}
+.sai-notice.show {
+  display: flex;
+}
+
+.sai-footer-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line, #e3ebe5);
+}
+.sai-tip {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.82rem;
+  color: var(--gray, #6b7a70);
+  margin: 0;
+  line-height: 1.5;
+}
+.sai-tip i {
+  color: var(--g, #2f7d4f);
+  font-size: 0.95rem;
+  flex: none;
+}
+.sai-adv {
+  position: relative;
+}
+.sai-adv summary {
+  list-style: none;
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--gray, #6b7a70);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 8px;
+  background: #f4f8f5;
+  border: 1px solid var(--line, #e3ebe5);
+  user-select: none;
+}
+.sai-adv summary::-webkit-details-marker {
+  display: none;
+}
+.sai-adv[open] summary {
+  border-color: var(--g, #2f7d4f);
+  color: var(--g-dark, #1f5c39);
+}
+.sai-modes {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+.sai-mode-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 11px;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  background: #ffffff;
+  color: var(--gray, #6b7a70);
+  border: 1px solid var(--line, #e3ebe5);
+  transition:
+    background 0.15s ease,
+    color 0.15s ease,
+    border-color 0.15s ease;
+}
+.sai-mode-btn.on {
+  background: var(--g, #2f7d4f);
+  color: #ffffff;
+  border-color: var(--g, #2f7d4f);
+}
+
+/* ================= FIRST-TIME AUTO GUIDE MODAL ================= */
+.sai-guide-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 12px;
+  background: #f8fbf9;
+  border: 1px solid #e3ebe5;
+  margin-bottom: 10px;
+}
+.sai-guide-step:last-child {
+  margin-bottom: 0;
+}
+.sai-guide-num {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--g, #2f7d4f);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: 0.95rem;
+  flex: none;
+}
+.sai-guide-title {
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--ink, #1d2b22);
+  margin-bottom: 2px;
+  line-height: 1.4;
+}
+.sai-guide-desc {
+  font-size: 0.84rem;
+  color: var(--gray, #6b7a70);
+  margin: 0;
+  line-height: 1.55;
+}
+
+/* ================= SCANNING STAGE & RESULT CARDS ================= */
+.sai-scan-group {
+  animation: saiFadeUp 0.28s ease both;
+}
+@keyframes saiFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.sai-scan-stage {
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  background: #111b14;
+  --p: 0;
+}
+.sai-scan-stage img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.sai-scan-stage .base {
+  filter: blur(14px) brightness(0.75);
+  transform: scale(1.1);
+}
+.sai-scan-stage .sharp {
+  clip-path: inset(0 0 calc(100% - var(--p) * 1%) 0);
+}
+.sai-scanline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--p) * 1%);
+  height: 3px;
+  z-index: 3;
+  background: linear-gradient(90deg, transparent, #6ee7b7, transparent);
+  box-shadow: 0 0 16px 4px rgba(47, 125, 79, 0.9);
+}
+.sai-scan-status {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 10px;
+  text-align: center;
+  z-index: 5;
+  font-weight: 600;
+  font-size: 0.8rem;
+  color: #fff;
+}
+.sai-scan-status span {
+  display: inline-block;
+  background: rgba(15, 28, 19, 0.84);
+  padding: 4px 12px;
+  border-radius: 999px;
+  line-height: 1.45;
+}
+
+.sai-sk {
+  height: 14px;
+  border-radius: 7px;
+  margin: 12px 0;
+  background: linear-gradient(90deg, #edf3ee 25%, #e0ebe3 50%, #edf3ee 75%);
+  background-size: 200% 100%;
+  animation: saiSk 1.2s linear infinite;
+}
+@keyframes saiSk {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+.sai-unmatched-note {
+  margin-top: 10px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: #f8faf9;
+  border: 1px dashed #cbd9cf;
+  font-size: 0.82rem;
+  color: var(--gray, #6b7a70);
+  line-height: 1.5;
+}
+
+.sai-sim-badge {
+  position: absolute;
+  top: -12px;
+  left: 20px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 12px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fde68a;
+}
+.sai-sim-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 18px 0 10px;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--gray, #6b7a70);
+}
+.sai-sim-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--line, #e3ebe5);
+}
+
+.sai-res-bar {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 20px 0 12px;
+}
+.sai-res-bar.show {
+  display: flex;
+}
+.sai-clear-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 13px;
+  border-radius: 9px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  background: #fef2f2;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.sai-clear-btn:hover {
+  background: #fee2e2;
+}
+
+/* Ensure empty/fallback image placeholder matches nicely */
+.dr .dr-img.empty {
+  display: grid;
+  place-items: center;
+  background: #f4f8f5;
+  color: var(--gray, #6b7a70);
+  border: 1px dashed var(--line, #e3ebe5);
+  min-height: 120px;
+  font-size: 0.82rem;
+  text-align: center;
+  border-radius: 12px;
+}
+.dr .dr-img.empty i {
+  display: block;
+  font-size: 1.6rem;
+  margin-bottom: 4px;
+  opacity: 0.6;
+}
+.dr .dr-name {
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+}
+.dr .dr-advice {
+  line-height: 1.55;
+}
+
+/* ================= LIVE CAMERA MODAL ================= */
+.sai-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(12, 22, 15, 0.92);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+  backdrop-filter: blur(6px);
+}
+.sai-modal.open {
+  display: flex;
+}
+.sai-cam-box {
+  width: 100%;
+  max-width: 500px;
+  background: #111a14;
+  border-radius: 20px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #fff;
+}
+.sai-cam-head {
+  padding: 13px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  font-weight: 700;
+}
+.sai-cam-close {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  border: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+.sai-cam-view {
+  position: relative;
+  background: #000;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+}
+.sai-cam-view video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.sai-cam-view video.mirror {
+  transform: scaleX(-1);
+}
+.sai-cam-frame {
+  position: absolute;
+  inset: 14%;
+  border: 2px dashed rgba(110, 231, 183, 0.8);
+  border-radius: 14px;
+  pointer-events: none;
+}
+.sai-cam-hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 10px;
+  text-align: center;
+  font-size: 0.78rem;
+  color: #fff;
+  pointer-events: none;
+}
+.sai-cam-hint span {
+  background: rgba(15, 28, 19, 0.72);
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+.sai-cam-controls {
+  padding: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+.sai-shutter {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  border: 4px solid #fff;
+  background: var(--g, #2f7d4f);
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+.sai-shutter:active {
+  transform: scale(0.9);
+}
+.sai-cam-ctrl {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 14px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  border: 0;
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+/* ================= MOBILE-FIRST OPTIMIZATION ================= */
+@media (max-width: 760px) {
+  .dg .dg-carousel {
+    display: none !important;
+  }
+  .dg .dg-hero {
+    padding: 14px 16px !important;
+    margin-bottom: 10px !important;
+    border-radius: 14px !important;
+  }
+  .dg .dg-hero h3 {
+    font-size: 1.08rem !important;
+    margin-bottom: 2px !important;
+  }
+  .dg .dg-hero p {
+    font-size: 0.8rem !important;
+    margin: 0 !important;
+  }
+  .dg .dg-steps {
+    display: none !important;
+  }
+
+  .dg-method-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin: 10px 0 14px;
+  }
+  .dg-method-card {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 12px 8px;
+    gap: 6px;
+    border-radius: 14px;
+  }
+  .dg-method-ico {
+    width: 42px;
+    height: 42px;
+    font-size: 1.25rem;
+  }
+  .dg-method-title {
+    justify-content: center;
+    font-size: 0.86rem;
+  }
+  .dg-method-sub,
+  .dg-method-badge,
+  .dg-method-check {
+    display: none !important;
+  }
+
+  .sai-panel {
+    padding: 14px;
+    border-radius: 16px;
+  }
+  .sai-drop {
+    padding: 18px 12px;
+  }
+  .sai-drop-icon {
+    width: 46px;
+    height: 46px;
+    font-size: 1.35rem;
+    margin-bottom: 8px;
+  }
+  .sai-drop-title {
+    font-size: 0.94rem;
+  }
+  .sai-drop-sub {
+    font-size: 0.8rem;
+  }
+  .sai-big-actions {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    margin-top: 14px;
+  }
+  .sai-big-btn {
+    padding: 13px;
+    font-size: 0.95rem;
+  }
+  .sai-cam-view {
+    aspect-ratio: 3 / 4;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sai-status-pill .sai-dot,
+  .sai-sk,
+  .sai-scan-group {
+    animation: none !important;
+  }
+}

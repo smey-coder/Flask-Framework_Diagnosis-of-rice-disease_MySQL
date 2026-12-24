@@ -139,8 +139,8 @@ lang.diagnosis.results_title }}{% endblock %} {% block content %}
         <!-- Recommendation -->
         {% if result.recommendation %}
         <div class="dr-advice advice-{{ level }}">
-          {% if level == 'high' %}<i class="bi bi-check-circle-fill"></i> {%
-          elif level == 'mid' %}<i class="bi bi-exclamation-triangle-fill"></i>
+          {% if level == 'high' %}<i class="bi bi-check-circle-fill"></i>
+          {% elif level == 'mid' %}<i class="bi bi-exclamation-triangle-fill"></i>
           {% else %}<i class="bi bi-question-circle-fill"></i>{% endif %}
           <div>
             <div class="fw-semibold">{{ result.recommendation.message }}</div>
@@ -151,53 +151,47 @@ lang.diagnosis.results_title }}{% endblock %} {% block content %}
         </div>
         {% endif %}
 
-        <!-- Treatment preview -->
-        {% if result.recommended_treatment %}
+        <!-- Recommend Treatment preview -->
+        {% for t in result.recommended_treatment %}
         <div class="dr-treat">
           <div class="head">
             <i class="bi bi-capsule-pill"></i>
             {{ lang.diagnosis.recommended_treatment }}:
-            <span class="fw-normal text-dark"
-              >{{ result.recommended_treatment.method }}</span
-            >
+            <span class="fw-normal text-dark">{{ t.method }}</span>
           </div>
-          {% if result.recommended_treatment.image %}
-          {% set treatment_image = result.recommended_treatment.image %}
-          {% set treatment_image_src = treatment_image if ('http://' in treatment_image or 'https://' in treatment_image) else url_for('static', filename='images/treatments/' ~ treatment_image) %}
-          <img
-            class="dr-treatment-image"
-            src="{{ treatment_image_src }}"
-            alt="{{ result.recommended_treatment.method }}"
-            loading="lazy"
-          />
+
+          {% if t.image %}
+          {% set treatment_image_src = t.image
+            if ('http://' in t.image or 'https://' in t.image)
+            else url_for('static', filename='images/treatments/' ~ t.image) %}
+          <img class="dr-treatment-image" src="{{ treatment_image_src }}"
+              alt="{{ t.method }}" loading="lazy" />
           {% endif %}
+
+          <!-- Show confident -->
           <div class="meta">
-            {{ lang.diagnosis.confidence }} {{ (certainty * 100) | round(1) }}%
-            {{ lang.diagnosis.minimum_cf }} {{
-            result.recommended_treatment.min_cf | round(1) }}%. {{
-            lang.diagnosis.treatment_selection }}
+            {{ lang.diagnosis.confidence }} {{ (certainty * 100) | round(1) }}% |
+            {{ lang.diagnosis.minimum_cf }} {{ (t.min_cf * 100) | round(1) }}%.
+            {{ lang.diagnosis.treatment_selection }}
           </div>
+
+          <!-- show introduction of treatment -->
           <div class="meta">
-            {% if result.recommended_treatment.active_ingredient and
-            result.recommended_treatment.active_ingredient != 'N/A' %} {{
-            lang.diagnosis.active_ingredient }}:
-            <code>{{ result.recommended_treatment.active_ingredient }}</code> {%
-            endif %} {% if result.recommended_treatment.phi_days != 'N/A' %}
-            &nbsp;|&nbsp; {{ lang.diagnosis.phi }}:
-            <strong
-              >{{ result.recommended_treatment.phi_days }} {{
-              lang.diagnosis.days }}</strong
-            >
+            {% if t.active_ingredient and t.active_ingredient != 'N/A' %}
+              {{ lang.diagnosis.active_ingredient }}:
+              <code>{{ t.active_ingredient }}</code>
+            {% endif %}
+            {% if t.phi_days is not none and t.phi_days != 'N/A' %}
+              &nbsp;|&nbsp; {{ lang.diagnosis.phi }}:
+              <strong>{{ t.phi_days }} {{ lang.diagnosis.days }}</strong>
             {% endif %}
           </div>
-          {% if result.recommended_treatment.safety_precautions %}
-          <div class="meta">
-            {{ lang.diagnosis.safety }}: {{
-            result.recommended_treatment.safety_precautions }}
-          </div>
+
+          {% if t.safety_precautions %}
+          <div class="meta">{{ lang.diagnosis.safety }}: {{ t.safety_precautions }}</div>
           {% endif %}
         </div>
-        {% endif %}
+        {% endfor %}
 
         <!-- Actions -->
         <div class="dr-actions">

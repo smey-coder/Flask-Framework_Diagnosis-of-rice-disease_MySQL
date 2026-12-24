@@ -136,6 +136,7 @@
     "confidence": "Confidence",
     "minimum_cf": "meets the minimum CF",
     "treatment_selection": "Selected from active eligible treatments by priority (lower number first), then the highest qualifying minimum CF.",
+    "scan_ai_treatment_note": "This scan recommendation uses the rule-base (MYCIN) treatment selection rules and the final matched rule CF.",
     "active_ingredient": "Active ingredient",
     "phi": "PHI",
     "days": "days",
