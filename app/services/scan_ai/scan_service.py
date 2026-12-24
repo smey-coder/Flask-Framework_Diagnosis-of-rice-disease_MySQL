@@ -19,14 +19,14 @@ logger = logging.getLogger(__name__)
 # ============================================================
 BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 MODEL_DIR = os.path.join(BASE_DIR, "ai_models")
-<<<<<<< HEAD
 MODEL_PATH = os.path.join(MODEL_DIR, "rice_disease_model_v02.onnx")
 CLASS_NAMES_PATH = os.path.join(MODEL_DIR, "class_names.json")
 
-=======
 MODEL_PATH = os.path.join(MODEL_DIR,"rice_disease_model_v02.onnx")
 CLASS_NAMES_PATH = os.path.join(MODEL_DIR,"class_names.json")
->>>>>>> 69a2ffb (feat: implement AI image detection and chat bot)
+
+MODEL_PATH = os.path.join(MODEL_DIR,"rice_disease_model_v02.onnx")
+CLASS_NAMES_PATH = os.path.join(MODEL_DIR,"class_names.json")
 MIN_CONFIDENCE = 0.40
 MAX_CONFIDENCE = 0.90
 DEFAULT_IMG_SIZE = 224
